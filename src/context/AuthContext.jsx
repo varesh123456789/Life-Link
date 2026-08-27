@@ -1,0 +1,154 @@
+import { createContext, useContext, useEffect, useState } from 'react';
+import { supabase } from '../lib/supabaseClient';
+
+const AuthContext = createContext(null);
+
+export const useAuth = () => {
+  const context = useContext(AuthContext);
+  if (!context) {
+    throw new Error('useAuth must be used within AuthProvider');
+  }
+  return context;
+};
+
+export const AuthProvider = ({ children }) => {
+  const [user, setUser] = useState(null);
+  const [userProfile, setUserProfile] = useState(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    // Check active sessions and sets the user
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      setUser(session?.user ?? null);
+      if (session?.user) {
+        fetchUserProfile(session.user.id);
+      } else {
+        setLoading(false);
+      }
+    });
+
+    // Listen for changes on auth state (sign in, sign out, etc.)
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+      setUser(session?.user ?? null);
+      if (session?.user) {
+        fetchUserProfile(session.user.id);
+      } else {
+        setUserProfile(null);
+        setLoading(false);
+      }
+    });
+
+    return () => subscription.unsubscribe();
+  }, []);
+
+  const fetchUserProfile = async (userId) => {
+    try {
+      const { data, error } = await supabase
+        .from('users')
+        .select('*')
+        .eq('id', userId)
+        .single();
+
+      if (error) {
+        console.error('fetchUserProfile query error:', error);
+        setUserProfile(null);
+        return;
+      }
+
+      if (!data) {
+        console.warn('fetchUserProfile: no profile row found for user', userId);
+        setUserProfile(null);
+        return;
+      }
+
+      setUserProfile(data);
+    } catch (err) {
+      console.error('fetchUserProfile unexpected error:', err);
+      setUserProfile(null);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const signUp = async ({ email, password, userData, role }) => {
+    try {
+      // All profile fields are passed as metadata so the database trigger
+      // can create the users / donor_profiles / hospitals rows automatically.
+      const { data: authData, error: authError } = await supabase.auth.signUp({
+        email,
+        password,
+        options: {
+          data: {
+            // common fields (all roles)
+            name: userData.name,
+            role: role,
+            phone: userData.phone,
+            city: userData.city,
+            // donor-specific fields (ignored by trigger for other roles)
+            blood_group: userData.blood_group ?? null,
+            date_of_birth: userData.date_of_birth ?? null,
+            last_donation_date: userData.last_donation_date ?? null,
+            // hospital_admin-specific fields (ignored by trigger for other roles)
+            hospital_name: userData.hospital_name ?? null,
+            address: userData.address ?? null,
+            license_number: userData.license_number ?? null,
+          }
+        }
+      });
+
+      if (authError) throw authError;
+
+      return { success: true, userId: authData.user.id };
+    } catch (error) {
+      console.error('Signup error:', error);
+      return { success: false, error: error.message };
+    }
+  };
+
+  const signIn = async (email, password) => {
+    try {
+      const { data, error } = await supabase.auth.signInWithPassword({
+        email,
+        password
+      });
+
+      if (error) throw error;
+
+      // Check if email is verified
+      if (!data.user.email_confirmed_at) {
+        await supabase.auth.signOut();
+        throw new Error('Please verify your email before logging in');
+      }
+
+      return { success: true, user: data.user };
+    } catch (error) {
+      console.error('Login error:', error);
+      return { success: false, error: error.message };
+    }
+  };
+
+  const signOut = async () => {
+    try {
+      const { error } = await supabase.auth.signOut();
+      if (error) throw error;
+      setUser(null);
+      setUserProfile(null);
+      return { success: true };
+    } catch (error) {
+      console.error('Signout error:', error);
+      return { success: false, error: error.message };
+    }
+  };
+
+  const value = {
+    user,
+    userProfile,
+    loading,
+    signUp,
+    signIn,
+    signOut,
+    refreshProfile: () => user && fetchUserProfile(user.id)
+  };
+
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+};

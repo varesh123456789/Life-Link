@@ -1,0 +1,760 @@
+﻿/* LifeLink Theme System & Scoped CSS */
+
+:root,
+[data-theme="dark"] {
+  --bg-page: #070708;
+  --bg-surface: #0D1013;
+  --bg-card: #14171A;
+  --bg-elevated: #191D21;
+  --bg-glass: rgba(20, 23, 26, 0.7);
+  --bg-glass-elevated: rgba(25, 29, 33, 0.85);
+
+  --text-primary: #FFFFFF;
+  --text-secondary: #C8CDD2;
+  --text-muted: #7F878F;
+  --text-subtle: #4A5158;
+
+  --border-subtle: rgba(255, 255, 255, 0.05);
+  --border-default: rgba(255, 255, 255, 0.08);
+  --border-medium: rgba(255, 255, 255, 0.10);
+  --border-strong: rgba(255, 255, 255, 0.15);
+  --border-focus: #C8102E;
+
+  --accent-red: #C8102E;
+  --accent-red-bright: #E21A3A;
+  --accent-green: #22C55E;
+
+  --map-canvas-bg: #0A0C0E;
+  --map-state-base: #121518;
+  --map-state-med: #161C20;
+  --map-state-high: #1A2228;
+  --map-state-stroke: rgba(255, 255, 255, 0.18);
+  --map-state-hover: #3A141A;
+  --map-state-selected: #C8102E;
+
+  --input-bg: #14171A;
+  --input-border: rgba(255, 255, 255, 0.10);
+  --input-placeholder: #7F878F;
+
+  --nav-scrolled-bg: rgba(7, 7, 8, 0.85);
+  --nav-scrolled-border: rgba(255, 255, 255, 0.10);
+  --nav-pill-bg: rgba(20, 23, 26, 0.7);
+  --nav-pill-border: rgba(255, 255, 255, 0.05);
+
+  --shadow-ambient: 0 0 50px -10px rgba(200, 16, 46, 0.25);
+  --shadow-card: 0 8px 32px -4px rgba(0, 0, 0, 0.5);
+
+  --modal-backdrop: rgba(0, 0, 0, 0.8);
+  --modal-bg: #0D1013;
+}
+
+/* ═════════════════════════════════════════════════════════════════════════ */
+/* LIGHT MODE: CLEAN HEALTHCARE — CRISP NEUTRALS + BLOOD RED + TRUST BLUE  */
+/* ═════════════════════════════════════════════════════════════════════════ */
+[data-theme="light"] {
+  /* Page & Surface Hierarchy */
+  --bg-page: #F3F5F7;
+  --bg-surface: #FFFFFF;
+  --bg-card: #FFFFFF;
+  --bg-elevated: #EDF1F4;
+  --bg-glass: rgba(255, 255, 255, 0.92);
+  --bg-glass-elevated: rgba(237, 241, 244, 0.96);
+
+  /* Typography */
+  --text-primary: #1A1A1A;
+  --text-secondary: #5F6368;
+  --text-muted: #7A7F85;
+  --text-subtle: #9EA4AA;
+
+  /* Borders */
+  --border-subtle: rgba(0, 0, 0, 0.05);
+  --border-default: #DDE2E6;
+  --border-medium: #D4D8DC;
+  --border-strong: #C8CDD2;
+  --border-focus: #2563A6;
+
+  /* Brand Accents */
+  --accent-red: #C8102E;
+  --accent-red-bright: #E21A3A;
+  --accent-blue: #2563A6;
+  --accent-green: #16803C;
+  --accent-warning: #B77900;
+
+  /* Map */
+  --map-canvas-bg: #EDF1F4;
+  --map-state-base: #DDE2E6;
+  --map-state-med: #CDD4DA;
+  --map-state-high: #BAC4CC;
+  --map-state-stroke: #AAB2B9;
+  --map-state-hover: #C8D6E0;
+  --map-state-selected: #C8102E;
+
+  /* Inputs */
+  --input-bg: #FFFFFF;
+  --input-border: #DDE2E6;
+  --input-placeholder: #7A7F85;
+
+  /* Nav */
+  --nav-scrolled-bg: rgba(243, 245, 247, 0.95);
+  --nav-scrolled-border: #DDE2E6;
+  --nav-pill-bg: #EDF1F4;
+  --nav-pill-border: #DDE2E6;
+
+  /* Shadows — very subtle */
+  --shadow-ambient: 0 8px 32px -8px rgba(20, 35, 45, 0.06);
+  --shadow-card: 0 2px 12px rgba(20, 35, 45, 0.05);
+
+  /* Modal */
+  --modal-backdrop: rgba(20, 30, 40, 0.55);
+  --modal-bg: #FFFFFF;
+}
+
+.homepage-root {
+  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background-color: var(--bg-page);
+  color: var(--text-primary);
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+[data-theme="dark"] .homepage-root {
+  color-scheme: dark;
+}
+
+[data-theme="light"] .homepage-root {
+  color-scheme: light;
+}
+
+.homepage-heading {
+  font-family: 'Outfit', 'Plus Jakarta Sans', system-ui, sans-serif;
+  letter-spacing: -0.025em;
+}
+
+/* Glass & Glow utilities */
+.home-glass-card {
+  background: var(--bg-glass);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--border-default);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+
+.home-glass-card:hover {
+  border-color: var(--border-medium);
+  box-shadow: var(--shadow-card);
+}
+
+.home-glass-elevated {
+  background: var(--bg-glass-elevated);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--border-strong);
+}
+
+.home-red-glow-ambient {
+  box-shadow: var(--shadow-ambient);
+}
+
+.home-text-glow {
+  text-shadow: 0 0 24px rgba(226, 26, 58, 0.4);
+}
+
+[data-theme="light"] .home-text-glow {
+  text-shadow: none;
+}
+
+/* Keyframe Animations */
+@keyframes pulseRing {
+  0% {
+    transform: scale(0.95);
+    opacity: 0.8;
+  }
+  50% {
+    transform: scale(1.3);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(0.95);
+    opacity: 0;
+  }
+}
+
+@keyframes dashFlow {
+  from {
+    stroke-dashoffset: 60;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes floatGentle {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes glowPulse {
+  0%, 100% {
+    opacity: 0.4;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.7;
+    transform: scale(1.05);
+  }
+}
+
+.animate-pulse-ring {
+  animation: pulseRing 3s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+}
+
+.animate-dash-flow {
+  stroke-dasharray: 6 6;
+  animation: dashFlow 2s linear infinite;
+}
+
+.animate-float-gentle {
+  animation: floatGentle 5s ease-in-out infinite;
+}
+
+.animate-glow-pulse {
+  animation: glowPulse 4s ease-in-out infinite;
+}
+
+/* Scroll reveal utility classes */
+.reveal-on-scroll {
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1), transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.reveal-on-scroll.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Accessible reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .animate-pulse-ring,
+  .animate-dash-flow,
+  .animate-float-gentle,
+  .animate-glow-pulse,
+  .reveal-on-scroll {
+    animation: none !important;
+    transition: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+
+/* Map Interactive State & Pin Transitions */
+.map-state-path {
+  transition: fill 0.25s cubic-bezier(0.4, 0, 0.2, 1), stroke 0.25s cubic-bezier(0.4, 0, 0.2, 1), filter 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.map-state-path:hover {
+  fill: var(--map-state-hover) !important;
+  stroke: var(--map-state-selected) !important;
+  stroke-width: 2 !important;
+  filter: drop-shadow(0 0 8px rgba(22, 125, 114, 0.25));
+}
+
+.map-state-path.is-selected {
+  fill: var(--map-state-selected) !important;
+  stroke: #FFFFFF !important;
+  stroke-width: 2.5 !important;
+  filter: drop-shadow(0 0 12px rgba(22, 125, 114, 0.4));
+}
+
+.map-state-path:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+}
+
+.map-pin-pulse {
+  animation: pinPulse 2s ease-in-out infinite;
+}
+
+@keyframes pinPulse {
+  0%, 100% {
+    r: 4.5;
+    opacity: 0.9;
+  }
+  50% {
+    r: 7;
+    opacity: 1;
+  }
+}
+
+/* Custom Clean Scrollbar for Directory Panel */
+.custom-scrollbar::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: rgba(20, 23, 26, 0.5);
+  border-radius: 4px;
+}
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.15);
+  border-radius: 4px;
+}
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: rgba(200, 16, 46, 0.6);
+}
+
+/* Directory row hover state */
+.hover\:bg-white\/2:hover {
+  background-color: rgba(255, 255, 255, 0.02);
+}
+
+.border-white\/8 {
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+
+/* ═════════════════════════════════════════════════════════════════════════ */
+/* LIGHT MODE: CLEAN HEALTHCARE TONAL LAYERING & COLORS                      */
+/* Page bg #F3F5F7 → section tints → white cards. Blood Red + Trust Blue.   */
+/* ═════════════════════════════════════════════════════════════════════════ */
+
+[data-theme="light"] body {
+  background-color: #F3F5F7;
+  color: #1A1A1A;
+}
+
+[data-theme="light"] .homepage-root {
+  background-color: #F3F5F7 !important;
+  color: #1A1A1A !important;
+}
+
+/* ── Typography ─────────────────────────────────────────────────────────── */
+[data-theme="light"] .text-white {
+  color: #1A1A1A !important;
+}
+
+/* Keep white text on primary gradient/red CTA buttons */
+[data-theme="light"] .bg-gradient-to-r.text-white,
+[data-theme="light"] .bg-\[\#C8102E\].text-white,
+[data-theme="light"] button.bg-gradient-to-r,
+[data-theme="light"] a.bg-gradient-to-r,
+[data-theme="light"] .btn-primary {
+  color: #FFFFFF !important;
+}
+
+[data-theme="light"] .text-\[\#C8CDD2\] {
+  color: #5F6368 !important;
+}
+
+[data-theme="light"] .text-\[\#7F878F\] {
+  color: #7A7F85 !important;
+}
+
+[data-theme="light"] .text-\[\#4A5158\] {
+  color: #9EA4AA !important;
+}
+
+/* ── Eyebrows & Badges: Trust Blue ─────────────────────────────────────── */
+[data-theme="light"] .text-\[\#E21A3A\].uppercase,
+[data-theme="light"] .text-\[\#E21A3A\].font-bold {
+  color: #2563A6 !important;
+}
+
+/* Blood Red retained on brand mark */
+[data-theme="light"] .nav-brand-text .text-\[\#E21A3A\],
+[data-theme="light"] .homepage-heading .text-\[\#E21A3A\],
+[data-theme="light"] .text-transparent .from-\[\#E21A3A\] {
+  color: #C8102E !important;
+}
+
+/* Headline gradient */
+[data-theme="light"] .bg-gradient-to-r.from-\[\#E21A3A\].to-\[\#C8102E\] {
+  background-image: linear-gradient(to right, #2563A6, #C8102E) !important;
+}
+
+/* Status colours */
+[data-theme="light"] .text-emerald-400,
+[data-theme="light"] .text-\[\#22C55E\] {
+  color: #16803C !important;
+}
+
+[data-theme="light"] .text-blue-400 {
+  color: #2563A6 !important;
+}
+
+[data-theme="light"] .text-red-400 {
+  color: #C8102E !important;
+}
+
+[data-theme="light"] .text-amber-400,
+[data-theme="light"] .text-\[\#F59E0B\] {
+  color: #B77900 !important;
+}
+
+/* ── Generic dark-bg class overrides ────────────────────────────────────── */
+[data-theme="light"] .bg-\[\#070708\] {
+  background-color: #F3F5F7 !important;
+}
+
+[data-theme="light"] .bg-\[\#0D1013\] {
+  background-color: #EDF1F4 !important;
+}
+
+[data-theme="light"] .bg-\[\#14171A\] {
+  background-color: #FFFFFF !important;
+}
+
+[data-theme="light"] .bg-\[\#191D21\] {
+  background-color: #EDF1F4 !important;
+}
+
+[data-theme="light"] .bg-\[\#0A0C0E\] {
+  background-color: #EDF1F4 !important;
+}
+
+[data-theme="light"] .bg-\[\#080A0C\] {
+  background-color: #E2E5E8 !important;
+}
+
+[data-theme="light"] .bg-\[\#14171A\]\/90 {
+  background-color: rgba(255, 255, 255, 0.95) !important;
+}
+
+[data-theme="light"] .bg-\[\#14171A\]\/70 {
+  background-color: rgba(237, 241, 244, 0.92) !important;
+}
+
+[data-theme="light"] .bg-\[\#14171A\]\/40 {
+  background-color: rgba(237, 241, 244, 0.70) !important;
+}
+
+[data-theme="light"] .bg-\[\#070708\]\/90 {
+  background-color: rgba(255, 255, 255, 0.95) !important;
+}
+
+[data-theme="light"] .bg-\[\#0D1013\]\/95 {
+  background-color: rgba(255, 255, 255, 0.98) !important;
+}
+
+[data-theme="light"] .bg-\[\#0D1013\]\/80 {
+  background-color: rgba(237, 241, 244, 0.94) !important;
+}
+
+/* ── Borders & Dividers ─────────────────────────────────────────────────── */
+[data-theme="light"] .border-white\/10 {
+  border-color: #DDE2E6 !important;
+}
+
+[data-theme="light"] .border-white\/5 {
+  border-color: rgba(0, 0, 0, 0.05) !important;
+}
+
+[data-theme="light"] .border-white\/8 {
+  border-color: #E2E5E8 !important;
+}
+
+[data-theme="light"] .border-white\/15 {
+  border-color: #D4D8DC !important;
+}
+
+[data-theme="light"] .border-white\/20 {
+  border-color: #C8CDD2 !important;
+}
+
+[data-theme="light"] .divide-white\/5 > :not([hidden]) ~ :not([hidden]) {
+  border-color: #E2E5E8 !important;
+}
+
+/* ── Navigation ─────────────────────────────────────────────────────────── */
+[data-theme="light"] .home-nav-scrolled {
+  background-color: rgba(243, 245, 247, 0.95) !important;
+  border-bottom: 1px solid #DDE2E6 !important;
+  box-shadow: 0 2px 16px rgba(20, 35, 45, 0.04) !important;
+}
+
+[data-theme="light"] .nav-brand-text {
+  color: #1A1A1A !important;
+}
+
+[data-theme="light"] .nav-brand-sub {
+  color: #7A7F85 !important;
+}
+
+[data-theme="light"] .nav-links-pill {
+  background-color: #EDF1F4 !important;
+  border-color: #DDE2E6 !important;
+  box-shadow: 0 1px 4px rgba(20, 35, 45, 0.04) !important;
+}
+
+[data-theme="light"] .nav-link-item {
+  color: #5F6368 !important;
+}
+
+[data-theme="light"] .nav-link-item:hover {
+  color: #1A1A1A !important;
+  background-color: rgba(0, 0, 0, 0.04) !important;
+}
+
+[data-theme="light"] .nav-login-link {
+  color: #5F6368 !important;
+}
+
+[data-theme="light"] .nav-login-link:hover {
+  color: #1A1A1A !important;
+  background-color: rgba(0, 0, 0, 0.04) !important;
+}
+
+[data-theme="light"] .mobile-hamburger-btn {
+  background-color: #FFFFFF !important;
+  border-color: #DDE2E6 !important;
+  color: #1A1A1A !important;
+}
+
+/* ── Map Back Button ────────────────────────────────────────────────────── */
+[data-theme="light"] .map-back-btn {
+  color: #2563A6 !important;
+  background-color: #EDF1F4 !important;
+  border-color: #DDE2E6 !important;
+}
+
+[data-theme="light"] .map-back-btn:hover {
+  color: #FFFFFF !important;
+  background-color: #2563A6 !important;
+  border-color: #2563A6 !important;
+}
+
+/* ── Secondary CTA Buttons ──────────────────────────────────────────────── */
+[data-theme="light"] button.bg-\[\#14171A\],
+[data-theme="light"] button.bg-\[\#191D21\],
+[data-theme="light"] a.bg-\[\#14171A\],
+[data-theme="light"] a.bg-\[\#191D21\] {
+  background-color: #EDF1F4 !important;
+  color: #1A1A1A !important;
+  border-color: #DDE2E6 !important;
+}
+
+[data-theme="light"] button.bg-\[\#14171A\]:hover,
+[data-theme="light"] button.bg-\[\#191D21\]:hover,
+[data-theme="light"] a.bg-\[\#14171A\]:hover,
+[data-theme="light"] a.bg-\[\#191D21\]:hover {
+  background-color: #E2E5E8 !important;
+  border-color: #C8CDD2 !important;
+}
+
+/* ── Inputs & Selects ───────────────────────────────────────────────────── */
+[data-theme="light"] input[type="text"],
+[data-theme="light"] select {
+  background-color: #FFFFFF !important;
+  color: #1A1A1A !important;
+  border-color: #DDE2E6 !important;
+}
+
+[data-theme="light"] input[type="text"]:focus,
+[data-theme="light"] select:focus {
+  background-color: #FFFFFF !important;
+  border-color: #2563A6 !important;
+  box-shadow: 0 0 0 3px rgba(37, 99, 166, 0.12) !important;
+}
+
+[data-theme="light"] input::placeholder {
+  color: #7A7F85 !important;
+}
+
+[data-theme="light"] select option {
+  background-color: #FFFFFF !important;
+  color: #1A1A1A !important;
+}
+
+/* ── Scrollbars ─────────────────────────────────────────────────────────── */
+[data-theme="light"] .custom-scrollbar::-webkit-scrollbar-track {
+  background: rgba(0, 0, 0, 0.03) !important;
+}
+
+[data-theme="light"] .custom-scrollbar::-webkit-scrollbar-thumb {
+  background: #D4D8DC !important;
+}
+
+[data-theme="light"] .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: #2563A6 !important;
+}
+
+/* ── Hover Utilities ────────────────────────────────────────────────────── */
+[data-theme="light"] .hover\:bg-white\/2:hover {
+  background-color: rgba(0, 0, 0, 0.02) !important;
+}
+
+[data-theme="light"] .hover\:bg-white\/5:hover {
+  background-color: rgba(0, 0, 0, 0.04) !important;
+}
+
+[data-theme="light"] .hover\:bg-white\/10:hover {
+  background-color: rgba(0, 0, 0, 0.06) !important;
+}
+
+[data-theme="light"] .bg-white\/5 {
+  background-color: rgba(0, 0, 0, 0.03) !important;
+}
+
+[data-theme="light"] .bg-white\/10 {
+  background-color: rgba(0, 0, 0, 0.05) !important;
+}
+
+[data-theme="light"] .bg-white\/20 {
+  background-color: rgba(0, 0, 0, 0.07) !important;
+}
+
+/* ── Shadows ────────────────────────────────────────────────────────────── */
+[data-theme="light"] .shadow-2xl {
+  box-shadow: 0 4px 24px -4px rgba(20, 35, 45, 0.07), 0 1px 4px rgba(20, 35, 45, 0.04) !important;
+}
+
+[data-theme="light"] .shadow-xl {
+  box-shadow: 0 4px 16px -4px rgba(20, 35, 45, 0.06) !important;
+}
+
+[data-theme="light"] .shadow-lg {
+  box-shadow: 0 2px 12px rgba(20, 35, 45, 0.05) !important;
+}
+
+/* ── Modal ──────────────────────────────────────────────────────────────── */
+[data-theme="light"] .fixed.bg-black\/80 {
+  background-color: rgba(20, 30, 40, 0.55) !important;
+}
+
+/* ── Footer ─────────────────────────────────────────────────────────────── */
+[data-theme="light"] .bg-\[\#050607\] {
+  background-color: #E7ECEF !important;
+}
+
+/* ── CTA gradient card ──────────────────────────────────────────────────── */
+[data-theme="light"] .from-\[\#14171A\] {
+  --tw-gradient-from: #FFFFFF !important;
+  --tw-gradient-to: rgba(255, 255, 255, 0) !important;
+  --tw-gradient-stops: var(--tw-gradient-from), #F3F5F7, var(--tw-gradient-to) !important;
+}
+
+[data-theme="light"] .to-\[\#0D1013\] {
+  --tw-gradient-to: #EDF1F4 !important;
+}
+
+[data-theme="light"] .border-\[\#C8102E\]\/30 {
+  border-color: rgba(37, 99, 166, 0.20) !important;
+}
+
+/* ── Background Glow Flares ─────────────────────────────────────────────── */
+[data-theme="light"] .bg-\[\#C8102E\]\/15,
+[data-theme="light"] .bg-\[\#C8102E\]\/20,
+[data-theme="light"] .bg-\[\#C8102E\]\/5 {
+  background-color: rgba(37, 99, 166, 0.04) !important;
+}
+
+[data-theme="light"] .bg-\[\#E21A3A\]\/10,
+[data-theme="light"] .bg-\[\#E21A3A\]\/5 {
+  background-color: rgba(37, 99, 166, 0.03) !important;
+}
+
+/* ═════════════════════════════════════════════════════════════════════════ */
+/* LIGHT MODE: SECTION TONAL BACKGROUNDS — PAGE DEPTH SYSTEM                */
+/* Subtle alternating tones give page rhythm. NO coloured stripes.          */
+/*                                                                           */
+/* Section map (top → bottom):                                               */
+/*   Hero           #F3F5F7  (page tone)                                     */
+/*   Network        #E9EEF2  (cool tint, clearly separate)                   */
+/*   Features       #E9EEF2  (same cool tint)                                */
+/*   HowItWorks     #F5F6F8  (near-page)                                     */
+/*   SmartMatching  #EDF1F4  (cool-blue)                                     */
+/*   HospitalNet    #F3F5F7  (page tone)                                     */
+/*   Trust          #E9EEF2  (cool tint)                                     */
+/*   Impact         #F5F6F8  (near-page)                                     */
+/*   FAQ            #EDF1F4  (cool-blue)                                     */
+/*   FinalCTA       #F3F5F7  (page tone)                                     */
+/*   Footer         #E7ECEF  (slightly darker — visual ending)               */
+/* ═════════════════════════════════════════════════════════════════════════ */
+
+/* 1. Hero */
+[data-theme="light"] section#hero {
+  background-color: #F3F5F7 !important;
+}
+
+/* 2. Network */
+[data-theme="light"] section#network {
+  background-color: #E9EEF2 !important;
+}
+
+/* 3. Features / IndividualSection */
+[data-theme="light"] section#features {
+  background-color: #E9EEF2 !important;
+}
+
+/* 4. How It Works */
+[data-theme="light"] section#how-it-works {
+  background-color: #F5F6F8 !important;
+}
+
+/* 5. Trust */
+[data-theme="light"] section#trust {
+  background-color: #E9EEF2 !important;
+}
+
+/* 6. Impact */
+[data-theme="light"] section#impact {
+  background-color: #F5F6F8 !important;
+}
+
+/* 7. FAQ */
+[data-theme="light"] section#faq {
+  background-color: #EDF1F4 !important;
+}
+
+/* ── Network section internal depth layers ───────────────────────────────── */
+/* Main panel container (bg-[#0D1013]) — sits on #E9EEF2 section bg */
+[data-theme="light"] #network .bg-\[\#0D1013\] {
+  background-color: #F8FAFB !important;
+  border-color: #DDE2E6 !important;
+}
+
+/* Left map canvas (bg-[#14171A]) */
+[data-theme="light"] #network .bg-\[\#14171A\] {
+  background-color: #FFFFFF !important;
+}
+
+/* Right directory / other inner dark panels */
+[data-theme="light"] #network .bg-\[\#0A0C0E\],
+[data-theme="light"] #network .bg-\[\#080A0C\] {
+  background-color: #FFFFFF !important;
+}
+
+/* ── Glass cards → crisp white cards in light mode ──────────────────────── */
+[data-theme="light"] .home-glass-card {
+  background-color: #FFFFFF !important;
+  background: #FFFFFF !important;
+  border: 1px solid #DDE2E6 !important;
+  box-shadow: 0 2px 12px rgba(20, 35, 45, 0.05) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+[data-theme="light"] .home-glass-card:hover {
+  border-color: #D4D8DC !important;
+  box-shadow: 0 4px 20px rgba(20, 35, 45, 0.08) !important;
+}
+
+[data-theme="light"] .home-glass-elevated {
+  background-color: #FFFFFF !important;
+  background: #FFFFFF !important;
+  border: 1px solid #DDE2E6 !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+/* ── Map path glow colours ─────────────────────────────────────────────── */
+[data-theme="light"] .map-state-path:hover {
+  filter: drop-shadow(0 0 6px rgba(37, 99, 166, 0.20)) !important;
+}
+
+[data-theme="light"] .map-state-path.is-selected {
+  filter: drop-shadow(0 0 10px rgba(200, 16, 46, 0.30)) !important;
+}
