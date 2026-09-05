@@ -5,28 +5,32 @@ export const FAQSection = () => {
 
   const faqs = [
     {
+      q: 'Does LifeLink show real-time live blood stock for blood banks?',
+      a: 'No. The blood bank directory provides facility locations, verified contact numbers, operating timings (including 24x7 indicators), and component preparation capabilities from over 4,100+ national records. Users are advised to contact the facility directly to confirm blood unit availability before visiting.',
+    },
+    {
       q: 'Can I both donate and request blood with one account?',
-      a: 'Right now, you choose a role — Donor, Requester, or Hospital Admin — when you sign up. A single account that supports both giving and requesting blood is on our product roadmap. In the meantime, if your household needs both capabilities, you can register dedicated accounts.',
+      a: 'Currently, you choose a role — Donor, Requester, or Center Admin — when registering. A single unified account that supports both giving and requesting blood is on our product roadmap.',
     },
     {
       q: 'How does LifeLink match blood requests to donors?',
-      a: 'Our system filters voluntary donors based on biological compatibility (ABO and Rh factor matrices), geographical city vicinity, and real-time availability status. It also respects the standard 90-day medical cool-down interval since your last verified donation.',
+      a: 'When an urgent request is created, our system checks biological compatibility (ABO and Rh factor matrices), geographical city vicinity, and donor availability status, while strictly enforcing the standard 90-day medical cool-down interval.',
     },
     {
-      q: 'How do hospitals get verified on the platform?',
-      a: 'Healthcare facilities must register with an authorized hospital administrator account, submitting their institutional name, city, address, and medical license number. Super-administrators manually review and approve each facility before it can coordinate matches.',
+      q: 'Where do the blood bank records come from?',
+      a: 'Our dataset contains over 4,100+ catalogued blood centers, Red Cross chapters, charitable institutions, and authorized hospital transfusion centers across 36 Indian states and Union Territories.',
     },
     {
       q: 'Is my personal contact information publicly visible?',
-      a: 'No. Your phone number, email, and exact location are never exposed to public search or unauthenticated visitors. Our database is protected by Postgres Row Level Security (RLS) policies, allowing contact details to be shared only when a request match is accepted.',
+      a: 'No. Your phone number, email, and exact location are never exposed to public search or unauthenticated visitors. Our database is secured by Postgres Row Level Security (RLS) policies.',
     },
     {
       q: 'What are the general eligibility criteria to donate blood?',
-      a: 'Generally, voluntary donors should be between 18 and 65 years old, weigh at least 50 kg (110 lbs), be in good general health, and have completed a minimum 90-day recovery interval since their previous whole-blood donation.',
+      a: 'Voluntary donors should be between 18 and 65 years old, weigh at least 50 kg, be in good general health, and have completed a minimum 90-day recovery interval since their previous whole-blood donation.',
     },
     {
       q: 'Is there any fee or financial transaction involved?',
-      a: 'No. LifeLink is a community-driven, non-commercial public health initiative. Blood donation is strictly voluntary, and no payments or fees are ever requested or facilitated by our platform.',
+      a: 'No. LifeLink is a strictly non-commercial, voluntary public health initiative. Blood donation is voluntary, and no payments or fees are ever requested or facilitated by our platform.',
     },
   ];
 
@@ -35,59 +39,58 @@ export const FAQSection = () => {
   };
 
   return (
-    <section id="faq" className="py-24 bg-[#0D1013] relative overflow-hidden border-t border-white/5">
-      {/* Glow accent */}
-      <div className="absolute top-1/2 left-1/4 w-[500px] h-[500px] bg-[#C8102E]/5 rounded-full blur-[150px] pointer-events-none" />
-
+    <section id="faq" className="py-20 lg:py-24 bg-[var(--bg-canvas)] border-t border-[var(--border-subtle)]">
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-        
+
         {/* Section Header */}
-        <div className="text-center max-w-3xl mx-auto mb-16">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#14171A] border border-white/10 text-xs font-bold uppercase tracking-wider text-[#E21A3A] mb-4">
+        <div className="text-center max-w-3xl mx-auto mb-14">
+          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-xs font-bold uppercase tracking-wider text-[var(--text-secondary)] mb-3">
             <span>Got Questions?</span>
           </div>
-          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-white tracking-tight homepage-heading mb-4">
-            Frequently Asked Questions.
+          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-[var(--text-primary)] tracking-tight mb-4">
+            Frequently asked questions.
           </h2>
-          <p className="text-base sm:text-lg text-[#C8CDD2] leading-relaxed">
-            Clear, transparent answers about how LifeLink operates, data safety, and voluntary participation.
+          <p className="text-sm sm:text-base text-[var(--text-secondary)] leading-relaxed">
+            Clear, transparent answers about how LifeLink operates, directory data, and voluntary participation.
           </p>
         </div>
 
         {/* Accordion Container */}
-        <div className="space-y-4">
+        <div className="space-y-3.5">
           {faqs.map((faq, idx) => {
             const isOpen = openIndex === idx;
 
             return (
               <div
                 key={idx}
-                className={`bg-[#14171A] rounded-2xl border transition-all duration-200 overflow-hidden ${
-                  isOpen ? 'border-[#E21A3A]/40 shadow-lg shadow-[#C8102E]/10' : 'border-white/10 hover:border-white/20'
+                className={`bg-[var(--bg-surface)] rounded-2xl border transition-colors duration-200 overflow-hidden ${
+                  isOpen ? 'border-[var(--color-primary)]' : 'border-[var(--border-subtle)] hover:border-[var(--border-medium)]'
                 }`}
               >
                 <button
                   type="button"
                   onClick={() => toggleFAQ(idx)}
-                  className="w-full py-5 px-6 sm:px-8 text-left flex items-center justify-between gap-4 focus:outline-none focus:ring-2 focus:ring-[#E21A3A] rounded-2xl"
+                  className="w-full py-4 sm:py-5 px-5 sm:px-8 text-left flex items-center justify-between gap-4 focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)] rounded-2xl cursor-pointer"
                   aria-expanded={isOpen}
                 >
-                  <span className="text-base sm:text-lg font-bold text-white homepage-heading">
+                  <span className="text-sm sm:text-base font-bold text-[var(--text-primary)]">
                     {faq.q}
                   </span>
                   <div
-                    className={`w-8 h-8 rounded-full bg-[#191D21] border border-white/10 flex items-center justify-center flex-shrink-0 transition-transform duration-200 ${
-                      isOpen ? 'rotate-180 bg-[#C8102E] text-white border-transparent' : 'text-[#7F878F]'
+                    className={`w-7 h-7 sm:w-8 sm:h-8 rounded-full border flex items-center justify-center flex-shrink-0 transition-colors duration-200 ${
+                      isOpen
+                        ? 'bg-[var(--color-primary)] text-[var(--text-inverse)] border-transparent'
+                        : 'bg-[var(--bg-surface-secondary)] text-[var(--text-muted)] border-[var(--border-subtle)]'
                     }`}
                   >
-                    <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <svg className="w-3.5 h-3.5 sm:w-4 sm:h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M19 9l-7 7-7-7" />
                     </svg>
                   </div>
                 </button>
 
                 {isOpen && (
-                  <div className="px-6 sm:px-8 pb-6 pt-1 text-sm sm:text-base text-[#C8CDD2] leading-relaxed border-t border-white/5 animate-in fade-in duration-200">
+                  <div className="px-5 sm:px-8 pb-5 pt-1 text-xs sm:text-sm text-[var(--text-secondary)] leading-relaxed border-t border-[var(--border-subtle)]">
                     {faq.a}
                   </div>
                 )}
