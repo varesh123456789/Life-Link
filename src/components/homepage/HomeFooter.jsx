@@ -38,7 +38,7 @@ export const HomeFooter = () => {
             </p>
 
             <div className="text-xs text-[var(--text-muted)]">
-              <span className="text-[var(--color-success)]">●</span> 4,100+ Blood banks catalogued across India.
+              <span className="text-[var(--color-success)]">●</span> 4,600+ Blood banks catalogued across India.
             </div>
           </div>
 

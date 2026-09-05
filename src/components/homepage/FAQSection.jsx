@@ -6,7 +6,7 @@ export const FAQSection = () => {
   const faqs = [
     {
       q: 'Does LifeLink show real-time live blood stock for blood banks?',
-      a: 'No. The blood bank directory provides facility locations, verified contact numbers, operating timings (including 24x7 indicators), and component preparation capabilities from over 4,100+ national records. Users are advised to contact the facility directly to confirm blood unit availability before visiting.',
+      a: 'No. The blood bank directory provides facility locations, verified contact numbers, operating timings (including 24x7 indicators), and component preparation capabilities from over 4,600+ national records. Users are advised to contact the facility directly to confirm blood unit availability before visiting.',
     },
     {
       q: 'Can I both donate and request blood with one account?',
@@ -18,7 +18,7 @@ export const FAQSection = () => {
     },
     {
       q: 'Where do the blood bank records come from?',
-      a: 'Our dataset contains over 4,100+ catalogued blood centers, Red Cross chapters, charitable institutions, and authorized hospital transfusion centers across 36 Indian states and Union Territories.',
+      a: 'Our dataset contains over 4,600+ catalogued blood centers, Red Cross chapters, charitable institutions, and authorized hospital transfusion centers across 35 Indian states and Union Territories.',
     },
     {
       q: 'Is my personal contact information publicly visible?',

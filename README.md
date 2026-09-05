@@ -7,7 +7,7 @@
 
 ## 📖 Project Overview
 
-**LifeLink** is a specialized emergency healthcare platform designed to streamline blood procurement during critical medical situations. It bridges the gap between individuals facing urgent transfusion needs, local voluntary blood donors, authorized hospital facilities, and a comprehensive national blood bank directory of 4,111+ facilities across India.
+**LifeLink** is a specialized emergency healthcare platform designed to streamline blood procurement during critical medical situations. It bridges the gap between individuals facing urgent transfusion needs, local voluntary blood donors, authorized hospital facilities, and a comprehensive national blood bank directory of 4,615+ facilities across India.
 
 ### Core Operating Principle
 > ⚠️ **Directory Information Disclosure**:  
@@ -106,7 +106,7 @@ LifeLink implements strict role-based access control (RBAC) partitioned across f
 - **Reliability & Cooldown**: Automated 90-day cooldown calculation and reliability rating (0–100 scale).
 
 ### 2. 🧑‍🦽 Blood Requester (`requester`)
-- **Phase 2.5B Directory Search**: Search 4,111+ national blood banks by city with automatic district/state fallbacks and component badging.
+- **Phase 2.5B Directory Search**: Search 4,615+ national blood banks by city with automatic district/state fallbacks and component badging.
 - **Donor Assistance Escalation**: Create emergency blood requests linked to verified partner hospitals.
 - **Real-Time Match Tracking**: View accepted voluntary donors with verified contact details.
 - **Outcome Management**: Confirm bedside donation outcomes (`Fulfilled` vs. `No-Show`) to keep platform records accurate.
@@ -120,7 +120,7 @@ LifeLink implements strict role-based access control (RBAC) partitioned across f
 - **Restricted Access**: Administrative platform role (not available for public self-registration).
 - **Hospital Authorization Workflow**: Reviews license numbers and approves or rejects pending hospital applications.
 - **Platform Analytics**: Monitors real-time user accounts, active requests, matches, and fulfilled transfusions.
-- **National Directory Management**: Full searchable directory of 4,111 blood banks with capability filters and pagination.
+- **National Directory Management**: Full searchable directory of 4,615 blood banks with capability filters and pagination.
 
 ---
 
@@ -179,7 +179,7 @@ LifeLink implements strict role-based access control (RBAC) partitioned across f
 
 ## 🩸 National Blood Bank Directory
 
-LifeLink includes a verified national directory of **4,111 blood banks** across all 36 Indian States and Union Territories.
+LifeLink includes a verified national directory of **4,615 blood banks** across all 35 Indian States and Union Territories.
 
 - **Data Source**: Official dataset stored at [`public/data/blood_banks.json`](file:///d:/CEP/CEP/lifelink-app/public/data/blood_banks.json) with fallback support for `public.blood_banks` database table.
 - **Search Capabilities**: Instant search by Facility Name, City, District, State, and Pincode.
@@ -210,7 +210,7 @@ Super Admin Dashboard
 │      └── Real-time Hospital Search
 │
 └── 3. 🩸 National Blood Bank Network
-       ├── 4,111 Total Facilities Explorer
+       ├── 4,615 Total Facilities Explorer
        ├── Search by Name / City / Pincode
        ├── State & Component Separation Filters
        └── Server-Style Paginated Table (25 items/page)
@@ -266,7 +266,7 @@ The application delegates critical transactional operations to atomic stored pro
 lifelink-app/
 ├── public/
 │   ├── data/
-│   │   ├── blood_banks.json        # 4,111 National Blood Bank Dataset (with verified legacy enrichment)
+│   │   ├── blood_banks.json        # 4,615 National Blood Bank Dataset (with verified legacy enrichment)
 │   │   └── india_states.geojson    # Geographic State Boundaries
 ├── src/
 │   ├── components/
@@ -381,7 +381,7 @@ The output will be built into the `dist/` directory and can be deployed to any m
 | [`src/pages/dashboard/SuperAdminDashboardPage.jsx`](file:///d:/CEP/CEP/lifelink-app/src/pages/dashboard/SuperAdminDashboardPage.jsx) | 3-workspace hub for platform metrics, hospital approvals, national directory |
 | [`src/context/ThemeContext.jsx`](file:///d:/CEP/CEP/lifelink-app/src/context/ThemeContext.jsx) | Dual-theme state provider (`light` / `dark`) and persistent root attribute management |
 | [`src/index.css`](file:///d:/CEP/CEP/lifelink-app/src/index.css) | Central CSS variables design system for Light and Dark modes |
-| [`public/data/blood_banks.json`](file:///d:/CEP/CEP/lifelink-app/public/data/blood_banks.json) | 4,111 verified Indian national blood bank facility dataset (current e-Raktosh scrape + enriched with legacy geo/operational data) |
+| [`public/data/blood_banks.json`](file:///d:/CEP/CEP/lifelink-app/public/data/blood_banks.json) | 4,615 verified Indian national blood bank facility dataset (current e-Raktosh scrape + enriched with legacy geo/operational data) |
 
 ---
 

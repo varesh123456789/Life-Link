@@ -28,7 +28,7 @@ Relevant files inspected:
 The current Network section contains hardcoded/demo blood-bank hub data. It must be replaced by the provided real blood-bank dataset.
 
 ## Dataset
-A blood-bank CSV dataset has been provided separately, expected to contain approximately 4,111 records.
+A blood-bank CSV dataset has been provided separately, expected to contain approximately 4,615 records.
 
 Expected fields include:
 - Sr No
@@ -138,7 +138,7 @@ Internally normalize state-name variations where needed for map/filter matching,
 Do not unnecessarily alter original displayed source values.
 
 ## Performance
-Approximately 4,111 records exist.
+Approximately 4,615 records exist.
 
 Do NOT put the entire dataset directly into JSX.
 

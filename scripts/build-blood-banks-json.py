@@ -127,6 +127,100 @@ def is_real_coord(lat, lng) -> bool:
     return True
 
 
+def extract_city_district_from_address(address: str, state: str) -> tuple[str, str]:
+    """Best-effort city+district extraction from a comma-separated address.
+
+    The legacy dataset already has explicit city/district columns, so this
+    helper is only used for the rows that the enricher couldn't match to
+    legacy (notably the 504 new rows from the 3-state merge). For those
+    rows we only have a `Full Address` string like:
+        "Piduguralla DR NO 16-..., GUNTUR ROAD, ..., PIDU, Piduguralla, Palnadu, Andhra Pradesh"
+    We return (city, district). The state token in the address matches the
+    row's state column; the city is two tokens before the state and the
+    district is one token before the state.
+
+    Returns ("", "") for the city when the parsed "city" looks suspicious
+    (too long, contains digits, or doesn't look like a place name). This
+    prevents the state-stats panel from filling with garbage like
+    "1 Town" or "(A Unit of ...)" which the comma splitter sometimes produces
+    when the address has only 2-3 tokens.
+    """
+    if not address:
+        return ("", "")
+    parts = [p.strip() for p in address.split(",") if p.strip()]
+    if len(parts) < 2:
+        return ("", "")
+    state_norm = (state or "").strip().lower()
+    # Find the position of the state token. Allow multi-word state names.
+    state_idx = -1
+    for end_idx in (len(parts) - 1, len(parts) - 2):
+        if end_idx < 0:
+            continue
+        tail = " ".join(parts[end_idx:end_idx + 1]).strip().lower()
+        if state_norm and (state_norm == tail or state_norm in tail or tail in state_norm):
+            state_idx = end_idx
+            break
+    if state_idx == -1 or state_idx < 1:
+        return ("", "")
+
+    district = parts[state_idx - 1].strip()
+    # Only trust the city when the address has enough tokens. The typical
+    # shape is "name, street, street, city, district, state" — 6 tokens.
+    # With only 5 tokens the city is ambiguous (could be the second of
+    # two street tokens), so we leave it blank rather than pollute stats.
+    if state_idx >= 3:
+        city = parts[state_idx - 2].strip()
+    else:
+        city = ""
+
+    # Filter suspicious "city" values: too long, looks like a sentence,
+    # contains parens or "unit of" / "a unit of", or is purely digits.
+    if city:
+        city_low = city.lower()
+        if (len(city) > 40
+            or "unit of" in city_low
+            or "a unit" in city_low
+            or city.startswith("(")
+            or city.endswith(")")
+            or (any(c.isdigit() for c in city) and " " not in city)
+            or city_low == state_norm
+            or city_low in ("assam", "andhra pradesh", "arunachal pradesh")
+            or city_low.startswith("hospital")
+            or city_low.startswith("building")
+            or city_low.startswith("beside")
+            or city_low.startswith("near ")
+            or city_low.startswith("opp")
+            or city_low.startswith("behind")
+            or city_low.startswith("opposite")
+            or "floor" in city_low
+            or "complex" in city_low
+            or "colony" in city_low
+            or "tower" in city_low
+            or "premises" in city_low
+            or "blood bank" in city_low
+            or "blood centre" in city_low
+            or "blood center" in city_low
+            or "and dist-" in city_low
+            or "p.o" in city_low
+            or "vill" in city_low
+            or city_low == "amc roa"
+            or "theater" in city_low
+            or "theatre" in city_low
+            or "town" == city_low.split()[-1] and any(c.isdigit() for c in city)):
+            city = ""
+
+    # Same filter for district
+    if district:
+        d_low = district.lower()
+        if (len(district) > 40
+            or d_low == state_norm
+            or "hospital" in d_low
+            or "complex" in d_low):
+            district = ""
+
+    return (city, district)
+
+
 # ─────────────────────────────────────────────────────────────────────────────
 # Main builder
 # ─────────────────────────────────────────────────────────────────────────────
@@ -206,12 +300,24 @@ def main() -> int:
         address = legacy_address or cur_address
 
         # Build bank record in the EXACT shape the app expects
+        # For records that weren't matched to legacy, fall back to parsing
+        # city/district from the Full Address string.
+        district_legacy = (r.get("district") or "").strip()
+        city_legacy = (r.get("city") or "").strip()
+        if not (district_legacy and city_legacy):
+            addr_fallback = (r.get("Full Address") or "").strip()
+            city_from_addr, district_from_addr = extract_city_district_from_address(addr_fallback, state)
+            if not city_legacy:
+                city_legacy = city_from_addr
+            if not district_legacy:
+                district_legacy = district_from_addr
+
         bank = {
             "id": i,
             "name": (r.get("Blood Center Name") or "").strip(),
             "state": state,
-            "district": (r.get("district") or "").strip(),
-            "city": (r.get("city") or "").strip(),
+            "district": district_legacy,
+            "city": city_legacy,
             "address": address,
             "pincode": (r.get("pincode") or "").strip(),
             "contactNo": (r.get("contactNo") or r.get("Phone") or "").strip(),
@@ -240,14 +346,15 @@ def main() -> int:
         }
         blood_banks.append(bank)
 
-        # State aggregation
+        # State aggregation: use a title-cased key for dedup so "CHITTOOR" and
+        # "Chittoor" don't get counted as two separate districts.
         sa = state_agg[state]
         sa["name"] = state
         sa["_total"] += 1
         if bank["district"]:
-            sa["_districts"].add(bank["district"])
+            sa["_districts"].add(bank["district"].strip().title())
         if bank["city"]:
-            sa["_cities"].add(bank["city"])
+            sa["_cities"].add(bank["city"].strip().title())
         if bank["hasComponent"]:
             sa["_component"] += 1
         if bank["hasApheresis"]:

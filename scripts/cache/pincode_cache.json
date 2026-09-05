@@ -1,4 +1,5 @@
 {
+  "(A Unit Of Kanneganti Foundation), Andhra Pradesh, India": null,
   "000009, India": null,
   "110005, India": {
     "display_name": "110005, Delhi, Old Delhi, Delhi, India",
@@ -396,6 +397,36 @@
     "lat": 18.7923008,
     "lon": 78.9235149
   },
+  "516001, India": {
+    "display_name": "516001, Kadapa, YSR Kadapa, Andhra Pradesh, India",
+    "lat": 14.4760693,
+    "lon": 78.8230871
+  },
+  "521301, India": {
+    "display_name": "521301, Gudivada, Krishna, Andhra Pradesh, India",
+    "lat": 16.4329201,
+    "lon": 80.9946585
+  },
+  "521456, India": {
+    "display_name": "521456, Ibrahimpatnam, NTR, Andhra Pradesh, India",
+    "lat": 16.5929072,
+    "lon": 80.5184022
+  },
+  "530053, India": {
+    "display_name": "530053, Gajuwaka, Visakhapatnam, Andhra Pradesh, India",
+    "lat": 17.6898831,
+    "lon": 83.1144238
+  },
+  "532127, India": {
+    "display_name": "532127, Rajam, Vizianagaram, Andhra Pradesh, India",
+    "lat": 18.4616146,
+    "lon": 83.6577585
+  },
+  "533401, India": {
+    "display_name": "533401, Tuni, Kakinada, Andhra Pradesh, India",
+    "lat": 17.354648,
+    "lon": 82.5409676
+  },
   "560004, India": {
     "display_name": "560004, V.V Puram, Bengaluru Central City Corporation, Bengaluru, Bangalore North, Bengaluru Urban, Karnataka, India",
     "lat": 12.9452202,
@@ -607,6 +638,26 @@
     "lat": 21.1478121,
     "lon": 84.2987746
   },
+  "781023, India": {
+    "display_name": "781023, Dispur, Kamrup Metropolitan, Assam, India",
+    "lat": 26.1297991,
+    "lon": 91.8301975
+  },
+  "781101, India": {
+    "display_name": "781101, North Guwahati (Pt), Kamrup, Assam, India",
+    "lat": 26.2499848,
+    "lon": 91.6507547
+  },
+  "782401, India": {
+    "display_name": "782401, Sonapur, Kamrup Metropolitan, Assam, India",
+    "lat": 26.1353475,
+    "lon": 91.9766172
+  },
+  "786170, India": {
+    "display_name": "786170, Tinsukia, Assam, India",
+    "lat": 27.4927556,
+    "lon": 95.4335018
+  },
   "795004, India": {
     "display_name": "795004, Lamphelpat, Imphal West, Manipur, India",
     "lat": 24.8056918,
@@ -758,6 +809,11 @@
     "lat": 26.2126056,
     "lon": 87.9007663
   },
+  "Aalo, Arunachal Pradesh, India": {
+    "display_name": "Aalo HQ, West Siang, Arunachal Pradesh, 791001, India",
+    "lat": 28.1385744,
+    "lon": 94.7634153
+  },
   "Abohar, Punjab, India": {
     "display_name": "Abohar, Abohar Tahsil, Fazilka, Punjab, 152116, India",
     "lat": 30.1450543,
@@ -768,6 +824,17 @@
     "lat": 21.2407925,
     "lon": 77.427797
   },
+  "Achanta, Andhra Pradesh, India": {
+    "display_name": "Achanta, West Godavari, Andhra Pradesh, 534123, India",
+    "lat": 16.604225,
+    "lon": 81.8069411
+  },
+  "Addanki, Andhra Pradesh, India": {
+    "display_name": "Addanki, Prakasam, Andhra Pradesh, 523201, India",
+    "lat": 15.8110285,
+    "lon": 79.9737896
+  },
+  "Addatheegala, Andhra Pradesh, India": null,
   "Adilabad, Telangana, India": {
     "display_name": "Adilabad, Adilabad Urban Mandal, Adilabad, Telangana, 504001, India",
     "lat": 19.6759452,
@@ -778,7 +845,17 @@
     "lat": 10.0144274,
     "lon": 76.9554575
   },
+  "Adoni, Andhra Pradesh, India": {
+    "display_name": "Adoni, Kurnool, Andhra Pradesh, 518301, India",
+    "lat": 15.6261417,
+    "lon": 77.2723701
+  },
   "Afjalgunj, Telangana, India": null,
+  "Aganampudi, Andhra Pradesh, India": {
+    "display_name": "Aganampudi, Talarivanipalem, Gajuwaka, Visakhapatnam, Andhra Pradesh, 530053, India",
+    "lat": 17.6860122,
+    "lon": 83.1354763
+  },
   "Agar Malwa, Madhya Pradesh, India": {
     "display_name": "Agar Malwa, Madhya Pradesh, India",
     "lat": 23.935092,
@@ -840,6 +917,11 @@
     "lat": 26.4200687,
     "lon": 82.5382541
   },
+  "Akividu, Andhra Pradesh, India": {
+    "display_name": "Akividu, West Godavari, Andhra Pradesh, 534235, India",
+    "lat": 16.582052,
+    "lon": 81.3732748
+  },
   "Aklera, Rajasthan, India": {
     "display_name": "Aklera, Aklera Tehsil, Jhalawar, Rajasthan, 326033, India",
     "lat": 24.4150218,
@@ -849,6 +931,11 @@
     "display_name": "Akola, Maharashtra, India",
     "lat": 20.7618122,
     "lon": 77.1921157
+  },
+  "Alamur, Andhra Pradesh, India": {
+    "display_name": "Alamur, Rudravaram, Nandyal, Andhra Pradesh, 518543, India",
+    "lat": 15.1398983,
+    "lon": 78.5854187
   },
   "Alappuzha, Kerala, India": {
     "display_name": "Alappuzha, Kerala, India",
@@ -880,20 +967,51 @@
     "lat": 22.2859525,
     "lon": 74.3545628
   },
+  "Allagadda, Andhra Pradesh, India": {
+    "display_name": "Allagadda, Nandyal, Andhra Pradesh, 518543, India",
+    "lat": 15.1333484,
+    "lon": 78.51254
+  },
   "Allahabad, Uttar Pradesh, India": {
     "display_name": "Prayagraj, Allahabad, Prayagraj, Uttar Pradesh, 211001, India",
     "lat": 25.4381302,
     "lon": 81.8338005
+  },
+  "Allavaram, Andhra Pradesh, India": {
+    "display_name": "Allavaram, Konaseema, Andhra Pradesh, 533217, India",
+    "lat": 16.5140914,
+    "lon": 81.9878662
+  },
+  "Allur, Andhra Pradesh, India": {
+    "display_name": "Allur, Sri Potti Sriramulu Nellore, Andhra Pradesh, 524315, India",
+    "lat": 14.6833813,
+    "lon": 80.0535937
   },
   "Almora, Uttarakhand, India": {
     "display_name": "Almora, Uttarakhand, India",
     "lat": 29.702651,
     "lon": 79.4326318
   },
+  "Alur, Andhra Pradesh, India": {
+    "display_name": "Alur, Kurnool, Andhra Pradesh, India",
+    "lat": 15.4276919,
+    "lon": 77.257826
+  },
   "Alwar, Rajasthan, India": {
     "display_name": "Alwar, Rajasthan, India",
     "lat": 27.4140049,
     "lon": 76.6170387
+  },
+  "Amalapauram, Andhra Pradesh, India": null,
+  "Amalapuram, Andhra Pradesh, India": {
+    "display_name": "Amalapuram, Konaseema, Andhra Pradesh, 533201, India",
+    "lat": 16.5777179,
+    "lon": 82.0032621
+  },
+  "Amaravathi, Andhra Pradesh, India": {
+    "display_name": "Amaravathi, Palnadu, Andhra Pradesh, India",
+    "lat": 16.5366119,
+    "lon": 80.3810202
   },
   "Ambajogai, Maharashtra, India": {
     "display_name": "Ambajogai, Ambejogai, Beed, Maharashtra, 431517, India",
@@ -921,6 +1039,7 @@
     "lat": 12.7874171,
     "lon": 78.7188211
   },
+  "Amc Roa, Assam, India": null,
   "Amethi, Uttar Pradesh, India": {
     "display_name": "Amethi, Uttar Pradesh, India",
     "lat": 26.346274,
@@ -947,6 +1066,7 @@
     "lat": 28.7952632,
     "lon": 78.3436244
   },
+  "Anand Theater, Andhra Pradesh, India": null,
   "Anand, Gujarat, India": {
     "display_name": "Anand, Gujarat, India",
     "lat": 22.4739858,
@@ -957,10 +1077,30 @@
     "lat": 31.2299862,
     "lon": 76.5005778
   },
+  "Anantapur, Andhra Pradesh, India": {
+    "display_name": "Anantapur, Anantapuram, Andhra Pradesh, 515001, India",
+    "lat": 14.6783221,
+    "lon": 77.6065039
+  },
+  "Ananthapuram, Andhra Pradesh, India": {
+    "display_name": "Ananthapuram, Chittoor, Andhra Pradesh, India",
+    "lat": 13.1673168,
+    "lon": 79.2128484
+  },
   "Anantnag, Jammu And Kashmir, India": {
     "display_name": "Anantnag, Jammu and Kashmir, India",
     "lat": 33.74611,
     "lon": 75.1854475
+  },
+  "Andhra Pradesh, Andhra Pradesh, India": {
+    "display_name": "Andhra pradesh, Challareddypalem, Vetapalem, Bapatla, Andhra Pradesh, 523187, India",
+    "lat": 15.7774356,
+    "lon": 80.3284858
+  },
+  "Andhrapradesh., Andhra Pradesh, India": {
+    "display_name": "Andhrapradesh Forest Departement Head Office , Jilledu Makivalasa, Tamarapalle, Narasannapeta, Srikakulam, Andhra Pradesh, India",
+    "lat": 18.4334556,
+    "lon": 84.0675673
   },
   "Ankleshwar, Gujarat, India": {
     "display_name": "Ankleshwar, Ankleshwar Taluka, Bharuch, Gujarat, 393001, India",
@@ -1001,6 +1141,11 @@
     "display_name": "Arakonam, Ranipet, Tamil Nadu, India",
     "lat": 13.0300843,
     "lon": 79.6087775
+  },
+  "Araku Valley, Andhra Pradesh, India": {
+    "display_name": "Araku Valley, Alluri Sitharama Raju, Andhra Pradesh, 531151, India",
+    "lat": 18.323442,
+    "lon": 82.8805825
   },
   "Arambagh, West Bengal, India": {
     "display_name": "Arambagh, Arambag, Hooghly, West Bengal, 712600, India",
@@ -1052,10 +1197,20 @@
     "lat": 19.3593461,
     "lon": 79.2960404
   },
+  "Assam, Assam, India": {
+    "display_name": "India Post (H. P. O.), Kushal Konwar (K. K.) Road, Amolapatty — New, GOLAGHAT CENTRAL, Golaghat, Assam, 785621, India",
+    "lat": 26.5123654,
+    "lon": 93.9715725
+  },
   "Athani, Karnataka, India": {
     "display_name": "Athani, Athani taluku, Belagavi, Karnataka, 591304, India",
     "lat": 16.7270022,
     "lon": 75.0631428
+  },
+  "Atmakur, Andhra Pradesh, India": {
+    "display_name": "Atmakur, Sri Potti Sriramulu Nellore, Andhra Pradesh, 524322, India",
+    "lat": 14.669176,
+    "lon": 79.5743613
   },
   "Attur, Tamil Nadu, India": {
     "display_name": "Attur, Athoor, Dindigul, Tamil Nadu, 624701, India",
@@ -1072,6 +1227,7 @@
     "lat": 19.877263,
     "lon": 75.3390241
   },
+  "Avvanigadda, Andhra Pradesh, India": null,
   "Ayanavaram, Tamil Nadu, India": {
     "display_name": "Ayanavaram, Zone 8 Anna Nagar, Chennai Corporation, Chennai, Tamil Nadu, 600023, India",
     "lat": 13.0946157,
@@ -1098,6 +1254,11 @@
     "lat": 15.9203874,
     "lon": 75.6807865
   },
+  "Badangi, Andhra Pradesh, India": {
+    "display_name": "Badangi, Vizianagaram, Andhra Pradesh, 535578, India",
+    "lat": 18.4933252,
+    "lon": 83.4036282
+  },
   "Badaun, Uttar Pradesh, India": {
     "display_name": "Badaun, Uttar Pradesh, India",
     "lat": 28.0649367,
@@ -1112,6 +1273,11 @@
     "display_name": "Badlapur, Badlapur Station skywalk, Badlapur, Kulgaon Badlapur, Ambernath Subdistrict, Thane, Maharashtra, 421503, India",
     "lat": 19.1666237,
     "lon": 73.2389064
+  },
+  "Badvel, Andhra Pradesh, India": {
+    "display_name": "Badvel, YSR Kadapa, Andhra Pradesh, 516227, India",
+    "lat": 14.7433614,
+    "lon": 79.0610394
   },
   "Bagalkot, Karnataka, India": {
     "display_name": "Bagalkot, Station Road, Bagalkote, Bagalakote taluk, Bagalkote, Karnataka, 587103, India",
@@ -1199,6 +1365,11 @@
     "lat": 27.4476988,
     "lon": 82.3956245
   },
+  "Banaganapalli, Andhra Pradesh, India": {
+    "display_name": "Banaganapalli, NH544D, Appalapuram, Banaganapalle, Nandyal, Andhra Pradesh, 518124, India",
+    "lat": 15.3223031,
+    "lon": 78.2507163
+  },
   "Banas Kantha, Gujarat, India": {
     "display_name": "Banaskantha, Gujarat, India",
     "lat": 24.2693869,
@@ -1253,6 +1424,11 @@
     "display_name": "Banswara, Rajasthan, India",
     "lat": 23.4915047,
     "lon": 74.3502172
+  },
+  "Bapatla, Andhra Pradesh, India": {
+    "display_name": "Bapatla, Andhra Pradesh, India",
+    "lat": 15.9344304,
+    "lon": 80.4505522
   },
   "Bapgaon Tal Bhiwandi, Maharashtra, India": null,
   "Baraabanki, Uttar Pradesh, India": null,
@@ -1338,6 +1514,7 @@
     "lat": 21.0833639,
     "lon": 81.0207453
   },
+  "Basava Tarakaram Nagar, Andhra Pradesh, India": null,
   "Basemen, Maharashtra, India": null,
   "Basement Floor, Tamil Nadu, India": null,
   "Basement Of Kala, Maharashtra, India": null,
@@ -1351,6 +1528,7 @@
     "lat": 31.8193025,
     "lon": 75.1999941
   },
+  "Bathalapalli, Andhra Pradesh, India": null,
   "Bathin, Punjab, India": null,
   "Bathinda (Punjab), Punjab, India": {
     "display_name": "All India Institute of Medical Sciences, Bathinda, NH54, Sanjay Nagar, Bathinda, Bathinda Tahsil, Bathinda, Punjab, 151001, India",
@@ -1455,6 +1633,7 @@
     "lat": 21.4930852,
     "lon": 86.6327298
   },
+  "Beside Sri Sai Multispe, Andhra Pradesh, India": null,
   "Bettiah, Bihar, India": {
     "display_name": "Bettiah, West Champaran, Bihar, 845438, India",
     "lat": 26.8023,
@@ -1487,6 +1666,7 @@
     "lat": 25.2861354,
     "lon": 87.1304229
   },
+  "Bhagya Nagar Kurnool, Andhra Pradesh, India": null,
   "Bhainsa, Telangana, India": {
     "display_name": "Bhainsa, Bhainsa mandal, Nirmal, Telangana, 504103, India",
     "lat": 19.107085,
@@ -1538,6 +1718,16 @@
     "lat": 19.9104952,
     "lon": 83.1678321
   },
+  "Bheemunipatnam (M), Andhra Pradesh, India": {
+    "display_name": "Bheemunipatnam ( Bheemili ), Kummaripalem, Bheemunipatnam, Visakhapatnam, Andhra Pradesh, 531163, India",
+    "lat": 17.8913852,
+    "lon": 83.4508737
+  },
+  "Bheemunipatnam, Andhra Pradesh, India": {
+    "display_name": "Bheemunipatnam ( Bheemili ), Kummaripalem, Bheemunipatnam, Visakhapatnam, Andhra Pradesh, 531163, India",
+    "lat": 17.8913852,
+    "lon": 83.4508737
+  },
   "Bher, Bihar, India": null,
   "Bhikhiwind, Punjab, India": {
     "display_name": "Bhikhiwind, Patti Tahsil, Tarn Taran, Punjab, 143303, India",
@@ -1553,6 +1743,16 @@
     "display_name": "Bhilwara, Rajasthan, India",
     "lat": 25.470994,
     "lon": 74.6961316
+  },
+  "Bhimadole, Andhra Pradesh, India": {
+    "display_name": "Bhimadole, Eluru, Andhra Pradesh, 534425, India",
+    "lat": 16.8103306,
+    "lon": 81.2643061
+  },
+  "Bhimavaram, Andhra Pradesh, India": {
+    "display_name": "Bhimavaram, West Godavari, Andhra Pradesh, India",
+    "lat": 16.4818104,
+    "lon": 81.5329358
   },
   "Bhind, Madhya Pradesh, India": {
     "display_name": "Bhind, Madhya Pradesh, India",
@@ -1583,6 +1783,11 @@
     "display_name": "Bhiwani, Haryana, 125021, India",
     "lat": 28.7931703,
     "lon": 76.1391283
+  },
+  "Bhogapuram, Andhra Pradesh, India": {
+    "display_name": "Bhogapuram, Vizianagaram, Andhra Pradesh, India",
+    "lat": 17.9948715,
+    "lon": 83.5031399
   },
   "Bhongir, Telangana, India": {
     "display_name": "Bhongir, Bhongiri mandal, Yadadri Bhuvanagiri, Telangana, 508100, India",
@@ -1705,11 +1910,21 @@
     "lat": 24.2432082,
     "lon": 83.914048
   },
+  "Biswanath Chariali, Assam, India": {
+    "display_name": "Sub-Divisional Hospital, Biswanath Charali, one way road, Bishwanath Chariali, Biswanath, Sonitpur, Assam, 784176, India",
+    "lat": 26.72667,
+    "lon": 93.147765
+  },
   "Block B Induss Medicity Hospital Barewal Road, Punjab, India": null,
   "Bmh Kannur, Kerala, India": {
     "display_name": "BMH Kannur, NH66, Elayavoor, Thottada, Kannur, Kerala, 670594, India",
     "lat": 11.8394935,
     "lon": 75.427709
+  },
+  "Bobbili, Andhra Pradesh, India": {
+    "display_name": "Bobbili, Vizianagaram, Andhra Pradesh, 532558, India",
+    "lat": 18.5748202,
+    "lon": 83.3522594
   },
   "Bodhan, Telangana, India": {
     "display_name": "Bodhan, Bodhan mandal, Nizamabad, Telangana, 503185, India",
@@ -1746,6 +1961,11 @@
     "lat": 23.661154,
     "lon": 87.6962424
   },
+  "Bomdila, Arunachal Pradesh, India": {
+    "display_name": "Bomdila, Bomdila HQ, West Kameng, Arunachal Pradesh, India",
+    "lat": 27.264445,
+    "lon": 92.4206519
+  },
   "Bongaon, West Bengal, India": {
     "display_name": "Bongaon, North 24 Parganas, West Bengal, India",
     "lat": 23.0569819,
@@ -1755,6 +1975,12 @@
     "display_name": "Botad, Gujarat, India",
     "lat": 22.0467097,
     "lon": 71.6689617
+  },
+  "Brahmarshi, Andhra Pradesh, India": null,
+  "Buchireddypalem, Andhra Pradesh, India": {
+    "display_name": "Buchireddypalem, MDR0161, Penugolanu, Madhira mandal, Khammam, Telangana, India",
+    "lat": 16.9369524,
+    "lon": 80.4470912
   },
   "Budaun, Uttar Pradesh, India": {
     "display_name": "Budaun, Badaun, Uttar Pradesh, 243600, India",
@@ -1797,11 +2023,13 @@
     "lat": 21.334867,
     "lon": 76.3708803
   },
+  "Burigaon Kharupetia Darrang, Assam, India": null,
   "Burla Sambalpur, Odisha, India": {
     "display_name": "Burla, Sambalpur, Odisha, India",
     "lat": 21.393393,
     "lon": 83.9264804
   },
+  "Buttaigudem, Andhra Pradesh, India": null,
   "Bypass, Maharashtra, India": {
     "display_name": "Bypass, Warje, Pune, Pune City Subdistrict, Pune, Maharashtra, 411051, India",
     "lat": 18.4919649,
@@ -1811,6 +2039,11 @@
     "display_name": "Kozhikode, Kerala, 673001, India",
     "lat": 11.2450558,
     "lon": 75.7754716
+  },
+  "Chabua, Assam, India": {
+    "display_name": "Chabua, Dibrugarh, Assam, India",
+    "lat": 27.5595691,
+    "lon": 95.1467934
   },
   "Chadoora, Jammu And Kashmir, India": {
     "display_name": "Chadoora, Chadoora tehsil, Budgam, Jammu and Kashmir, 191112, India",
@@ -1903,6 +2136,11 @@
     "lon": 70.0460137
   },
   "Changankulangara Ochira, Kerala, India": null,
+  "Changlang, Arunachal Pradesh, India": {
+    "display_name": "Changlang, Arunachal Pradesh, India",
+    "lat": 27.2698797,
+    "lon": 96.0602442
+  },
   "Channapatana, Karnataka, India": null,
   "Channapatna, Karnataka, India": {
     "display_name": "Channapatna, Railway Station Road, Channapattana, Channapattana taluk, Bengaluru South, Karnataka, 571500, India",
@@ -1914,6 +2152,7 @@
     "lat": 13.2455918,
     "lon": 77.797084
   },
+  "Chapaguri, Assam, India": null,
   "Charkhi Dadri, Haryana, India": {
     "display_name": "Charkhi Dadri, Haryana, India",
     "lat": 28.6000997,
@@ -1924,6 +2163,7 @@
     "lat": 24.1062316,
     "lon": 84.8623379
   },
+  "Cheepurpalli, Andhra Pradesh, India": null,
   "Chengalpattu, Tamil Nadu, India": {
     "display_name": "Chengalpattu, Tamil Nadu, 603001, India",
     "lat": 12.6840886,
@@ -2035,10 +2275,47 @@
     "lat": 16.3694409,
     "lon": 74.7689365
   },
+  "Chilakaluripet, Andhra Pradesh, India": {
+    "display_name": "Chilakaluripet, Chilakaluripeta, Palnadu, Andhra Pradesh, 522616, India",
+    "lat": 16.0949502,
+    "lon": 80.1658779
+  },
+  "Chilkalurip, Andhra Pradesh, India": null,
+  "Chimakurthy, Andhra Pradesh, India": {
+    "display_name": "Darsi - Chimakurthy Road, Bellamkondavari Palem, Dosakayalapadu, Tallur, Prakasam, Andhra Pradesh, 523252, India",
+    "lat": 15.7264066,
+    "lon": 79.8003519
+  },
+  "Chinagadhili, Andhra Pradesh, India": {
+    "display_name": "Chinagadhili, Visakhapatnam, Visakhapatnam Urban, Visakhapatnam, Andhra Pradesh, 530001, India",
+    "lat": 17.768975,
+    "lon": 83.3131644
+  },
   "Chinchwad, Maharashtra, India": {
     "display_name": "Chinchwad, Mangal Upvan Road, Chinchwad, Pimpri-Chinchwad, Haveli Subdistrict, Pune, Maharashtra, 411019, India",
     "lat": 18.6403548,
     "lon": 73.7917128
+  },
+  "Chinnemergani, Andhra Pradesh, India": null,
+  "Chintalapudi, Andhra Pradesh, India": {
+    "display_name": "Chintalapudi, Eluru, Andhra Pradesh, 534460, India",
+    "lat": 17.0976285,
+    "lon": 80.9637011
+  },
+  "Chintapalli, Andhra Pradesh, India": {
+    "display_name": "Chintapalli, Pedapudi, Kakinada, Andhra Pradesh, India",
+    "lat": 16.9144626,
+    "lon": 82.0882069
+  },
+  "Chintoor, Andhra Pradesh, India": {
+    "display_name": "ITDA Chintoor, Rajahmundry - Maredumilli - Bhadrachalam Road, Chinturu Town Area, Errampeta, Chinturu, Chintur, Polavaram, Andhra Pradesh, 507126, India",
+    "lat": 17.7535803,
+    "lon": 81.4072645
+  },
+  "Chirala, Andhra Pradesh, India": {
+    "display_name": "Chirala, R9J3+4F, Station road, Chirala Urban, Chirala, Prakasam, Andhra Pradesh, 523155, India",
+    "lat": 15.8309139,
+    "lon": 80.3543618
   },
   "Chirawa, Rajasthan, India": {
     "display_name": "Chirawa, SH13, Chirawa, Chirawa Tehsil, Jhunjhunu, Rajasthan, 333026, India",
@@ -2055,6 +2332,11 @@
     "lat": 25.217139,
     "lon": 81.1045927
   },
+  "Chittoor, Andhra Pradesh, India": {
+    "display_name": "Chittoor, Andhra Pradesh, India",
+    "lat": 13.325036,
+    "lon": 79.6480611
+  },
   "Chittorgarh, Rajasthan, India": {
     "display_name": "Chittorgarh, Rajasthan, India",
     "lat": 24.7171578,
@@ -2064,6 +2346,11 @@
     "display_name": "Chittur, Palakkad, Kerala, India",
     "lat": 10.5773214,
     "lon": 76.6957249
+  },
+  "Chodavaram, Andhra Pradesh, India": {
+    "display_name": "Chodavaram, Anakapalli, Andhra Pradesh, 531036, India",
+    "lat": 17.8296788,
+    "lon": 82.9344845
   },
   "Chomu, Rajasthan, India": {
     "display_name": "Chomu, Chomu Tehsil, Jaipur, Rajasthan, 303702, India",
@@ -2110,6 +2397,11 @@
     "display_name": "Kollam - Theni Road (Old NH220), Cumbum, Uthamapalayam, Theni, Tamil Nadu, 625556, India",
     "lat": 9.7578608,
     "lon": 77.2993628
+  },
+  "Cumbum, Andhra Pradesh, India": {
+    "display_name": "Cumbum, Markapuram, Andhra Pradesh, 523333, India",
+    "lat": 15.5862083,
+    "lon": 79.1148164
   },
   "Cumbum, Tamil Nadu, India": {
     "display_name": "Cumbum, Uthamapalayam, Theni, Tamil Nadu, 625516, India",
@@ -2172,6 +2464,12 @@
     "lat": 18.8640648,
     "lon": 81.3833947
   },
+  "Daporijo, Arunachal Pradesh, India": {
+    "display_name": "Daporijo, Daporijo Hq, Upper Subansiri, Arunachal Pradesh, 791122, India",
+    "lat": 27.9843402,
+    "lon": 94.2190544
+  },
+  "Darasi, Andhra Pradesh, India": null,
   "Darbhanga, Bihar, India": {
     "display_name": "Darbhanga, Bihar, India",
     "lat": 26.0829899,
@@ -2192,6 +2490,7 @@
     "lat": 25.9182947,
     "lon": 78.6644962
   },
+  "Datla Vari Street, Andhra Pradesh, India": null,
   "Dausa, Rajasthan, India": {
     "display_name": "Dausa, Rajasthan, India",
     "lat": 26.8048659,
@@ -2287,6 +2586,7 @@
     "lat": 24.5036694,
     "lon": 72.0325116
   },
+  "Dhanwantani Voluntary Blood Bank Rajahmundry, Andhra Pradesh, India": null,
   "Dhar, Madhya Pradesh, India": {
     "display_name": "Dhar, Madhya Pradesh, India",
     "lat": 22.5786572,
@@ -2312,6 +2612,11 @@
     "lat": 12.1456131,
     "lon": 78.1132217
   },
+  "Dharmavaram, Andhra Pradesh, India": {
+    "display_name": "Dharmavaram, Sri Sathya Sai, Andhra Pradesh, 515671, India",
+    "lat": 14.4138405,
+    "lon": 77.7208432
+  },
   "Dharmgarh, Odisha, India": null,
   "Dharni, Maharashtra, India": {
     "display_name": "Dharni, Amravati, Maharashtra, India",
@@ -2333,6 +2638,7 @@
     "lat": 26.6530332,
     "lon": 77.6241037
   },
+  "Dhing Road Haibargaon, Assam, India": null,
   "Dholka, Gujarat, India": {
     "display_name": "Dholka, Dholka Taluka, Ahmedabad, Gujarat, 387800, India",
     "lat": 22.726607,
@@ -2342,6 +2648,11 @@
     "display_name": "Dhaulpur, Dhaulpur Tehsil, Dhaulpur, Rajasthan, 328001, India",
     "lat": 26.7010642,
     "lon": 77.896749
+  },
+  "Dhone, Andhra Pradesh, India": {
+    "display_name": "Dhone, Nandyal, Andhra Pradesh, 518222, India",
+    "lat": 15.3969719,
+    "lon": 77.8718482
   },
   "Dhrangadhra, Gujarat, India": {
     "display_name": "Dhrangadhra, Dhrangadhra Taluka, Surendranagar, Gujarat, 363300, India",
@@ -2362,6 +2673,12 @@
     "display_name": "Diamond Harbour, Diamond Harbour - I, South 24 Parganas, West Bengal, 743331, India",
     "lat": 22.1926886,
     "lon": 88.1894879
+  },
+  "Dibrugar, Assam, India": null,
+  "Dibrugarh, Assam, India": {
+    "display_name": "Dibrugarh, Dibrugarh East, Dibrugarh, Assam, 786001, India",
+    "lat": 27.4844597,
+    "lon": 94.9019447
   },
   "Didwana, Rajasthan, India": {
     "display_name": "Didwana, SH7D;60;84, Didwana, Didwana Tehsil, Didwana-Kuchaman, Rajasthan, 341300, India",
@@ -2384,6 +2701,11 @@
     "lon": 80.8846924
   },
   "Dindugul, Tamil Nadu, India": null,
+  "Diphu, Assam, India": {
+    "display_name": "Diphu, NH329, Thesoajur, Diphu, Karbi Anglong, Assam, 782460, India",
+    "lat": 25.8371941,
+    "lon": 93.4383663
+  },
   "Dombivili West, Maharashtra, India": null,
   "Dombivli, Maharashtra, India": {
     "display_name": "Dombivli, Kalyan-Dombivli, Kalyan Subdistrict, Thane, Maharashtra, 421201, India",
@@ -2395,12 +2717,22 @@
     "lat": 24.0959136,
     "lon": 88.5693078
   },
+  "Dornala, Andhra Pradesh, India": {
+    "display_name": "Dornala, Markapuram, Andhra Pradesh, 523331, India",
+    "lat": 15.9471865,
+    "lon": 79.0230513
+  },
   "Dr A S Rao Nagar, Telangana, India": {
     "display_name": "Ward 2 Dr A S Rao Nagar, Greater Hyderabad Municipal Corporation East Zone, Hyderabad, Kapra mandal, Medchal–Malkajgiri, Telangana, 500062, India",
     "lat": 17.4809269,
     "lon": 78.5571144
   },
   "Dr.Rajendra Gode Multispeciality And, Maharashtra, India": null,
+  "Duliajan, Assam, India": {
+    "display_name": "Duliajan, Tengakhat, Dibrugarh, Assam, 786602, India",
+    "lat": 27.3559134,
+    "lon": 95.3192307
+  },
   "Dumka, Jharkhand, India": {
     "display_name": "Dumka, Sun Shine Gali, Dumka, Jharkhand, 814101, India",
     "lat": 24.2677937,
@@ -2436,6 +2768,11 @@
     "lat": 25.6184946,
     "lon": 90.6342162
   },
+  "East Godavari, Andhra Pradesh, India": {
+    "display_name": "East Godavari, Andhra Pradesh, India",
+    "lat": 16.9956639,
+    "lon": 81.7154378
+  },
   "Edappal, Kerala, India": {
     "display_name": "Edappal, Ponnani, Malappuram, Kerala, 679576, India",
     "lat": 10.7837932,
@@ -2455,6 +2792,11 @@
     "display_name": "Egra, Egra-I, Purba Medinipur, West Bengal, 721429, India",
     "lat": 21.9046997,
     "lon": 87.536655
+  },
+  "Eluru, Andhra Pradesh, India": {
+    "display_name": "Eluru, Andhra Pradesh, 534001, India",
+    "lat": 16.7104257,
+    "lon": 81.1153816
   },
   "Ernakulam, Kerala, India": {
     "display_name": "Ernakulam, Kanayannur, Ernakulam, Kerala, 682035, India",
@@ -2589,10 +2931,20 @@
     "lat": 16.2347032,
     "lon": 77.7946371
   },
+  "Gajapathinagaram, Andhra Pradesh, India": {
+    "display_name": "Gajapathinagaram, Vizianagaram, Andhra Pradesh, India",
+    "lat": 18.2991873,
+    "lon": 83.3488837
+  },
   "Gajraula, Uttar Pradesh, India": {
     "display_name": "Gajraula, Dhanaura, Amroha, Uttar Pradesh, 244235, India",
     "lat": 28.8360988,
     "lon": 78.2452916
+  },
+  "Gajuwaka, Andhra Pradesh, India": {
+    "display_name": "Gajuwaka, Old Gajuwaka, Gajuwaka, Visakhapatnam, Andhra Pradesh, 530026, India",
+    "lat": 17.6813983,
+    "lon": 83.2130062
   },
   "Gajwel, Telangana, India": {
     "display_name": "Gajwel mandal, Siddipet, Telangana, 502281, India",
@@ -2645,6 +2997,11 @@
     "lat": 27.329046,
     "lon": 88.6122673
   },
+  "Gannavaram, Andhra Pradesh, India": {
+    "display_name": "Gannavaram, Nuzvid - Gannavaram Road, Venkatanarasimhapuram, Bahubalendrunigudem, Gannavaram, Krishna, Andhra Pradesh, 521101, India",
+    "lat": 16.5561295,
+    "lon": 80.7961511
+  },
   "Garhwa, Jharkhand, India": {
     "display_name": "Garhwa, Jharkhand, India",
     "lat": 24.053577,
@@ -2686,6 +3043,7 @@
     "lat": 24.7964355,
     "lon": 85.0079563
   },
+  "Gayathri Estates, Andhra Pradesh, India": null,
   "General Hospital Kottayam Kumily Road, Kerala, India": null,
   "George Town, Uttar Pradesh, India": {
     "display_name": "George Town, Prayagraj, Allahabad, Prayagraj, Uttar Pradesh, 211001, India",
@@ -2716,6 +3074,11 @@
     "display_name": "Ghazipur, Uttar Pradesh, India",
     "lat": 25.6034863,
     "lon": 83.5075888
+  },
+  "Giddaluru, Andhra Pradesh, India": {
+    "display_name": "Ppu Giddaluru, SH394, Giddalur Urban, Amkalammapalle, Sanjeevarao Peta, Giddalur, Prakasam, Andhra Pradesh, 523357, India",
+    "lat": 15.3695299,
+    "lon": 78.9191855
   },
   "Gird Gonda (Ct), Uttar Pradesh, India": null,
   "Giridih, Jharkhand, India": {
@@ -2753,15 +3116,41 @@
     "lat": 16.1693033,
     "lon": 74.8224338
   },
+  "Gokavaram, Andhra Pradesh, India": {
+    "display_name": "Gokavaram, East Godavari, Andhra Pradesh, 533286, India",
+    "lat": 17.2533675,
+    "lon": 81.8850966
+  },
   "Gokul, Maharashtra, India": {
     "display_name": "Gokul, Bhokardan, Jalna, Maharashtra, India",
     "lat": 20.3047659,
     "lon": 75.7451105
   },
+  "Golaghat, Assam, India": {
+    "display_name": "Golaghat, Assam, 785621, India",
+    "lat": 26.5108262,
+    "lon": 93.9743686
+  },
+  "Golpara, Assam, India": null,
   "Gonda, Uttar Pradesh, India": {
     "display_name": "Gonda, Uttar Pradesh, India",
     "lat": 27.1103723,
     "lon": 81.9238906
+  },
+  "Gooty, Andhra Pradesh, India": {
+    "display_name": "Gooty, Anantapuram, Andhra Pradesh, 515401, India",
+    "lat": 15.12279,
+    "lon": 77.636011
+  },
+  "Gopalapatnam, Andhra Pradesh, India": {
+    "display_name": "Gopalapatnam, Visakhapatnam Rural, Visakhapatnam, Andhra Pradesh, 530027, India",
+    "lat": 17.7483718,
+    "lon": 83.2200109
+  },
+  "Gopalapuram, Andhra Pradesh, India": {
+    "display_name": "Gopalapuram, Buchireddipalem, Sri Potti Sriramulu Nellore, Andhra Pradesh, 524305, India",
+    "lat": 14.5594938,
+    "lon": 79.9091414
   },
   "Gopalganj, Bihar, India": {
     "display_name": "Gopalganj, Bihar, India",
@@ -2784,15 +3173,38 @@
     "lon": 83.3642334
   },
   "Gourela Pendra, Chhattisgarh, India": null,
+  "Governerpeta, Andhra Pradesh, India": null,
+  "Government General Hospital Premises, Andhra Pradesh, India": null,
   "Greater Noida, Uttar Pradesh, India": {
     "display_name": "Greater Noida, Gautam Buddha Nagar, Uttar Pradesh, 210310, India",
     "lat": 28.4670734,
     "lon": 77.5137649
   },
+  "Ground Floor Ggh, Andhra Pradesh, India": null,
+  "Ground Floor, Assam, India": {
+    "display_name": "Bajaao Music Store & Jampad, Ground Floor, Sri Kamakhya Tower, G.S. Road, Rajeeb Nagar, Christian Basti, Guwahati, Dispur, Kamrup Metropolitan, Assam, 781006, India",
+    "lat": 26.1559166,
+    "lon": 91.7809501
+  },
+  "Gudivada, Andhra Pradesh, India": {
+    "display_name": "Gudivada, Krishna, Andhra Pradesh, 521300, India",
+    "lat": 16.4330413,
+    "lon": 80.9936856
+  },
   "Gudiyatham, Tamil Nadu, India": {
     "display_name": "Gudiyatham, Vellore, Tamil Nadu, India",
     "lat": 12.9485676,
     "lon": 78.8705336
+  },
+  "Gudur, Andhra Pradesh, India": {
+    "display_name": "Gudur Urban, Gudur, Sri Potti Sriramulu Nellore, Andhra Pradesh, 524101, India",
+    "lat": 14.1455934,
+    "lon": 79.8474512
+  },
+  "Guduru, Andhra Pradesh, India": {
+    "display_name": "Guduru, Kurnool, Andhra Pradesh, 518466, India",
+    "lat": 15.7761311,
+    "lon": 77.8061525
   },
   "Guindy, Tamil Nadu, India": {
     "display_name": "Guindy, Anna Salai (Mount Road), Ward 160, Zone 12 Alandur, Chennai Corporation, Alandur, Chennai, Tamil Nadu, 600032, India, CMWSSB Division 170",
@@ -2813,6 +3225,21 @@
     "display_name": "Guna, Madhya Pradesh, India",
     "lat": 24.5001772,
     "lon": 77.2600959
+  },
+  "Guntakal, Andhra Pradesh, India": {
+    "display_name": "Guntakal, Anantapuram, Andhra Pradesh, 515800, India",
+    "lat": 15.1630454,
+    "lon": 77.3768702
+  },
+  "Guntur, Andhra Pradesh, India": {
+    "display_name": "Guntur, Andhra Pradesh, 522001, India",
+    "lat": 16.2915189,
+    "lon": 80.4541588
+  },
+  "Gurazala, Andhra Pradesh, India": {
+    "display_name": "Gurazala, Palnadu, Andhra Pradesh, 522415, India",
+    "lat": 16.5589293,
+    "lon": 79.6368235
   },
   "Gurdaspur, Punjab, India": {
     "display_name": "Gurdaspur, Punjab, India",
@@ -2836,6 +3263,16 @@
     "lon": 77.0299194
   },
   "Guruvayur Appan College Po, Kerala, India": null,
+  "Guwahati Metro, Assam, India": {
+    "display_name": "State Bank of India, 3, Beltola College Road, Kundil Nagar, Bongaon, Guwahati, Dispur, Kamrup Metropolitan, Assam, 781005, India",
+    "lat": 26.1161783,
+    "lon": 91.7972485
+  },
+  "Guwahati, Assam, India": {
+    "display_name": "Guwahati, Kamrup Metropolitan, Assam, 781015, India",
+    "lat": 26.1805978,
+    "lon": 91.753943
+  },
   "Gwalior, Madhya Pradesh, India": {
     "display_name": "Gwalior, Gird Tahsil, Gwalior, Madhya Pradesh, 474001, India",
     "lat": 26.2037247,
@@ -2850,6 +3287,11 @@
     "display_name": "HBR Layout Ist Stage, 1st Main Road, HRBR Layout 1st Block, Lingarajpura, Bengaluru North City Corporation, Bengaluru, Bangalore North, Bengaluru Urban, Karnataka, 560043, India",
     "lat": 13.0211755,
     "lon": 77.6249677
+  },
+  "Hailakandi, Assam, India": {
+    "display_name": "Hailakandi, Hailakandi district, Assam, 788151, India",
+    "lat": 24.6846916,
+    "lon": 92.5645836
   },
   "Hajipur, Bihar, India": {
     "display_name": "Hajipur, Vaishali, Bihar, 844101, India",
@@ -2926,6 +3368,12 @@
     "lat": 29.9384473,
     "lon": 78.1452985
   },
+  "Haripuram, Andhra Pradesh, India": {
+    "display_name": "Haripuram, Ichchapuram, Srikakulam, Andhra Pradesh, 532312, India",
+    "lat": 19.1153611,
+    "lon": 84.6311679
+  },
+  "Haritha Sapthagiri Plaza, Andhra Pradesh, India": null,
   "Haryana, Haryana, India": {
     "display_name": "Kotak Mahindra Bank;india, Sector 25, Gurgaon, Gurugram, Haryana, 122002, India",
     "lat": 28.4808629,
@@ -2969,6 +3417,11 @@
     "lon": 77.0314809
   },
   "Hindoncity, Rajasthan, India": null,
+  "Hindupur, Andhra Pradesh, India": {
+    "display_name": "Hindupuram, Hindupur, Sri Sathya Sai, Andhra Pradesh, 515200, India",
+    "lat": 13.8306127,
+    "lon": 77.492635
+  },
   "Hingoli, Maharashtra, India": {
     "display_name": "Hingoli, Maharashtra, India",
     "lat": 19.5431163,
@@ -2993,6 +3446,11 @@
     "display_name": "Hodal, Palwal, Haryana, India",
     "lat": 27.8999168,
     "lon": 77.3739284
+  },
+  "Hojai, Assam, India": {
+    "display_name": "Hojai, Assam, India",
+    "lat": 25.9629402,
+    "lon": 92.981829
   },
   "Hooghly, West Bengal, India": {
     "display_name": "Hooghly, West Bengal, India",
@@ -3071,6 +3529,11 @@
     "lat": 22.7203616,
     "lon": 75.8681996
   },
+  "Indukurpet, Andhra Pradesh, India": {
+    "display_name": "Indukurpet, Sri Potti Sriramulu Nellore, Andhra Pradesh, India",
+    "lat": 14.5110296,
+    "lon": 80.114006
+  },
   "Irba, Jharkhand, India": null,
   "Irinjalakuda, Kerala, India": {
     "display_name": "Irinjalakuda, Avittathur-Irinjalakuda(Kallettumkara)Railway road, Vallakkunnu, Chalakkudy, Thrissur, Kerala, 680683, India",
@@ -3092,6 +3555,11 @@
     "lat": 29.2807717,
     "lon": 76.8494161
   },
+  "Itanagar, Arunachal Pradesh, India": {
+    "display_name": "Itanagar, Itanagar EAC, Papum Pare, Arunachal Pradesh, 791111, India",
+    "lat": 27.0979659,
+    "lon": 93.6237291
+  },
   "Itarsi, Madhya Pradesh, India": {
     "display_name": "Itarsi, Itarsi Tahsil, Narmadapuram, Madhya Pradesh, 461005, India",
     "lat": 22.6122527,
@@ -3112,6 +3580,7 @@
     "lat": 26.456101,
     "lon": 81.6198203
   },
+  "Jaggaiahpet, Andhra Pradesh, India": null,
   "Jagjiwan Nagar, Jharkhand, India": null,
   "Jagraon, Punjab, India": {
     "display_name": "Jagraon, Jagraon Tahsil, Ludhiana, Punjab, 142026, India",
@@ -3188,6 +3657,11 @@
     "lat": 22.2170809,
     "lon": 69.6410921
   },
+  "Jammalamadugu, Andhra Pradesh, India": {
+    "display_name": "Jammalamadugu, YSR Kadapa, Andhra Pradesh, 516434, India",
+    "lat": 14.8473457,
+    "lon": 78.382172
+  },
   "Jammikunta, Telangana, India": {
     "display_name": "Jammikunta, Jammikunta mandal, Karimnagar, Telangana, 505122, India",
     "lat": 18.2897332,
@@ -3213,11 +3687,17 @@
     "lat": 17.7465843,
     "lon": 79.2407218
   },
+  "Jangareddygudem, Andhra Pradesh, India": {
+    "display_name": "Jangareddygudem, Jangareddigudem, Eluru, Andhra Pradesh, 534400, India",
+    "lat": 17.1238205,
+    "lon": 81.2959633
+  },
   "Jangipur, West Bengal, India": {
     "display_name": "Jangipur, Raghunathganj - II, Murshidabad, West Bengal, 742213, India",
     "lat": 24.4561534,
     "lon": 88.1073968
   },
+  "Jania Road . District Barpeta Asaa, Assam, India": null,
   "Janjgir - Champa, Chhattisgarh, India": {
     "display_name": "Janjgir-Champa, Chhattisgarh, India",
     "lat": 21.986403,
@@ -3331,10 +3811,21 @@
     "lat": 26.2967719,
     "lon": 73.0351433
   },
+  "Jorhat Assam, Assam, India": {
+    "display_name": "State Bank of India, Jail Road, Club Road Area, Rowriya, Jorhat West, Jorhat, Assam, 785013, India",
+    "lat": 26.7251316,
+    "lon": 94.1984141
+  },
+  "Jotigaon, Assam, India": null,
   "Jowai, Meghalaya, India": {
     "display_name": "Jowai, Thadlaskein, West Jaintia Hills, Meghalaya, 793150, India",
     "lat": 25.4434703,
     "lon": 92.1973181
+  },
+  "Joysagar, Assam, India": {
+    "display_name": "Joysagar Pukhuri, Amguri, Sivasagar, Assam, India",
+    "lat": 26.9524218,
+    "lon": 94.6231425
   },
   "Junagadh, Gujarat, India": {
     "display_name": "Junagadh, Junagadh City Taluka, Junagadh, Gujarat, 362015, India",
@@ -3345,6 +3836,12 @@
     "display_name": "Junagarh, Kalahandi, Odisha, India",
     "lat": 19.8137068,
     "lon": 82.946796
+  },
+  "Juraphukuri, Assam, India": null,
+  "Jyoti Nagar, Assam, India": {
+    "display_name": "JYOTI NAGAR, Golaghat, Assam, 785621, India",
+    "lat": 26.5260119,
+    "lon": 93.9788102
   },
   "K G F, Karnataka, India": {
     "display_name": "Mulabagilu-K.G.F Road, Vittalapura, Angondahalli, Mulubagilu taluk, Kolar, Karnataka, 563131, India",
@@ -3361,10 +3858,25 @@
     "lat": 20.9800284,
     "lon": 81.2933598
   },
+  "Kadapa, Andhra Pradesh, India": {
+    "display_name": "Kadapa, YSR Kadapa, Andhra Pradesh, 516001, India",
+    "lat": 14.4752936,
+    "lon": 78.8216861
+  },
   "Kadavanthra, Kerala, India": {
     "display_name": "Kadavanthra, Chilavannoor, Ernakulam, Kanayannur, Ernakulam, Kerala, India",
     "lat": 9.9556752,
     "lon": 76.3078342
+  },
+  "Kadiri, Andhra Pradesh, India": {
+    "display_name": "Kadiri, Sri Sathya Sai, Andhra Pradesh, 515591, India",
+    "lat": 14.1082305,
+    "lon": 78.161069
+  },
+  "Kadiyam, Andhra Pradesh, India": {
+    "display_name": "Kadiyam, Kadiam, East Godavari, Andhra Pradesh, 533126, India",
+    "lat": 16.9134789,
+    "lon": 81.8173793
   },
   "Kadur, Karnataka, India": {
     "display_name": "Kadur Junction, minor road, Kaduru, Kaduru taluk, Chikkamagaluru, Karnataka, 577548, India",
@@ -3375,6 +3887,11 @@
     "display_name": "Sirpur Kagaznagar, Kagaznagar Khamana Road, Kotha Ankusapur, Ankusapur Colony, Kagaznagar mandal, Kumuram Bheem Asifabad, Telangana, 504296, India",
     "lat": 19.3465635,
     "lon": 79.489989
+  },
+  "Kaikaluru, Andhra Pradesh, India": {
+    "display_name": "Kaikaluru, Eluru, Andhra Pradesh, 521333, India",
+    "lat": 16.5883257,
+    "lon": 81.2919326
   },
   "Kailashahar, Tripura, India": {
     "display_name": "Kailashahar, Unakoti, Tripura, India",
@@ -3397,10 +3914,20 @@
     "lat": 25.1256552,
     "lon": 75.9700951
   },
+  "Kajalgaon, Assam, India": {
+    "display_name": "Kajalgaon, Sidli (Pt), Chirang, Assam, 783385, India",
+    "lat": 26.513931,
+    "lon": 90.525509
+  },
   "Kakdwip, West Bengal, India": {
     "display_name": "Kakdwip, South 24 Parganas, West Bengal, 743347, India",
     "lat": 21.8610761,
     "lon": 88.246636
+  },
+  "Kakinada, Andhra Pradesh, India": {
+    "display_name": "Kakinada, Kakinada Urban, Kakinada, Andhra Pradesh, 533001, India",
+    "lat": 16.9437385,
+    "lon": 82.2350607
   },
   "Kalaburagi, Karnataka, India": {
     "display_name": "Kalaburagi, Karnataka, India",
@@ -3418,6 +3945,11 @@
     "lon": 79.0388211
   },
   "Kallakurichy, Tamil Nadu, India": null,
+  "Kallur (M), Andhra Pradesh, India": {
+    "display_name": "Kallur, B Camp, Kallur, Kurnool, Andhra Pradesh, 518002, India",
+    "lat": 15.7997394,
+    "lon": 78.0316912
+  },
   "Kalna, West Bengal, India": {
     "display_name": "Kalna, Kalna - I, Purba Bardhaman, West Bengal, 713409, India",
     "lat": 23.2211183,
@@ -3429,6 +3961,12 @@
     "lon": 72.4966223
   },
   "Kalpetta North Po Vythiri, Kerala, India": null,
+  "Kalyanadurg, Andhra Pradesh, India": null,
+  "Kalyandurg, Andhra Pradesh, India": {
+    "display_name": "Kalyandurg, Anantapuram, Andhra Pradesh, India",
+    "lat": 14.5410188,
+    "lon": 77.2157886
+  },
   "Kalyani, West Bengal, India": {
     "display_name": "Kalyani City, Kolkata Metropolitan Area, Kalyani, Nadia, West Bengal, India",
     "lat": 22.9749723,
@@ -3454,6 +3992,11 @@
     "lat": 19.0164338,
     "lon": 73.0806552
   },
+  "Kamrup, Assam, India": {
+    "display_name": "Kamrup, Assam, India",
+    "lat": 26.1468861,
+    "lon": 91.2227397
+  },
   "Kancheepuram, Tamil Nadu, India": {
     "display_name": "Kancheepuram, Kanchipuram, Tamil Nadu, India",
     "lat": 12.8796052,
@@ -3469,6 +4012,11 @@
     "lat": 23.957862,
     "lon": 88.0422449
   },
+  "Kandukuru, Andhra Pradesh, India": {
+    "display_name": "Kandukuru, Pedda Thippasamudram, Annamayya, Andhra Pradesh, 517391, India",
+    "lat": 13.7644073,
+    "lon": 78.1564756
+  },
   "Kangra, Himachal Pradesh, India": {
     "display_name": "Kangra, Himachal Pradesh, India",
     "lat": 32.0768665,
@@ -3478,6 +4026,11 @@
     "display_name": "Kanhangad, Hosdurg, Kasaragod, Kerala, 671315, India",
     "lat": 12.3135605,
     "lon": 75.092463
+  },
+  "Kanigiri, Andhra Pradesh, India": {
+    "display_name": "Kanigiri, Markapuram, Andhra Pradesh, 523230, India",
+    "lat": 15.4066776,
+    "lon": 79.5066808
   },
   "Kanimangalam, Kerala, India": {
     "display_name": "Kanimangalam Gramam, Chittur, Palakkad, Kerala, India",
@@ -3489,6 +4042,11 @@
     "display_name": "Kanker, Kanker Tahsil, Uttar Bastar Kanker, Chhattisgarh, 494334, India",
     "lat": 20.2692747,
     "lon": 81.4932111
+  },
+  "Kankipadu, Andhra Pradesh, India": {
+    "display_name": "Kankipadu, Krishna, Andhra Pradesh, 521151, India",
+    "lat": 16.438705,
+    "lon": 80.7647019
   },
   "Kankumari, Tamil Nadu, India": null,
   "Kannauj, Uttar Pradesh, India": {
@@ -3526,6 +4084,7 @@
     "lat": 8.079252,
     "lon": 77.5499338
   },
+  "Kapileswapuram, Andhra Pradesh, India": null,
   "Kappagal Road, Karnataka, India": {
     "display_name": "Kappagal Road, Gandhinagara, Ballari, Bellary taluk, Ballari, Karnataka, 583103, India",
     "lat": 15.165751,
@@ -3669,11 +4228,22 @@
     "lon": 81.4493567
   },
   "Kaushmabi, Uttar Pradesh, India": null,
+  "Kavali, Andhra Pradesh, India": {
+    "display_name": "Kavali, Sri Potti Sriramulu Nellore, Andhra Pradesh, 524200, India",
+    "lat": 14.9135846,
+    "lon": 79.9926902
+  },
   "Kavalkinaru, Tamil Nadu, India": {
     "display_name": "Kavalkinaru, Radhapuram, Tirunelveli, Tamil Nadu, 627133, India",
     "lat": 8.2773166,
     "lon": 77.579534
   },
+  "Kaviti, Andhra Pradesh, India": {
+    "display_name": "Kaviti, Srikakulam, Andhra Pradesh, India",
+    "lat": 19.0009948,
+    "lon": 84.6697661
+  },
+  "Kawaimari, Assam, India": null,
   "Kawardha, Chhattisgarh, India": {
     "display_name": "Kawardha, Kawardha Tahsil, Kabirdham, Chhattisgarh, 491995, India",
     "lat": 22.0059254,
@@ -3840,6 +4410,11 @@
     "lat": 24.4931239,
     "lon": 85.5560811
   },
+  "Kodumur, Andhra Pradesh, India": {
+    "display_name": "Kodumur, Kurnool, Andhra Pradesh, India",
+    "lat": 15.6694267,
+    "lon": 77.8743657
+  },
   "Kodungallur, Kerala, India": {
     "display_name": "Kodungallur, Thrissur, Kerala, 680664, India",
     "lat": 10.2276837,
@@ -3849,6 +4424,16 @@
     "display_name": "Kohima, Kohima Sadar, Kohima, Nagaland, 797001, India",
     "lat": 25.6618755,
     "lon": 94.1019156
+  },
+  "Koilkuntla, Andhra Pradesh, India": {
+    "display_name": "Koilkuntla, Nandyal, Andhra Pradesh, 518134, India",
+    "lat": 15.2395126,
+    "lon": 78.3236418
+  },
+  "Kokrajhar, Assam, India": {
+    "display_name": "Kokrajhar, Assam, India",
+    "lat": 26.4912104,
+    "lon": 90.1215209
   },
   "Kolar, Karnataka, India": {
     "display_name": "Kolar, Karnataka, India",
@@ -3901,6 +4486,7 @@
     "lat": 17.4587912,
     "lon": 78.3730556
   },
+  "Kondepi, Andhra Pradesh, India": null,
   "Konni, Kerala, India": {
     "display_name": "Konni, Pathanamthitta, Kerala, 699691, India",
     "lat": 9.2266942,
@@ -3943,10 +4529,20 @@
     "lat": 27.7927679,
     "lon": 77.4406575
   },
+  "Kota, Andhra Pradesh, India": {
+    "display_name": "Kota, Sri Potti Sriramulu Nellore, Andhra Pradesh, 524411, India",
+    "lat": 14.0939546,
+    "lon": 80.1020328
+  },
   "Kota, Rajasthan, India": {
     "display_name": "Kota, Ladpura Tehsil, Kota, Rajasthan, 324001, India",
     "lat": 25.1737019,
     "lon": 75.8574194
+  },
+  "Kotapadu, Andhra Pradesh, India": {
+    "display_name": "Kotapadu, Sirvel, Nandyal, Andhra Pradesh, 518563, India",
+    "lat": 15.3200114,
+    "lon": 78.4851643
   },
   "Kotdwar, Uttar Pradesh, India": null,
   "Kothagudem, Telangana, India": {
@@ -3955,6 +4551,11 @@
     "lon": 80.6144535
   },
   "Kothaguram, Telangana, India": null,
+  "Kothapet, Andhra Pradesh, India": {
+    "display_name": "Kothapet, Unguturu, Krishna, Andhra Pradesh, 521109, India",
+    "lat": 16.530442,
+    "lon": 80.882155
+  },
   "Koti, Telangana, India": {
     "display_name": "Koti, Ward 77 Jambagh, Greater Hyderabad Municipal Corporation Central Zone, Hyderabad, Nampally mandal, Hyderabad, Telangana, 500095, India",
     "lat": 17.3847309,
@@ -3992,6 +4593,17 @@
     "lon": 76.6455326
   },
   "Kotutli, Rajasthan, India": null,
+  "Koutaratla, Andhra Pradesh, India": null,
+  "Kovur, Andhra Pradesh, India": {
+    "display_name": "Kovur, Sri Potti Sriramulu Nellore, Andhra Pradesh, 524137, India",
+    "lat": 14.5036085,
+    "lon": 79.9868404
+  },
+  "Kovvur, Andhra Pradesh, India": {
+    "display_name": "Kovvur, East Godavari, Andhra Pradesh, 534350, India",
+    "lat": 17.015932,
+    "lon": 81.7109188
+  },
   "Kozhikode, Kerala, India": {
     "display_name": "Kozhikode, Kerala, 673001, India",
     "lat": 11.2450558,
@@ -4042,6 +4654,11 @@
     "lat": 10.9604108,
     "lon": 79.3820861
   },
+  "Kunavaram, Andhra Pradesh, India": {
+    "display_name": "Kunavaram, Polavaram, Andhra Pradesh, 507121, India",
+    "lat": 17.6558615,
+    "lon": 81.2480997
+  },
   "Kundapura, Karnataka, India": {
     "display_name": "Kundapura, Railway Station Road, Kandhavara, Koni, Kundapura, Udupi, Karnataka, 576211, India",
     "lat": 13.6133737,
@@ -4057,10 +4674,26 @@
     "lat": 10.6548692,
     "lon": 76.0958782
   },
+  "Kuppam, Andhra Pradesh, India": {
+    "display_name": "Kuppam, Chittoor, Andhra Pradesh, 517425, India",
+    "lat": 12.7452259,
+    "lon": 78.344331
+  },
   "Kupwara, Jammu And Kashmir, India": {
     "display_name": "Kupwara, Jammu and Kashmir, India",
     "lat": 34.5140696,
     "lon": 74.191367
+  },
+  "Kurnoo, Andhra Pradesh, India": null,
+  "Kurnool, Andhra Pradesh, India": {
+    "display_name": "Kurnool, Andhra Pradesh, 518001, India",
+    "lat": 15.8309251,
+    "lon": 78.0425373
+  },
+  "Kurnool., Andhra Pradesh, India": {
+    "display_name": "Kurnool, Andhra Pradesh, 518001, India",
+    "lat": 15.8309251,
+    "lon": 78.0425373
   },
   "Kuruda, Odisha, India": {
     "display_name": "SubCentre,Kuruda, Balasore Bypass, Bampada, Baleshwar, Odisha, 756056, India",
@@ -4071,6 +4704,11 @@
     "display_name": "Kurukshetra, Thanesar, Kurukshetra, Haryana, 132118, India",
     "lat": 29.9693747,
     "lon": 76.8482787
+  },
+  "Kurupam, Andhra Pradesh, India": {
+    "display_name": "Kurupam, Parvathipuram Manyam, Andhra Pradesh, 532524, India",
+    "lat": 18.8661101,
+    "lon": 83.5541837
   },
   "Kurushetra, Haryana, India": null,
   "Kushinagar, Uttar Pradesh, India": {
@@ -4166,6 +4804,11 @@
     "lat": 18.0387975,
     "lon": 74.186926
   },
+  "Longding, Arunachal Pradesh, India": {
+    "display_name": "Longding, Arunachal Pradesh, 792131, India",
+    "lat": 26.8794546,
+    "lon": 95.3155652
+  },
   "Loni, Uttar Pradesh, India": {
     "display_name": "Loni, Ghaziabad, Uttar Pradesh, 110094, India",
     "lat": 28.7317295,
@@ -4187,7 +4830,33 @@
     "lat": 22.9519972,
     "lon": 92.6336207
   },
+  "M.K. Enclave Opp. St.Anthony Church, Andhra Pradesh, India": null,
   "M/S. Aspls Csmss Medical College And Hospital Blood Centre, Maharashtra, India": null,
+  "Macherla, Andhra Pradesh, India": {
+    "display_name": "Macherla, Palnadu, Andhra Pradesh, 522426, India",
+    "lat": 16.4764279,
+    "lon": 79.4366404
+  },
+  "Machilipatnam, Andhra Pradesh, India": {
+    "display_name": "Machilipatnam, Krishna, Andhra Pradesh, 521001, India",
+    "lat": 16.1817369,
+    "lon": 81.1348181
+  },
+  "Madakasira, Andhra Pradesh, India": {
+    "display_name": "Madakasira, Sri Sathya Sai, Andhra Pradesh, 515300, India",
+    "lat": 13.9405457,
+    "lon": 77.272588
+  },
+  "Madanapalle, Andhra Pradesh, India": {
+    "display_name": "Madanapalle, Annamayya, Andhra Pradesh, 517300, India",
+    "lat": 13.555824,
+    "lon": 78.5014943
+  },
+  "Madanapalli, Andhra Pradesh, India": {
+    "display_name": "Madanapalli, Surappavari Gudem, Buttayagudem, Eluru, Andhra Pradesh, 534448, India",
+    "lat": 17.2222578,
+    "lon": 81.2978196
+  },
   "Madhapur, Telangana, India": {
     "display_name": "Madhapur, Ward 104 Kondapur, Greater Hyderabad Municipal Corporation West Zone, Hyderabad, Serilingampalle mandal, Ranga Reddy, Telangana, 800081, India",
     "lat": 17.4408924,
@@ -4202,6 +4871,11 @@
     "display_name": "Madhubani, Bihar, India",
     "lat": 26.3503076,
     "lon": 86.2296424
+  },
+  "Madhurawada, Andhra Pradesh, India": {
+    "display_name": "Madhurawada, Visakhapatnam Rural, Visakhapatnam, Andhra Pradesh, 530041, India",
+    "lat": 17.8102465,
+    "lon": 83.3540167
   },
   "Madikeri, Karnataka, India": {
     "display_name": "Madikeri, Madikeri taluku, Kodagu, Karnataka, 571201, India",
@@ -4291,6 +4965,11 @@
     "lat": 27.2093072,
     "lon": 79.0625369
   },
+  "Majuli, Assam, India": {
+    "display_name": "Majuli, Assam, India",
+    "lat": 27.0219529,
+    "lon": 94.327423
+  },
   "Makrana, Rajasthan, India": {
     "display_name": "Makrana, Makrana Tehsil, Didwana-Kuchaman, Rajasthan, 341505, India",
     "lat": 27.0388103,
@@ -4336,11 +5015,18 @@
     "lat": 23.7564387,
     "lon": 92.4515374
   },
+  "Managalgiri, Andhra Pradesh, India": null,
   "Manaparrai, Tamil Nadu, India": null,
   "Mancherial, Telangana, India": {
     "display_name": "Mancherial, Telangana, India",
     "lat": 18.9812967,
     "lon": 79.5198096
+  },
+  "Mancherl, Andhra Pradesh, India": null,
+  "Mandapeta, Andhra Pradesh, India": {
+    "display_name": "Mandapeta, East Godavari, Andhra Pradesh, 533308, India",
+    "lat": 16.8634704,
+    "lon": 81.9300945
   },
   "Mandi Gobindgarh, Punjab, India": {
     "display_name": "Mandi Gobindgarh, Grand Trunk Road, Mandi Gobindgarh, Amloh Tahsil, Fatehgarh Sahib, Punjab, 147301, India",
@@ -4383,6 +5069,11 @@
     "display_name": "India Next, Sector 85, Manesar, Gurugram, Haryana, India",
     "lat": 28.3985762,
     "lon": 76.9547447
+  },
+  "Mangalagiri (M), Andhra Pradesh, India": {
+    "display_name": "Mangalagiri, Guntur, Andhra Pradesh, 522500, India",
+    "lat": 16.4318209,
+    "lon": 80.5688069
   },
   "Mangalore, Karnataka, India": {
     "display_name": "Mangaluru, Mangaluru taluk, Dakshina Kannada, Karnataka, 575001, India",
@@ -4442,7 +5133,18 @@
     "lon": 73.9583159
   },
   "Mariyahu, Uttar Pradesh, India": null,
+  "Markapur, Andhra Pradesh, India": {
+    "display_name": "Markapur, Markapuram, Andhra Pradesh, 523300, India",
+    "lat": 15.7406698,
+    "lon": 79.2698502
+  },
+  "Markapura, Andhra Pradesh, India": null,
   "Marrikunnu, Kerala, India": null,
+  "Marturu, Andhra Pradesh, India": {
+    "display_name": "Marturu, Anakapalle, Anakapalli, Andhra Pradesh, 531032, India",
+    "lat": 17.7322375,
+    "lon": 83.0158907
+  },
   "Mathabhanga, West Bengal, India": {
     "display_name": "Matabhanga, SH12A, Matabhanga, Mathabhanga - I, Cooch Behar, West Bengal, 736146, India",
     "lat": 26.3643908,
@@ -4478,6 +5180,8 @@
     "lat": 11.1018614,
     "lon": 79.6503162
   },
+  "Mch Ongole, Andhra Pradesh, India": null,
+  "Mch Vzm, Andhra Pradesh, India": null,
   "Medak, Telangana, India": {
     "display_name": "Medak, Telangana, India",
     "lat": 17.9375095,
@@ -4488,6 +5192,7 @@
     "lat": 17.5349835,
     "lon": 78.5246387
   },
+  "Medical Colony, Arunachal Pradesh, India": null,
   "Meerut, Uttar Pradesh, India": {
     "display_name": "Meerut, Uttar Pradesh, India",
     "lat": 29.0018557,
@@ -4509,6 +5214,7 @@
     "lon": 74.0335019
   },
   "Mettu Gadda, Telangana, India": null,
+  "Midtur, Andhra Pradesh, India": null,
   "Mira Road, Maharashtra, India": {
     "display_name": "Mira Road, Mira Road Station FOB, Shanti Nagar, Mira, Mira-Bhayander, Thane Subdistrict, Thane, Maharashtra, 401107, India",
     "lat": 19.2816975,
@@ -4595,6 +5301,7 @@
     "lat": 26.6506888,
     "lon": 84.9114654
   },
+  "Ms Swargadew Siu Ka Pha Multispeciallity Hospital Rajabari Chahbagicha Demow Sibsagarassam, Assam, India": null,
   "Muddebihal, Karnataka, India": {
     "display_name": "Muddebihal, Kolura, Muddebihala taluku, Vijayapura, Karnataka, India",
     "lat": 16.2553798,
@@ -4651,6 +5358,12 @@
     "lat": 19.054999,
     "lon": 72.8692035
   },
+  "Mummidi Varam, Andhra Pradesh, India": null,
+  "Munchingput, Andhra Pradesh, India": {
+    "display_name": "Munchingput, Burmanguda, Hukumpeta, Alluri Sitharama Raju, Andhra Pradesh, India",
+    "lat": 18.1421128,
+    "lon": 82.6862397
+  },
   "Mungeli, Chhattisgarh, India": {
     "display_name": "Mungeli, Chhattisgarh, India",
     "lat": 22.0661098,
@@ -4676,6 +5389,11 @@
     "lat": 24.1745993,
     "lon": 88.2721335
   },
+  "Mushalpur, Assam, India": {
+    "display_name": "Mushalpur, Baska, Baksa, Assam, 781372, India",
+    "lat": 26.6620387,
+    "lon": 91.3410716
+  },
   "Muvattupuzha, Kerala, India": {
     "display_name": "Muvattupuzha, Ernakulam, Kerala, 686661, India",
     "lat": 9.9831493,
@@ -4691,10 +5409,20 @@
     "lat": 26.1482548,
     "lon": 85.3316097
   },
+  "Mydukur, Andhra Pradesh, India": {
+    "display_name": "S.Mydukur, YSR Kadapa, Andhra Pradesh, India",
+    "lat": 14.8593734,
+    "lon": 78.7715239
+  },
   "Mylapore, Tamil Nadu, India": {
     "display_name": "Mylapore, Zone 9 Teynampet, Chennai Corporation, Chennai, Tamil Nadu, 600004, India",
     "lat": 13.0316473,
     "lon": 80.2700166
+  },
+  "Mylavaram, Andhra Pradesh, India": {
+    "display_name": "Mylavaram, NTR, Andhra Pradesh, India",
+    "lat": 16.7612039,
+    "lon": 80.6418168
   },
   "Mysore, Karnataka, India": {
     "display_name": "Mysuru, Mysuru taluk, Mysuru District, Karnataka, 570001, India",
@@ -4737,6 +5465,12 @@
     "lat": 10.6026203,
     "lon": 79.7619348
   },
+  "Nagaram Palem, Andhra Pradesh, India": null,
+  "Nagari, Andhra Pradesh, India": {
+    "display_name": "Nagari, Chittoor, Andhra Pradesh, 517590, India",
+    "lat": 13.3206306,
+    "lon": 79.5852938
+  },
   "Nagarkurnool, Telangana, India": {
     "display_name": "Nagarkurnool, Telangana, India",
     "lat": 16.4157626,
@@ -4762,6 +5496,16 @@
     "lat": 21.1498134,
     "lon": 79.0820556
   },
+  "Naharlagun, Arunachal Pradesh, India": {
+    "display_name": "Naharlagun, NH713A, Naharlagun, Naharlagun EAC, Papum Pare, Arunachal Pradesh, 791110, India",
+    "lat": 27.1308555,
+    "lon": 93.709712
+  },
+  "Naidupeta, Andhra Pradesh, India": {
+    "display_name": "S.C.Colony Naidupeta, Konakanamitla, Markapuram, Andhra Pradesh, India",
+    "lat": 15.5354049,
+    "lon": 79.4188266
+  },
   "Najibabad, Uttar Pradesh, India": {
     "display_name": "Najibabad, Bijnor, Uttar Pradesh, 246763, India",
     "lat": 29.6131324,
@@ -4772,6 +5516,11 @@
     "display_name": "Nalagarh, Solan, Himachal Pradesh, India",
     "lat": 31.1059814,
     "lon": 76.6567018
+  },
+  "Nalbari, Assam, India": {
+    "display_name": "Nalbari, Assam, India",
+    "lat": 26.3533632,
+    "lon": 91.3983662
   },
   "Nalgonda, Telangana, India": {
     "display_name": "Nalgonda, Nalgonda mandal, Nalgonda, Telangana, 508001, India",
@@ -4793,6 +5542,11 @@
     "lat": 17.3923995,
     "lon": 78.4701477
   },
+  "Namsai, Arunachal Pradesh, India": {
+    "display_name": "Namsai, Arunachal Pradesh, India",
+    "lat": 27.7140306,
+    "lon": 96.0159709
+  },
   "Nand, Maharashtra, India": {
     "display_name": "Nand, Kalamana, Umred, Nagpur, Maharashtra, India",
     "lat": 20.7569545,
@@ -4803,15 +5557,35 @@
     "lat": 19.0942729,
     "lon": 77.4832628
   },
+  "Nandhyal, Andhra Pradesh, India": {
+    "display_name": "Nandhyal Road, Kurnool Urban, Lakshmi Nagar, Kurnool, Andhra Pradesh, 518001, India",
+    "lat": 15.807504,
+    "lon": 78.0420034
+  },
+  "Nandigam, Andhra Pradesh, India": {
+    "display_name": "Nandigam, Srikakulam, Andhra Pradesh, 532435, India",
+    "lat": 18.6649135,
+    "lon": 84.2999784
+  },
   "Nandigram, West Bengal, India": {
     "display_name": "Nandigram, Nandigram-I, Purba Medinipur, West Bengal, 721631, India",
     "lat": 22.0030689,
     "lon": 87.9808584
   },
+  "Nandikotkur, Andhra Pradesh, India": {
+    "display_name": "Nandikotkur, Nandyal, Andhra Pradesh, 518400, India",
+    "lat": 15.8562,
+    "lon": 78.27
+  },
   "Nandurbar, Maharashtra, India": {
     "display_name": "Nandurbar, Maharashtra, India",
     "lat": 21.5141622,
     "lon": 74.5405513
+  },
+  "Nandyal, Andhra Pradesh, India": {
+    "display_name": "Nandyal, Andhra Pradesh, 518500, India",
+    "lat": 15.4736293,
+    "lon": 78.4806592
   },
   "Nangal, Punjab, India": {
     "display_name": "Nangal, Nangal Tahsil, Rupnagar, Punjab, India",
@@ -4819,6 +5593,26 @@
     "lon": 76.3754353
   },
   "Narasampet, Telangana, India": null,
+  "Narasannapeta, Andhra Pradesh, India": {
+    "display_name": "Narasannapeta, Srikakulam, Andhra Pradesh, 532421, India",
+    "lat": 18.4150974,
+    "lon": 84.0446974
+  },
+  "Narasapuram, Andhra Pradesh, India": {
+    "display_name": "Narasapuram, West Godavari, Andhra Pradesh, 534275, India",
+    "lat": 16.4386399,
+    "lon": 81.7014603
+  },
+  "Narasaraopet, Andhra Pradesh, India": {
+    "display_name": "Narasaraopeta, Narasaraopet, Palnadu, Andhra Pradesh, 522600, India",
+    "lat": 16.2389242,
+    "lon": 80.0472879
+  },
+  "Narasaraopeta, Andhra Pradesh, India": {
+    "display_name": "Narasaraopeta, Narasaraopet, Palnadu, Andhra Pradesh, 522600, India",
+    "lat": 16.2389242,
+    "lon": 80.0472879
+  },
   "Narayangaon, Maharashtra, India": {
     "display_name": "Narayangaon, Junnar, Pune, Maharashtra, 410504, India",
     "lat": 19.1202895,
@@ -4855,10 +5649,20 @@
     "lat": 28.0438456,
     "lon": 76.1062015
   },
+  "Narsannapeta, Andhra Pradesh, India": {
+    "display_name": "Narsannapeta Main Road, Narasannapeta Town, Boddavalasa, Narasannapeta, Srikakulam, Andhra Pradesh, 532421, India",
+    "lat": 18.4207103,
+    "lon": 84.047352
+  },
   "Narsinghpur, Madhya Pradesh, India": {
     "display_name": "Narsinghpur, Madhya Pradesh, India",
     "lat": 22.934556,
     "lon": 79.0867849
+  },
+  "Narsipatnam, Andhra Pradesh, India": {
+    "display_name": "Narsipatnam, Anakapalli, Andhra Pradesh, 531100, India",
+    "lat": 17.6711811,
+    "lon": 82.6124371
   },
   "Nashik, Maharashtra, India": {
     "display_name": "Nashik, Nashik Subdistrict, Nashik, Maharashtra, 422001, India",
@@ -4895,6 +5699,7 @@
     "lat": 20.952407,
     "lon": 72.9323831
   },
+  "Navya Blood Bank Prakasam Venkata Ramana Nursing Home Private Limited, Andhra Pradesh, India": null,
   "Nawa Shahar, Punjab, India": null,
   "Nawabganj, Uttar Pradesh, India": {
     "display_name": "Nawabganj, Barabanki, Uttar Pradesh, India",
@@ -4928,8 +5733,15 @@
     "lon": 73.8458154
   },
   "Nd Floor.F Block.Hospit, Karnataka, India": null,
+  "Nea, Andhra Pradesh, India": null,
   "Near Ram Muthuram Cinemas Udayarpatti, Tamil Nadu, India": null,
   "Near Rana Prat, Maharashtra, India": null,
+  "Near Zilla Parished Maharanipeta, Andhra Pradesh, India": null,
+  "Near, Andhra Pradesh, India": {
+    "display_name": "Water tanks near NH216, Jagannaikpur, Kakinada, Kakinada Urban, Kakinada, Andhra Pradesh, 533001, India",
+    "lat": 16.9351214,
+    "lon": 82.2329303
+  },
   "Near, Maharashtra, India": {
     "display_name": "Pune Junction, Near Jahangir Hospital, Sassoon Marg, Somwar Peth, Pune, Pune City Subdistrict, Pune, Maharashtra, 411001, India",
     "lat": 18.5288773,
@@ -4949,6 +5761,11 @@
     "display_name": "Neemuch, Madhya Pradesh, India",
     "lat": 24.6305517,
     "lon": 75.1829
+  },
+  "Nellore, Andhra Pradesh, India": {
+    "display_name": "Nellore, Sri Potti Sriramulu Nellore, Andhra Pradesh, 524001, India",
+    "lat": 14.4493717,
+    "lon": 79.9873763
   },
   "Nemmara, Kerala, India": {
     "display_name": "Nemmara, Chittur, Palakkad, Kerala, 678508, India",
@@ -4972,6 +5789,16 @@
     "lon": 88.1868134
   },
   "Neyoor, Tamil Nadu, India": null,
+  "Nh, Andhra Pradesh, India": {
+    "display_name": "State Bank of India, NH 40, Chittoor Urban, Greamspet, Chittoor, Andhra Pradesh, 517001, India",
+    "lat": 13.2037113,
+    "lon": 79.0945363
+  },
+  "Nidadavolu, Andhra Pradesh, India": {
+    "display_name": "Nidadavolu, Nidadavole, East Godavari, Andhra Pradesh, 534301, India",
+    "lat": 16.9100459,
+    "lon": 81.673242
+  },
   "Niharika Road Kosabadi Korba, Chhattisgarh, India": null,
   "Nilambur, Kerala, India": {
     "display_name": "Nilambur, Malappuram, Kerala, 679329, India",
@@ -4993,6 +5820,11 @@
     "display_name": "Nizamabad, Nizamabad South mandal, Nizamabad, Telangana, 503001, India",
     "lat": 18.6731912,
     "lon": 78.0978195
+  },
+  "Nizampatnam, Andhra Pradesh, India": {
+    "display_name": "Nizampatnam, Bapatla, Andhra Pradesh, 522314, India",
+    "lat": 15.9045922,
+    "lon": 80.6668354
   },
   "Noamundi, Jharkhand, India": {
     "display_name": "Noamundi, West Singhbhum, Jharkhand, India",
@@ -5035,13 +5867,38 @@
     "lat": 28.7320192,
     "lon": 77.1853448
   },
+  "North Guwahati, Assam, India": {
+    "display_name": "North Guwahati (Pt), Kamrup, Assam, India",
+    "lat": 26.2469085,
+    "lon": 91.7144048
+  },
   "North Kolkata Khardah, West Bengal, India": null,
+  "North Lakhimpur, Assam, India": {
+    "display_name": "North Lakhimpur, Station Road, North Lakhimpur, Lakhimpur, Assam, 787001, India",
+    "lat": 27.254431,
+    "lon": 94.1120339
+  },
   "North Twenty Four Parganas, West Bengal, India": null,
   "Nrmadapuram, Madhya Pradesh, India": null,
+  "Numaligarh, Assam, India": {
+    "display_name": "Numaligarh, Bokakhat, Golaghat, Assam, 785615, India",
+    "lat": 26.6304927,
+    "lon": 93.7267655
+  },
+  "Nuzvid, Andhra Pradesh, India": {
+    "display_name": "Nuzvid, Eluru, Andhra Pradesh, 521200, India",
+    "lat": 16.7907012,
+    "lon": 80.8476103
+  },
   "Odisha, India": {
     "display_name": "Odisha, India",
     "lat": 20.5431241,
     "lon": 84.6897321
+  },
+  "Ol, Andhra Pradesh, India": {
+    "display_name": "Andhra pradesh, Challareddypalem, Vetapalem, Bapatla, Andhra Pradesh, 523187, India",
+    "lat": 15.7774356,
+    "lon": 80.3284858
   },
   "Omalur, Tamil Nadu, India": {
     "display_name": "Omalur, Salem, Tamil Nadu, 636455, India",
@@ -5058,17 +5915,35 @@
     "lat": 23.1252056,
     "lon": 87.1295178
   },
+  "Ongole, Andhra Pradesh, India": {
+    "display_name": "Ongole, Prakasam, Andhra Pradesh, 523002, India",
+    "lat": 15.5058714,
+    "lon": 80.0499454
+  },
   "Ongur, Tamil Nadu, India": {
     "display_name": "Ongur, Tindivanam, Viluppuram, Tamil Nadu, 604101, India",
     "lat": 12.3277725,
     "lon": 79.7783254
   },
+  "Opp Nan, Andhra Pradesh, India": null,
   "Opp- Sacred Heart Church. Bh Road. Shivamogga, Karnataka, India": null,
+  "Opp. Ioc Petrol Pump, Assam, India": null,
+  "Opp. Kgh, Andhra Pradesh, India": null,
+  "Opp.Municipal, Andhra Pradesh, India": {
+    "display_name": "Arun Tattoo studio, 40-5/7-21, K.J.Gupta Municipal Emploee's Colony A+ convention Hall Road , Beside Big C ,Opp: BSNL Office, Vijayawada Rd, Vijayawada, Andhra Pradesh 520002, MG Road, Vijayawada Urba",
+    "lat": 16.4993108,
+    "lon": 80.6505959
+  },
   "Opposite Sant Tukaram N, Maharashtra, India": null,
   "Orai, Uttar Pradesh, India": {
     "display_name": "Orai, Jalaun, Uttar Pradesh, India",
     "lat": 25.9359555,
     "lon": 79.4243277
+  },
+  "Orvakal, Andhra Pradesh, India": {
+    "display_name": "Orvakal, Kurnool, Andhra Pradesh, India",
+    "lat": 15.6454984,
+    "lon": 78.1554263
   },
   "Osmanabad, Maharashtra, India": {
     "display_name": "Osmanabad, Waruda Road, Gairan Wasti, Waruda, Dharashiv, Maharashtra, 413501, India",
@@ -5081,12 +5956,28 @@
     "lat": 10.7732226,
     "lon": 76.3772453
   },
+  "Owk, Andhra Pradesh, India": {
+    "display_name": "Owk, Nandyal, Andhra Pradesh, 518122, India",
+    "lat": 15.2010426,
+    "lon": 78.0750498
+  },
+  "P Gannavaram, Andhra Pradesh, India": {
+    "display_name": "P.Gannavaram, Konaseema, Andhra Pradesh, India",
+    "lat": 16.5897527,
+    "lon": 81.8971507
+  },
   "P, Maharashtra, India": {
     "display_name": "p, Kondhwa Budruk, Pune City Subdistrict, Pune, Maharashtra, 411048, India",
     "lat": 18.4499484,
     "lon": 73.8922949
   },
+  "P.O And Dist- Bongaiga, Assam, India": null,
   "Pachor, Bihar, India": null,
+  "Paderu, Andhra Pradesh, India": {
+    "display_name": "Paderu, Alluri Sitharama Raju, Andhra Pradesh, 531024, India",
+    "lat": 18.0791533,
+    "lon": 82.6632234
+  },
   "Padmanabhapuram, Tamil Nadu, India": {
     "display_name": "Padmanabhapuram, Kalkulam, Kanniyakumari, Tamil Nadu, 629175, India",
     "lat": 8.2522582,
@@ -5118,10 +6009,30 @@
     "lat": 10.7873692,
     "lon": 76.4742172
   },
+  "Palakol, Andhra Pradesh, India": {
+    "display_name": "Palakol Municipal Park, Brodipeta, Palakollu, Palacole, West Godavari, Andhra Pradesh, 534260, India",
+    "lat": 16.5151124,
+    "lon": 81.7278654
+  },
+  "Palakonda, Andhra Pradesh, India": {
+    "display_name": "Palakonda, Parvathipuram Manyam, Andhra Pradesh, 532440, India",
+    "lat": 18.6036798,
+    "lon": 83.7559931
+  },
+  "Palamaneru, Andhra Pradesh, India": {
+    "display_name": "Palamaneru, Palamaner, Chittoor, Andhra Pradesh, 517408, India",
+    "lat": 13.2004436,
+    "lon": 78.7477025
+  },
   "Palanpur, Gujarat, India": {
     "display_name": "Palanpur, Palanpur Taluka, Banaskantha, Gujarat, 385001, India",
     "lat": 24.1709794,
     "lon": 72.4366375
+  },
+  "Palasa, Andhra Pradesh, India": {
+    "display_name": "Palasa - Kasibugga, Palasa, Srikakulam, Andhra Pradesh, 532221, India",
+    "lat": 18.7719133,
+    "lon": 84.4096945
   },
   "Palayamkottai, Tamil Nadu, India": {
     "display_name": "Palayamkottai, Tirunelveli, Tamil Nadu, India",
@@ -5210,6 +6121,11 @@
     "lat": 18.9895249,
     "lon": 73.1221935
   },
+  "Panyam, Andhra Pradesh, India": {
+    "display_name": "Panyam, Nandyal, Andhra Pradesh, 518112, India",
+    "lat": 15.5067587,
+    "lon": 78.318409
+  },
   "Paratwada, Maharashtra, India": {
     "display_name": "Paratwada, Achalpur, Amravati, Maharashtra, 444800, India",
     "lat": 21.2989934,
@@ -5219,6 +6135,11 @@
     "display_name": "Parbhani, Maharashtra, India",
     "lat": 19.2901981,
     "lon": 76.6026443
+  },
+  "Parchur, Andhra Pradesh, India": {
+    "display_name": "Parchur, Bapatla, Andhra Pradesh, 523169, India",
+    "lat": 15.9838408,
+    "lon": 80.3359897
   },
   "Parel, Maharashtra, India": {
     "display_name": "Parel, F/S Ward, Mumbai Zone 2, Mumbai City District, Maharashtra, 400028, India",
@@ -5235,10 +6156,20 @@
     "lat": 18.1983314,
     "lon": 79.7010601
   },
+  "Parvathipuram Manyam, Andhra Pradesh, India": {
+    "display_name": "Parvathipuram Manyam, Andhra Pradesh, India",
+    "lat": 18.7514985,
+    "lon": 83.5487473
+  },
   "Paschim Medinipur, West Bengal, India": {
     "display_name": "Paschim Medinipur, West Bengal, India",
     "lat": 22.3600119,
     "lon": 87.4111505
+  },
+  "Pasighat, Arunachal Pradesh, India": {
+    "display_name": "Pasighat, Pasighat HQ, East Siang, Arunachal Pradesh, India",
+    "lat": 28.0589676,
+    "lon": 95.3324944
   },
   "Patan, Gujarat, India": {
     "display_name": "Patan, Gujarat, India",
@@ -5265,6 +6196,11 @@
     "lat": 32.3021899,
     "lon": 75.6589406
   },
+  "Pathapatnam, Andhra Pradesh, India": {
+    "display_name": "Pathapatnam, Srikakulam, Andhra Pradesh, 532213, India",
+    "lat": 18.7487284,
+    "lon": 84.0888676
+  },
   "Patiala, Punjab, India": {
     "display_name": "Patiala, Punjab, India",
     "lat": 30.2092778,
@@ -5279,6 +6215,11 @@
     "display_name": "Patti, Patti Tahsil, Tarn Taran, Punjab, 143416, India",
     "lat": 31.2802361,
     "lon": 74.8551871
+  },
+  "Pattikonda, Andhra Pradesh, India": {
+    "display_name": "Pattikonda, Kurnool, Andhra Pradesh, 518380, India",
+    "lat": 15.3954238,
+    "lon": 77.5014036
   },
   "Pattom, Kerala, India": {
     "display_name": "Pattom, Thiruvananthapuram, Kerala, 695001, India",
@@ -5300,10 +6241,20 @@
     "lat": 29.8473168,
     "lon": 78.7070479
   },
+  "Pedakurapadu, Andhra Pradesh, India": {
+    "display_name": "Pedakurapadu, MDR0169, Peddakurapadu, Pedakurapadu, Palnadu, Andhra Pradesh, 522402, India",
+    "lat": 16.4594807,
+    "lon": 80.2541681
+  },
   "Peddapalli, Telangana, India": {
     "display_name": "Peddapalli, Telangana, India",
     "lat": 18.6206531,
     "lon": 79.4950171
+  },
+  "Peddapuram, Andhra Pradesh, India": {
+    "display_name": "Peddapuram, Kakinada, Andhra Pradesh, 533437, India",
+    "lat": 17.0756736,
+    "lon": 82.1433164
   },
   "Pedgaon, Maharashtra, India": {
     "display_name": "Pedgaon, Risod, Washim, Maharashtra, 444510, India",
@@ -5315,10 +6266,25 @@
     "lat": 18.735385,
     "lon": 73.0868161
   },
+  "Pendurthi, Andhra Pradesh, India": {
+    "display_name": "పెందుర్తి, Pendurti, Naravavanipalem, Pendurthi, Visakhapatnam, Andhra Pradesh, 531173, India",
+    "lat": 17.821358,
+    "lon": 83.206582
+  },
   "Pennagaram, Tamil Nadu, India": {
     "display_name": "Pennagaram, Dharmapuri, Tamil Nadu, India",
     "lat": 12.1125277,
     "lon": 77.8677247
+  },
+  "Penugonda, Andhra Pradesh, India": {
+    "display_name": "Penugonda, West Godavari, Andhra Pradesh, 534320, India",
+    "lat": 16.6539593,
+    "lon": 81.744602
+  },
+  "Penukonda, Andhra Pradesh, India": {
+    "display_name": "Penukonda, Sri Sathya Sai, Andhra Pradesh, 515110, India",
+    "lat": 14.0846808,
+    "lon": 77.5966537
   },
   "Perambalur, Tamil Nadu, India": {
     "display_name": "Perambalur, Tamil Nadu, India",
@@ -5365,10 +6331,20 @@
     "lat": 26.8750866,
     "lon": 75.2455501
   },
+  "Piduguralla, Andhra Pradesh, India": {
+    "display_name": "Piduguralla, Palnadu, Andhra Pradesh, 522413, India",
+    "lat": 16.4822329,
+    "lon": 79.8856947
+  },
   "Pilani, Rajasthan, India": {
     "display_name": "Pilani, Surajgarh Tehsil, Jhunjhunu, Rajasthan, 333031, India",
     "lat": 28.3622661,
     "lon": 75.6042342
+  },
+  "Piler, Andhra Pradesh, India": {
+    "display_name": "Piler, NH71, Akulavandlapalle, Mekalavandlapalle, Pileru, Annamayya, Andhra Pradesh, 517214, India",
+    "lat": 13.6625987,
+    "lon": 78.9280785
   },
   "Pilibhit, Uttar Pradesh, India": {
     "display_name": "Pilibhit, Uttar Pradesh, India",
@@ -5381,10 +6357,20 @@
     "lat": 18.6231854,
     "lon": 73.8019932
   },
+  "Pithapuram, Andhra Pradesh, India": {
+    "display_name": "Pithapuram, Kakinada, Andhra Pradesh, 533450, India",
+    "lat": 17.1133426,
+    "lon": 82.2543331
+  },
   "Pithoragarh, Uttarakhand, India": {
     "display_name": "Pithoragarh, Pithoragarh Tehsil, Pithoragarh district, Uttarakhand, 262500, India",
     "lat": 29.585871,
     "lon": 80.215167
+  },
+  "Podalakuru, Andhra Pradesh, India": {
+    "display_name": "Podalakuru - Somasila Road, Thopugunta, Kaluvoya, Sri Potti Sriramulu Nellore, Andhra Pradesh, 524343, India",
+    "lat": 14.5050457,
+    "lon": 79.4337179
   },
   "Pokaran, Rajasthan, India": {
     "display_name": "Pokaran, Pokaran Tehsil, Jaisalmer, Rajasthan, India",
@@ -5406,6 +6392,11 @@
     "lat": 13.3710903,
     "lon": 80.2428419
   },
+  "Ponnur, Andhra Pradesh, India": {
+    "display_name": "Ponnur, Guntur, Andhra Pradesh, India",
+    "lat": 16.0811457,
+    "lon": 80.5369917
+  },
   "Porbandar, Gujarat, India": {
     "display_name": "Porbandar, Terminal Road, Ranavav Taluka, Porbandar, Gujarat, 360578, India",
     "lat": 21.6505229,
@@ -5415,6 +6406,11 @@
     "display_name": "Port Blair, Port Blair Tehsil, South Andaman, Andaman and Nicobar Islands, 744101, India",
     "lat": 11.6645348,
     "lon": 92.7390448
+  },
+  "Porumamilla, Andhra Pradesh, India": {
+    "display_name": "Porumamilla, YSR Kadapa, Andhra Pradesh, 516193, India",
+    "lat": 15.0036346,
+    "lon": 79.0322201
   },
   "Post Dhundalwadi, Maharashtra, India": null,
   "Pratapgarh, Rajasthan, India": {
@@ -5427,6 +6423,11 @@
     "lat": 25.75,
     "lon": 81.75
   },
+  "Prathipadu, Andhra Pradesh, India": {
+    "display_name": "Prathipadu, Kakinada, Andhra Pradesh, India",
+    "lat": 17.3106751,
+    "lon": 82.2512488
+  },
   "Prayagraj, Uttar Pradesh, India": {
     "display_name": "Prayagraj, Allahabad, Prayagraj, Uttar Pradesh, 211001, India",
     "lat": 25.4381302,
@@ -5437,6 +6438,12 @@
     "lat": 29.2034206,
     "lon": 79.5138899
   },
+  "Proddutur, Andhra Pradesh, India": {
+    "display_name": "Proddutur Urban, Proddatur, YSR Kadapa, Andhra Pradesh, India",
+    "lat": 14.7490896,
+    "lon": 78.5513716
+  },
+  "Pttalavani Palem, Andhra Pradesh, India": null,
   "Puducherry, Puducherry, India": {
     "display_name": "Puducherry, Puducherry Taluk, Puducherry, 605001, India",
     "lat": 11.9340568,
@@ -5457,6 +6464,11 @@
     "lat": 9.0021725,
     "lon": 76.7732063
   },
+  "Pulivendula, Andhra Pradesh, India": {
+    "display_name": "Pulivendula, Pulivendla, YSR Kadapa, Andhra Pradesh, 516390, India",
+    "lat": 14.422918,
+    "lon": 78.2265949
+  },
   "Pulwama, Jammu And Kashmir, India": {
     "display_name": "Pulwama, Jammu and Kashmir, India",
     "lat": 33.9490472,
@@ -5476,6 +6488,11 @@
     "display_name": "Pune, Pune City Subdistrict, Pune, Maharashtra, 411001, India",
     "lat": 18.5213738,
     "lon": 73.8545071
+  },
+  "Punganur, Andhra Pradesh, India": {
+    "display_name": "Punganur, Annamayya, Andhra Pradesh, 517247, India",
+    "lat": 13.4042835,
+    "lon": 78.5567022
   },
   "Punjabi Bagh, Delhi, India": {
     "display_name": "Punjabi Bagh, Rohtak Road, Rampura, Ashok Vihar, Keshavpuram, Delhi, Central North Delhi, Delhi, 110035, India",
@@ -5510,6 +6527,21 @@
   },
   "Pushad, Maharashtra, India": null,
   "Pushplata D.Y.Patil Hospi, Maharashtra, India": null,
+  "Puttaparthi, Andhra Pradesh, India": {
+    "display_name": "Puttaparthi, Sri Sathya Sai, Andhra Pradesh, 515134, India",
+    "lat": 14.1636778,
+    "lon": 77.8124982
+  },
+  "Puttur, Andhra Pradesh, India": {
+    "display_name": "Puttur, Tirupati, Andhra Pradesh, 517583, India",
+    "lat": 13.4381418,
+    "lon": 79.5522138
+  },
+  "Putturu, Andhra Pradesh, India": {
+    "display_name": "Putturu, Srikalahasti, Tirupati, Andhra Pradesh, 517600, India",
+    "lat": 13.762123,
+    "lon": 79.6930784
+  },
   "Quthbullapur, Telangana, India": {
     "display_name": "Quthbullapur, Pudur mandal, Vikarabad, Telangana, India",
     "lat": 17.2356174,
@@ -5566,7 +6598,39 @@
     "lat": 29.537659,
     "lon": 73.449458
   },
+  "Raiway Koduru, Andhra Pradesh, India": null,
+  "Raj, Andhra Pradesh, India": {
+    "display_name": "raj, Vijayawada - Gannavaram - Pedda Avutapalli Road ( Old NH16 Road ), Ramavarappadu Junction Roads, Penamaluru, Krishna, Andhra Pradesh, 520001, India",
+    "lat": 16.5178041,
+    "lon": 80.6752346
+  },
   "Raja Garden, Uttarakhand, India": null,
+  "Rajagaon, Assam, India": null,
+  "Rajahmundry, Andhra Pradesh, India": {
+    "display_name": "Rajamahendravaram, Rajahmundry Urban, East Godavari, Andhra Pradesh, 533100, India",
+    "lat": 17.0050454,
+    "lon": 81.7804732
+  },
+  "Rajam, Andhra Pradesh, India": {
+    "display_name": "Rajam, Vizianagaram, Andhra Pradesh, 532127, India",
+    "lat": 18.4497559,
+    "lon": 83.6564679
+  },
+  "Rajamahendravaram, Andhra Pradesh, India": {
+    "display_name": "Rajamahendravaram, Rajahmundry Urban, East Godavari, Andhra Pradesh, 533100, India",
+    "lat": 17.0050454,
+    "lon": 81.7804732
+  },
+  "Rajampet, Andhra Pradesh, India": {
+    "display_name": "Rajampet, YSR Kadapa, Andhra Pradesh, India",
+    "lat": 14.1987099,
+    "lon": 79.1110344
+  },
+  "Rajamundry, Andhra Pradesh, India": {
+    "display_name": "Rajamundry Vari Ruchulu, Gurujada Apparao road, Satya Lodge Junction, Vudalayout, Vizianagaram, Andhra Pradesh, 535001, India",
+    "lat": 18.1125133,
+    "lon": 83.4115602
+  },
   "Rajarajeshwari Na, Karnataka, India": {
     "display_name": "State Bank of India, Jawaharlal Nehru Road, BEML Layout 3rd Stage, Rajarajeshwari Nagar, Rajarajeshwari Nagara, Bengaluru West City Corporation, Bengaluru, Bangalore South, Bengaluru Urban, Karnataka,",
     "lat": 12.9178772,
@@ -5587,6 +6651,7 @@
     "lat": 23.8716707,
     "lon": 76.7744703
   },
+  "Rajhamundry, Andhra Pradesh, India": null,
   "Rajkot, Gujarat, India": {
     "display_name": "Rajkot, Rajkot East Taluka, Rajkot, Gujarat, 360001, India",
     "lat": 22.3053263,
@@ -5614,6 +6679,16 @@
     "lon": 73.8241077
   },
   "Raltam, Madhya Pradesh, India": null,
+  "Ram Nagar, Andhra Pradesh, India": {
+    "display_name": "Ram Nagar, Waltair Uplands, Siripuram Junction, Maharani Peta, Visakhapatnam Urban, Visakhapatnam, Andhra Pradesh, 530001, India",
+    "lat": 17.7189376,
+    "lon": 83.3092799
+  },
+  "Ramachandrapuram, Andhra Pradesh, India": {
+    "display_name": "Ramachandrapuram, Konaseema, Andhra Pradesh, India",
+    "lat": 16.8185549,
+    "lon": 82.0641497
+  },
   "Ramanagara, Karnataka, India": {
     "display_name": "Bengaluru South, Karnataka, India",
     "lat": 12.720006,
@@ -5644,6 +6719,11 @@
     "lat": 25.177641,
     "lon": 80.8704069
   },
+  "Rampachodavaram, Andhra Pradesh, India": {
+    "display_name": "Rampachodavaram, Polavaram, Andhra Pradesh, 533288, India",
+    "lat": 17.439828,
+    "lon": 81.7752354
+  },
   "Rampur Bsr, Himachal Pradesh, India": null,
   "Rampur Doraha, Uttar Pradesh, India": null,
   "Rampur, Uttar Pradesh, India": {
@@ -5660,6 +6740,11 @@
     "display_name": "Ranaghat, Ranaghat - II, Nadia, West Bengal, 741200, India",
     "lat": 23.1738124,
     "lon": 88.563677
+  },
+  "Ranastalam, Andhra Pradesh, India": {
+    "display_name": "Ranastalam, Srikakulam, Andhra Pradesh, India",
+    "lat": 18.1524429,
+    "lon": 83.6993384
   },
   "Ranchi, Jharkhand, India": {
     "display_name": "Ranchi, Kanke, Ranchi, Jharkhand, 834001, India",
@@ -5696,6 +6781,11 @@
     "lat": 23.6217553,
     "lon": 87.0927419
   },
+  "Rapur, Andhra Pradesh, India": {
+    "display_name": "Rapur, Sri Potti Sriramulu Nellore, Andhra Pradesh, 524408, India",
+    "lat": 14.2006961,
+    "lon": 79.5336017
+  },
   "Rasipuram, Tamil Nadu, India": {
     "display_name": "Rasipuram, Railway Station Rd, Rasipuram, Namakkal, Tamil Nadu, 637408, India",
     "lat": 11.4537338,
@@ -5721,6 +6811,26 @@
     "lat": 26.9868738,
     "lon": 84.8447219
   },
+  "Rayachoti, Andhra Pradesh, India": {
+    "display_name": "Rayachoti, Nandavaram, Kurnool, Andhra Pradesh, India",
+    "lat": 15.9046534,
+    "lon": 77.6199009
+  },
+  "Rayachoty, Andhra Pradesh, India": {
+    "display_name": "Rayachoty, Rayachoti, Annamayya, Andhra Pradesh, 516269, India",
+    "lat": 14.0555217,
+    "lon": 78.7510163
+  },
+  "Rayadurgam, Andhra Pradesh, India": {
+    "display_name": "Rayadurgam Reserve Forest, Rayadurg, Anantapuram, Andhra Pradesh, 515865, India",
+    "lat": 14.7023816,
+    "lon": 76.8298529
+  },
+  "Razole, Andhra Pradesh, India": {
+    "display_name": "Razole, Konaseema, Andhra Pradesh, 533242, India",
+    "lat": 16.4763891,
+    "lon": 81.8390689
+  },
   "Rc Puram, Telangana, India": {
     "display_name": "RC Puram (Mini), Peraigudem, Sitanagaram, Dummugudem mandal, Bhadradri Kothagudem, Telangana, 507139, India",
     "lat": 17.9318683,
@@ -5742,6 +6852,7 @@
     "lat": 31.5421419,
     "lon": 78.2708218
   },
+  "Reddy And Reddy Colo, Andhra Pradesh, India": null,
   "Redhills, Tamil Nadu, India": {
     "display_name": "Perambur Redhills High Road, Kathirvedu, Ward 25, Zone 3 Madhavaram, Chennai Corporation, Madhavaram, Thiruvallur, Tamil Nadu, 600066, India",
     "lat": 13.1518328,
@@ -5753,6 +6864,16 @@
     "lon": 75.2992057
   },
   "Rengus, Rajasthan, India": null,
+  "Repalle, Andhra Pradesh, India": {
+    "display_name": "Repalle, Bapatla, Andhra Pradesh, 522265, India",
+    "lat": 16.0192816,
+    "lon": 80.8314567
+  },
+  "Revenue Ward No, Andhra Pradesh, India": {
+    "display_name": "Levi's, No.40-1-129A/1,2,3, M.G. Road, Ground Floor Mezzanine Floor Municipal Corporation, Revenue Ward 13A, Vijayawada, Andhra Pradesh 520001, MG Road, Vijayawada Urban, Patamata Lanka, Vijayawada, V",
+    "lat": 16.4984824,
+    "lon": 80.6515017
+  },
   "Rewa, Madhya Pradesh, India": {
     "display_name": "Rewa, Madhya Pradesh, India",
     "lat": 24.7560846,
@@ -5763,6 +6884,7 @@
     "lat": 28.1956468,
     "lon": 76.6165179
   },
+  "Rims Hos, Andhra Pradesh, India": null,
   "Ripur, Chhattisgarh, India": null,
   "Rishikesh, Uttarakhand, India": {
     "display_name": "Rishikesh, Dehradun, Uttarakhand, 249201, India",
@@ -5775,6 +6897,11 @@
     "display_name": "Rohtak, Haryana, 124001, India",
     "lat": 28.9010899,
     "lon": 76.5801935
+  },
+  "Roing, Arunachal Pradesh, India": {
+    "display_name": "Roing, Roing HQ, Lower Dibang Valley, Arunachal Pradesh, India",
+    "lat": 28.1368472,
+    "lon": 95.8430824
   },
   "Ronia, West Bengal, India": {
     "display_name": "Ronia, Canning - I, South 24 Parganas, West Bengal, India",
@@ -5796,10 +6923,20 @@
     "lat": 29.8693496,
     "lon": 77.8902124
   },
+  "Rotary Blood Bank Visakhapatnam Visakhapatnam, Andhra Pradesh, India": {
+    "display_name": "Rotary Blood Bank (Vishaka Port City Rotary Charitable Trust), Jagadamba One Way, Jagadamba Junction, Old Bus Stand Area, Siripuram Junction, Maharani Peta, Visakhapatnam Urban, Visakhapatnam, Andhra ",
+    "lat": 17.7116713,
+    "lon": 83.3033341
+  },
   "Rourkela, Odisha, India": {
     "display_name": "Rourkela, Raurkela (M), Sundargarh, Odisha, 769002, India",
     "lat": 22.2309255,
     "lon": 84.8678705
+  },
+  "Rr Pet, Andhra Pradesh, India": {
+    "display_name": "RR pet clinic, ESI Road, Vijayawada Urban, Penamaluru, Krishna, Andhra Pradesh, 520004, India",
+    "lat": 16.5211879,
+    "lon": 80.6665312
   },
   "Rudraprayag, Uttarakhand, India": {
     "display_name": "Rudraprayag, Uttarakhand, India",
@@ -5816,10 +6953,20 @@
     "lat": 31.0917102,
     "lon": 76.5289701
   },
+  "Rushikonda, Andhra Pradesh, India": {
+    "display_name": "Rushikonda, Vammivanipalem, Visakhapatnam Rural, Visakhapatnam, Andhra Pradesh, 530045, India",
+    "lat": 17.7930699,
+    "lon": 83.3848672
+  },
   "S, Telangana, India": {
     "display_name": "s, Kattenka Gudem, Veeranna Gudem, Gummadidala mandal, Sangareddy, Telangana, India",
     "lat": 17.6617302,
     "lon": 78.3520307
+  },
+  "S.Kota, Andhra Pradesh, India": {
+    "display_name": "Srungavarapukota, Vizianagaram, Andhra Pradesh, 531145, India",
+    "lat": 18.1110909,
+    "lon": 83.1399748
   },
   "Sabar Kantha, Gujarat, India": {
     "display_name": "Sabar Kāntha, Aravalli, Gujarat, 383315, India",
@@ -5886,6 +7033,11 @@
     "display_name": "Salem, Tamil Nadu, India",
     "lat": 11.6469616,
     "lon": 78.2106958
+  },
+  "Saluru, Andhra Pradesh, India": {
+    "display_name": "Salur, Parvathipuram Manyam, Andhra Pradesh, 532591, India",
+    "lat": 18.517553,
+    "lon": 83.2050385
   },
   "Samana, Punjab, India": {
     "display_name": "Samana, State Highway 10, Malkana, Majri, Samana Tahsil, Patiala, Punjab, 147100, India",
@@ -6009,7 +7161,17 @@
     "lat": 24.6954445,
     "lon": 80.7770348
   },
+  "Sattenapalli, Andhra Pradesh, India": {
+    "display_name": "Sattenapalli, MDR038, Sattenapalle Urban, Raghuram Nagar, Gujjarlapudi, Sattenapalle, Palnadu, Andhra Pradesh, 522400, India",
+    "lat": 16.4049995,
+    "lon": 80.1529972
+  },
   "Satyam Diabetic Hospital, Telangana, India": null,
+  "Satyavedu, Andhra Pradesh, India": {
+    "display_name": "Satyavedu, Tirupati, Andhra Pradesh, India",
+    "lat": 13.4362068,
+    "lon": 79.9091543
+  },
   "Savarkundla, Gujarat, India": {
     "display_name": "Savarkundla, SH112, Savar, Savarkundla, Savar Kundla Taluka, Amreli, Gujarat, 364515, India",
     "lat": 21.3355059,
@@ -6041,6 +7203,11 @@
     "display_name": "TGSRTC Bus Picket Depot , Picket ( Jublee Bus Station Secundrabad ), Marredpally mandal, Secunderabad, Hyderabad, Telangana, 500003, India",
     "lat": 17.4478233,
     "lon": 78.4991587
+  },
+  "Seethampeta, Andhra Pradesh, India": {
+    "display_name": "Seethampeta, Parvathipuram Manyam, Andhra Pradesh, 532443, India",
+    "lat": 18.6797632,
+    "lon": 83.7863955
   },
   "Sehore, Madhya Pradesh, India": {
     "display_name": "Sehore, Madhya Pradesh, India",
@@ -6076,6 +7243,11 @@
     "display_name": "Seorinarayan, Nawagarh Tahsil, Janjgir-Champa, Chhattisgarh, 495557, India",
     "lat": 21.7211969,
     "lon": 82.5947365
+  },
+  "Seppa, Arunachal Pradesh, India": {
+    "display_name": "Seppa, Seppa HQ, East Kameng, Arunachal Pradesh, 790102, India",
+    "lat": 27.3594183,
+    "lon": 93.0406098
   },
   "Serilingampalle (M), Telangana, India": null,
   "Serilingampally Mandal, Telangana, India": {
@@ -6216,10 +7388,20 @@
     "lat": 24.2112687,
     "lon": 81.7000415
   },
+  "Sidhout, Andhra Pradesh, India": {
+    "display_name": "Sidhout, YSR Kadapa, Andhra Pradesh, 516237, India",
+    "lat": 14.5051507,
+    "lon": 78.9567447
+  },
   "Sikar, Rajasthan, India": {
     "display_name": "Sikar, Rajasthan, India",
     "lat": 27.6624156,
     "lon": 75.0279971
+  },
+  "Silchar, Assam, India": {
+    "display_name": "Bhasha Shahid, Tarapur, Silchar, Cachar, Assam, 788014, India",
+    "lat": 24.830302,
+    "lon": 92.7875689
   },
   "Siliguri, West Bengal, India": {
     "display_name": "Siliguri, Matigara block, Darjeeling, West Bengal, India",
@@ -6337,6 +7519,12 @@
     "lat": 17.8499067,
     "lon": 75.2763203
   },
+  "Sompeta, Andhra Pradesh, India": {
+    "display_name": "Sompeta, Srikakulam, Andhra Pradesh, 532284, India",
+    "lat": 18.9424871,
+    "lon": 84.5839641
+  },
+  "Sonali Jayanti Nagar, Assam, India": null,
   "Sonarpur, West Bengal, India": {
     "display_name": "Sonarpur, South 24 Parganas, West Bengal, India",
     "lat": 22.4441922,
@@ -6382,6 +7570,21 @@
     "lat": 29.9319645,
     "lon": 73.8723448
   },
+  "Sriharikota, Andhra Pradesh, India": {
+    "display_name": "Sriharikota, Sullurpeta, Tirupati, Andhra Pradesh, 524124, India",
+    "lat": 13.6280508,
+    "lon": 80.2256425
+  },
+  "Srikakulam, Andhra Pradesh, India": {
+    "display_name": "Srikakulam, Andhra Pradesh, 532001, India",
+    "lat": 18.2949307,
+    "lon": 83.8938844
+  },
+  "Srikalahasthi, Andhra Pradesh, India": {
+    "display_name": "Srikalahasthi Bypass Bus Stop, SH480, Srikalahasti Urban, Srikalahasti, Tirupati, Andhra Pradesh, 517600, India",
+    "lat": 13.7490348,
+    "lon": 79.6885174
+  },
   "Srinagar, Jammu And Kashmir, India": {
     "display_name": "Srinagar, Srinagar (South), Srinagar, Jammu and Kashmir, 190001, India",
     "lat": 34.0747444,
@@ -6397,6 +7600,8 @@
     "lat": 9.5601364,
     "lon": 77.6091287
   },
+  "Srkakulam (Rural), Andhra Pradesh, India": null,
+  "Srkakulam(Rural), Andhra Pradesh, India": null,
   "St &Nd Floor Plot No  Madapur Mandir Near Shivgarh Resort Raibareli Road Lucknow, Uttar Pradesh, India": null,
   "St F, Maharashtra, India": {
     "display_name": "Kunal Iconia F Wing, Wing F, Kunal Iconia, St Tukaram Nagar, Mamurdi, Dehu Road, Maharashtra 412101, Mumbai - Pune Expressway, Gahunje, Haveli Subdistrict, Pune, Maharashtra, 412101, India",
@@ -6404,6 +7609,7 @@
     "lon": 73.712839
   },
   "St Floor Shah Gym Building Opp Guru Nanak College Jalandhar, Punjab, India": null,
+  "Sulluripeta, Andhra Pradesh, India": null,
   "Sultanpur, Uttar Pradesh, India": {
     "display_name": "Sultanpur, Uttar Pradesh, India",
     "lat": 26.2604732,
@@ -6429,6 +7635,7 @@
     "lat": 22.0605153,
     "lon": 83.9359154
   },
+  "Sunnipeta, Andhra Pradesh, India": null,
   "Supaul, Bihar, India": {
     "display_name": "Supaul, Bihar, India",
     "lat": 26.2768089,
@@ -6464,10 +7671,32 @@
     "lat": 25.4641655,
     "lon": 82.4181237
   },
+  "Surya R, Andhra Pradesh, India": {
+    "display_name": "Surya Chandrapuram, Nandivada, Krishna, Andhra Pradesh, 521326, India",
+    "lat": 16.5067674,
+    "lon": 81.0656905
+  },
   "Suryapet, Telangana, India": {
     "display_name": "Suryapet, Telangana, India",
     "lat": 17.0800139,
     "lon": 79.792533
+  },
+  "Svims Campus, Andhra Pradesh, India": null,
+  "T Kothaplii, Andhra Pradesh, India": null,
+  "Tadepalli, Andhra Pradesh, India": {
+    "display_name": "Tadepalli, Service Road, Navodaya Colony, Tadepalle, Padmasaleela Bazar, Tadepalle, Guntur, Andhra Pradesh, 522501, India",
+    "lat": 16.4801662,
+    "lon": 80.6170467
+  },
+  "Tadepalligudem, Andhra Pradesh, India": {
+    "display_name": "Tadepalligudem, Tadepalligudem - Eluru Road, Tadepalligudem Urban, Venkatasubbayya Colony, Tadepallegudem, Tadepalligudem, West Godavari, Andhra Pradesh, 534101, India",
+    "lat": 16.8102437,
+    "lon": 81.526592
+  },
+  "Tadipatri, Andhra Pradesh, India": {
+    "display_name": "Tadipatri, Tadpatri, Anantapuram, Andhra Pradesh, 515400, India",
+    "lat": 14.9069559,
+    "lon": 78.0097071
   },
   "Takhatpur, Chhattisgarh, India": {
     "display_name": "Takhatpur, Takhatpur Tahsil, Bilaspur, Chhattisgarh, 495330, India",
@@ -6489,6 +7718,11 @@
     "display_name": "Taliparamba, Kannur, Kerala, India",
     "lat": 12.0994756,
     "lon": 75.4705736
+  },
+  "Tallarevu, Andhra Pradesh, India": {
+    "display_name": "CHC,Tallarevu, MDR092, Sunkatarevu, Sitarampuram, Thallarevu, East Godavari, Andhra Pradesh, 533463, India",
+    "lat": 16.7860269,
+    "lon": 82.2326569
   },
   "Taluk Hospital Blood Storage Centre Basavanabagevadi Vijayapur, Karnataka, India": null,
   "Tambaram, Tamil Nadu, India": {
@@ -6527,6 +7761,11 @@
     "lat": 19.8948594,
     "lon": 85.4297954
   },
+  "Tanuku, Andhra Pradesh, India": {
+    "display_name": "Tanuku, West Godavari, Andhra Pradesh, 534211, India",
+    "lat": 16.7529179,
+    "lon": 81.6760463
+  },
   "Taramani, Tamil Nadu, India": {
     "display_name": "Taramani, Zone 13 Adyar, Chennai Corporation, Chennai, Tamil Nadu, 600113, India",
     "lat": 12.9849067,
@@ -6552,6 +7791,11 @@
     "lat": 23.7339059,
     "lon": 88.5333576
   },
+  "Tekkali, Andhra Pradesh, India": {
+    "display_name": "Tekkali, Srikakulam, Andhra Pradesh, 532200, India",
+    "lat": 18.6084345,
+    "lon": 84.2310948
+  },
   "Telangana, India": {
     "display_name": "Telangana, India",
     "lat": 17.8495919,
@@ -6562,11 +7806,27 @@
     "lat": 23.8499087,
     "lon": 91.6714157
   },
+  "Tenali, Andhra Pradesh, India": {
+    "display_name": "Tenali, Guntur, Andhra Pradesh, 522200, India",
+    "lat": 16.2377735,
+    "lon": 80.6464219
+  },
   "Tenkasi, Tamil Nadu, India": {
     "display_name": "Tenkasi, Tamil Nadu, India",
     "lat": 9.0933908,
     "lon": 77.4758373
   },
+  "Tezpur, Assam, India": {
+    "display_name": "Tezpur, Sonitpur, Assam, 784001, India",
+    "lat": 26.6229928,
+    "lon": 92.7976082
+  },
+  "Tezu, Arunachal Pradesh, India": {
+    "display_name": "Tezu, NH13, Tezu, Tezu HQ, Lohit, Arunachal Pradesh, 792001, India",
+    "lat": 27.9426344,
+    "lon": 96.1348731
+  },
+  "Th Floor Sri Bangarmma Complex, Andhra Pradesh, India": null,
   "Th Floor, Telangana, India": {
     "display_name": "FinTown, 2 nd floor plot no-658, Survey of India Colony Chanda Naik Nagar, HITEC City, Ward 107 Madhapur, Greater Hyderabad Municipal Corporation West Zone, Hyderabad, Serilingampalle mandal, Ranga Re",
     "lat": 17.4534764,
@@ -6604,6 +7864,11 @@
     "lon": 71.6292685
   },
   "The Hutti Gold Mines Post, Karnataka, India": null,
+  "The Land, Andhra Pradesh, India": {
+    "display_name": "The Land Mark, Sampath Vinayaka Temple Road, Balaji 99 Uplands, Waltair Uplands, Siripuram Junction, Visakhapatnam, Visakhapatnam Urban, Visakhapatnam, Andhra Pradesh, 530001, India",
+    "lat": 17.7254844,
+    "lon": 83.3141574
+  },
   "The Nilgiris, Tamil Nadu, India": {
     "display_name": "The Nilgiris, Nilgiris, Tamil Nadu, 643001, India",
     "lat": 11.4,
@@ -6727,10 +7992,25 @@
     "lat": 10.8071144,
     "lon": 78.6880939
   },
+  "Tirumala, Andhra Pradesh, India": {
+    "display_name": "Tirumala, Tirupati (Urban), Tirupati, Andhra Pradesh, 517504, India",
+    "lat": 13.6868214,
+    "lon": 79.3524064
+  },
   "Tirunelveli, Tamil Nadu, India": {
     "display_name": "Tirunelveli, Tamil Nadu, India",
     "lat": 8.5495014,
     "lon": 77.5805178
+  },
+  "Tirupati C, Andhra Pradesh, India": {
+    "display_name": "Tirupati, Tirupati (Urban), Tirupati, Andhra Pradesh, 517500, India",
+    "lat": 13.6316368,
+    "lon": 79.4231711
+  },
+  "Tirupati, Andhra Pradesh, India": {
+    "display_name": "Tirupati, Tirupati (Urban), Tirupati, Andhra Pradesh, 517500, India",
+    "lat": 13.6316368,
+    "lon": 79.4231711
   },
   "Tiruppur, Tamil Nadu, India": {
     "display_name": "Tiruppur, Tamil Nadu, India",
@@ -6757,6 +8037,11 @@
     "lat": 10.8738406,
     "lon": 79.4608297
   },
+  "Tiruvuru, Andhra Pradesh, India": {
+    "display_name": "Tiruvuru, NTR, Andhra Pradesh, 521235, India",
+    "lat": 17.1132968,
+    "lon": 80.6107396
+  },
   "Todabhim, Rajasthan, India": {
     "display_name": "Todabhim, Todabhim Tehsil, Karauli, Rajasthan, 321611, India",
     "lat": 26.9181613,
@@ -6771,6 +8056,11 @@
     "display_name": "Toranagallu, Sanduru taluk, Ballari, Karnataka, 583123, India",
     "lat": 15.1959663,
     "lon": 76.6780987
+  },
+  "Town, Andhra Pradesh, India": {
+    "display_name": "State Bank of India (Imperial Bank of India Building), Town Kotha Road, MTC Palem, Old Bus Stand Area, Old Post Office Area, Visakhapatnam, Visakhapatnam Urban, Visakhapatnam, Andhra Pradesh, 530001, ",
+    "lat": 17.6960477,
+    "lon": 83.2928886
   },
   "Trichy, Tamil Nadu, India": {
     "display_name": "Tiruchirappalli, Tiruchchirāppalli, Tiruchirappalli, Tamil Nadu, India",
@@ -6802,6 +8092,11 @@
     "lat": 13.3400771,
     "lon": 77.1006208
   },
+  "Tuni, Andhra Pradesh, India": {
+    "display_name": "Tuni, Kakinada, Andhra Pradesh, 533401, India",
+    "lat": 17.3614675,
+    "lon": 82.5467956
+  },
   "Tura, Meghalaya, India": {
     "display_name": "Tura, Gambegre, West Garo Hills, Meghalaya, 794001, India",
     "lat": 25.5125616,
@@ -6822,6 +8117,11 @@
     "display_name": "Udaiyampalayam, Aravakurichi, Karur, Tamil Nadu, India",
     "lat": 10.9009598,
     "lon": 77.7778123
+  },
+  "Udayagiri, Andhra Pradesh, India": {
+    "display_name": "Udayagiri, Sri Potti Sriramulu Nellore, Andhra Pradesh, India",
+    "lat": 14.9383009,
+    "lon": 79.3113579
   },
   "Udgir, Maharashtra, India": {
     "display_name": "Udgir, Latur, Maharashtra, 413517, India",
@@ -6847,6 +8147,16 @@
     "display_name": "Ujjain, Ujjain NagarTahsil, Ujjain, Madhya Pradesh, 456001, India",
     "lat": 23.1885131,
     "lon": 75.7716562
+  },
+  "Ukkunagaram, Andhra Pradesh, India": {
+    "display_name": "Ukkunagaram Township, Old Gajuwaka, Gajuwaka, Visakhapatnam, Andhra Pradesh, 530032, India",
+    "lat": 17.6551095,
+    "lon": 83.1486506
+  },
+  "Ulavapadu, Andhra Pradesh, India": {
+    "display_name": "Ulavapadu, Railway Station Road, Ulavapadu Village, Indiranagar, Ulvapadu, Ulavapadu, Prakasam, Andhra Pradesh, 523292, India",
+    "lat": 15.1669955,
+    "lon": 80.0130631
   },
   "Ulhasnagar, Maharashtra, India": {
     "display_name": "Ulhasnagar, Ulhasnagar Subdistrict, Thane, Maharashtra, India",
@@ -6878,6 +8188,11 @@
     "display_name": "Uppal, Ward 7 Chilka Nagar, Greater Hyderabad Municipal Corporation East Zone, Hyderabad, Uppal mandal, Medchal–Malkajgiri, Telangana, 500039, India",
     "lat": 17.4025091,
     "lon": 78.5612562
+  },
+  "Uravakonda, Andhra Pradesh, India": {
+    "display_name": "Uravakonda, Anantapuram, Andhra Pradesh, 515812, India",
+    "lat": 14.9467802,
+    "lon": 77.2577907
   },
   "Urun Ishwarpur, Maharashtra, India": {
     "display_name": "Tulajabhani Aai Temple,Dattatekadi,Urun-Islampur, Datta Takdi Road, Kisan Nagar, Uran Ishwarpur, Walwa, Sangli, Maharashtra, 415409, India",
@@ -6960,6 +8275,11 @@
     "lat": 11.5926887,
     "lon": 75.5963417
   },
+  "Vayalpadu, Andhra Pradesh, India": {
+    "display_name": "Vayalpadu, Valmikipuram, Annamayya, Andhra Pradesh, 517299, India",
+    "lat": 13.6369106,
+    "lon": 78.6284993
+  },
   "Vazhakkad, Kerala, India": {
     "display_name": "Vazhakkad, Kondotty, Malappuram, Kerala, 673649, India",
     "lat": 11.2454211,
@@ -6970,10 +8290,46 @@
     "lat": 12.9801655,
     "lon": 80.2228506
   },
+  "Veldurthy, Andhra Pradesh, India": {
+    "display_name": "APSRTC Old Bus Stand , Veldurthy, SH31, Veldurthi, Kurnool, Andhra Pradesh, 518216, India",
+    "lat": 15.5538075,
+    "lon": 77.929384
+  },
+  "Velgode, Andhra Pradesh, India": {
+    "display_name": "Velgode, Nandyal, Andhra Pradesh, 518533, India",
+    "lat": 15.7289636,
+    "lon": 78.6488009
+  },
+  "Vellore Chittoor, Andhra Pradesh, India": {
+    "display_name": "Vellore To Chittoor Road, Polluru, Panatur, Gudipala, Chittoor, Andhra Pradesh, India",
+    "lat": 13.0430759,
+    "lon": 79.1376701
+  },
   "Vellore, Tamil Nadu, India": {
     "display_name": "Vellore, Tamil Nadu, India",
     "lat": 12.9021849,
     "lon": 79.061104
+  },
+  "Vemuru, Andhra Pradesh, India": {
+    "display_name": "Vemuru, Tenali - Vellaturu Road, Bethelupuram, Vemuru, Bapatla, Andhra Pradesh, 522261, India",
+    "lat": 16.1775335,
+    "lon": 80.7427306
+  },
+  "Venkatachalam, Andhra Pradesh, India": {
+    "display_name": "Venkatachalam, Sri Potti Sriramulu Nellore, Andhra Pradesh, India",
+    "lat": 14.2922066,
+    "lon": 79.9784452
+  },
+  "Venkatagiri, Andhra Pradesh, India": {
+    "display_name": "Venkatagiri, Tirupati, Andhra Pradesh, 524132, India",
+    "lat": 13.957582,
+    "lon": 79.5809332
+  },
+  "Venkatagrir Kota, Andhra Pradesh, India": null,
+  "Venkojipalem, Andhra Pradesh, India": {
+    "display_name": "Venkojipalem, Visakhapatnam, Visakhapatnam Urban, Visakhapatnam, Andhra Pradesh, 530001, India",
+    "lat": 17.7478386,
+    "lon": 83.3291552
   },
   "Veraval, Gujarat, India": {
     "display_name": "Veraval, Patan Veraval Taluka, Gir Somnath, Gujarat, 362200, India",
@@ -7010,6 +8366,16 @@
     "lat": 16.814415,
     "lon": 75.8933856
   },
+  "Vijayawada, Andhra Pradesh, India": {
+    "display_name": "Vijayawada, Vijayawada (Urban), NTR, Andhra Pradesh, 520001, India",
+    "lat": 16.5115306,
+    "lon": 80.6160469
+  },
+  "Vijaywada, Andhra Pradesh, India": {
+    "display_name": "Vijaywada Nursing Home and Polyclinic (P) Ltd, Kaleswara Rao Road, Vijayawada Urban, Krishna Lanka, Vijayawada, Vijayawada (Urban), Krishna, Andhra Pradesh, 520002, India",
+    "lat": 16.511298,
+    "lon": 80.6346206
+  },
   "Vijyapur, Jammu And Kashmir, India": null,
   "Vikarabad, Telangana, India": {
     "display_name": "Vikarabad, Telangana, India",
@@ -7022,19 +8388,53 @@
     "lat": 19.0999098,
     "lon": 72.8440038
   },
+  "Vill. & P.O.- Jhagrarpar, Assam, India": null,
   "Village Kohala Tehsil Dist Hanumangarh, Rajasthan, India": null,
   "Villupuram, Tamil Nadu, India": {
     "display_name": "Villupuram Municipality Park, Viluppuram, Tamil Nadu, 605600, India",
     "lat": 11.9398285,
     "lon": 79.4945645
   },
+  "Vinjamur, Andhra Pradesh, India": {
+    "display_name": "Vinjamur, Sri Potti Sriramulu Nellore, Andhra Pradesh, 524228, India",
+    "lat": 14.8561276,
+    "lon": 79.5482057
+  },
+  "Vinukonda, Andhra Pradesh, India": {
+    "display_name": "Vinukonda, Palnadu, Andhra Pradesh, 522647, India",
+    "lat": 16.0522252,
+    "lon": 79.7421271
+  },
+  "Visakahaptnam, Andhra Pradesh, India": null,
+  "Visakha, Andhra Pradesh, India": {
+    "display_name": "Visakha, Padmavati Nagar Circle, Tirumala, Tirupati (Urban), Tirupati, Andhra Pradesh, 517504, India",
+    "lat": 13.6770326,
+    "lon": 79.3475461
+  },
+  "Visakhapatnam, Andhra Pradesh, India": {
+    "display_name": "Visakhapatnam, Visakhapatnam Urban, Visakhapatnam, Andhra Pradesh, 530001, India",
+    "lat": 17.6935526,
+    "lon": 83.2921297
+  },
+  "Visannapeta, Andhra Pradesh, India": null,
+  "Viskhapatnam, Andhra Pradesh, India": null,
   "Visnagar, Gujarat, India": {
     "display_name": "Visnagar, Visnagar Taluka, Mahesana, Gujarat, 384300, India",
     "lat": 23.6978037,
     "lon": 72.5507598
   },
+  "Vizianagaram, Andhra Pradesh, India": {
+    "display_name": "Vizianagaram, Andhra Pradesh, 535001, India",
+    "lat": 18.1141255,
+    "lon": 83.4114389
+  },
   "Vpo Girsal, Rajasthan, India": null,
   "Vyarat, Gujarat, India": null,
+  "Vzm, Andhra Pradesh, India": {
+    "display_name": "Vizianagaram Junction, FOB, Gajula Rega, Vizianagaram, Andhra Pradesh, 535001, India",
+    "lat": 18.1114637,
+    "lon": 83.396325
+  },
   "Waghodiya, Gujarat, India": {
     "display_name": "SWAMINARAYAN TEMPLE, Vadodara Bypass Flyover, ahemdabad-surat highway, waghodia, Vadodara Rural Taluka, Vadodara, Gujarat, 390019, India",
     "lat": 22.2960823,
@@ -7050,6 +8450,7 @@
     "lat": 10.8467866,
     "lon": 76.8375865
   },
+  "Waltair Main Roa, Andhra Pradesh, India": null,
   "Waluj Midc Chh Sambhaji Nagar, Maharashtra, India": null,
   "Walwa, Maharashtra, India": {
     "display_name": "Walwa, Sangli, Maharashtra, India",
@@ -7091,6 +8492,11 @@
     "lat": 11.7151291,
     "lon": 76.1271185
   },
+  "Y Ramavaram, Andhra Pradesh, India": {
+    "display_name": "Y. Ramavaram, Polavaram, Andhra Pradesh, 533495, India",
+    "lat": 17.7699494,
+    "lon": 81.8709521
+  },
   "Yadgir, Karnataka, India": {
     "display_name": "Yadgir, Karnataka, India",
     "lat": 16.5744123,
@@ -7117,9 +8523,40 @@
     "lon": 77.5766853
   },
   "Yelahanka Hobli, Karnataka, India": null,
+  "Yelamachili, Andhra Pradesh, India": null,
+  "Yeleswaram, Andhra Pradesh, India": {
+    "display_name": "Yeleswaram, Kakinada, Andhra Pradesh, 533429, India",
+    "lat": 17.2872691,
+    "lon": 82.1052362
+  },
+  "Yemmiganur, Andhra Pradesh, India": {
+    "display_name": "Emmiganuru, Yemmiganur, Kurnool, Andhra Pradesh, 518360, India",
+    "lat": 15.7680956,
+    "lon": 77.4819037
+  },
+  "Yemmiganuru, Andhra Pradesh, India": {
+    "display_name": "Yemmiganuru Urban, Emmiganuru, Yemmiganur, Kurnool, Andhra Pradesh, 518360, India",
+    "lat": 15.7722724,
+    "lon": 77.4789834
+  },
+  "Yerragondapalem, Andhra Pradesh, India": {
+    "display_name": "Yerragondapalem, Markapuram, Andhra Pradesh, 523327, India",
+    "lat": 15.9993268,
+    "lon": 79.2910492
+  },
+  "Yingkiong, Arunachal Pradesh, India": {
+    "display_name": "Yingkiong, Yingkiong Circle, Upper Siang, Arunachal Pradesh, 791002, India",
+    "lat": 28.6410598,
+    "lon": 95.0276607
+  },
   "Zirakpur, Punjab, India": {
     "display_name": "Zirakpur, Dera Bassi Tahsil, Sahibzada Ajit Singh Nagar, Punjab, 140603, India",
     "lat": 30.6557257,
     "lon": 76.8200648
+  },
+  "Ziro, Arunachal Pradesh, India": {
+    "display_name": "Ziro, Ziro HQ, Lower Subansiri, Arunachal Pradesh, 791120, India",
+    "lat": 27.538668,
+    "lon": 93.815355
   }
 }

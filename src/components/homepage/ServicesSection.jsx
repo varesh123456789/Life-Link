@@ -36,7 +36,7 @@ export const ServicesSection = () => {
       id: 'directory',
       title: 'Blood Bank Directory',
       highlight: true,
-      badge: '4,100+ Real Records',
+      badge: '4,600+ Real Records',
       description: 'Explore verified state and district blood bank facilities across India with addresses, service hours, and contact numbers.',
       ctaText: 'Explore Directory',
       action: handleDirectoryClick,

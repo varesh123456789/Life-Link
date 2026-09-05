@@ -321,7 +321,7 @@ export const NetworkSection = ({ stats }) => {
             <span className="w-2 h-2 rounded-full bg-[var(--color-success)]" />
             {dataPayload
               ? `${dataPayload.metadata.totalRecords.toLocaleString()}+ Blood Bank Records`
-              : '4,100+ Blood Bank Records'}
+              : '4,600+ Blood Bank Records'}
           </div>
           <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-extrabold text-[var(--text-primary)] tracking-tight mb-3">
             Find a blood bank near you.
@@ -329,7 +329,7 @@ export const NetworkSection = ({ stats }) => {
           <p className="text-xs sm:text-sm md:text-base text-[var(--text-secondary)] leading-relaxed mb-3">
             {dataPayload
               ? `Explore ${dataPayload.metadata.totalRecords.toLocaleString()}+ accredited blood centers across India by facility type, state, and city.`
-              : 'Explore 4,100+ accredited blood centers across India by facility type, state, and city.'}
+              : 'Explore 4,600+ accredited blood centers across India by facility type, state, and city.'}
           </p>
           <div className="inline-flex items-center gap-2 text-[11px] sm:text-xs text-[var(--text-muted)] bg-[var(--bg-surface)] border border-[var(--border-subtle)] px-3.5 py-1.5 rounded-xl max-w-xl mx-auto">
             <span>ℹ️</span>

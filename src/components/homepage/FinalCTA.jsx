@@ -21,7 +21,7 @@ export const FinalCTA = () => {
 
           {/* Subtext */}
           <p className="text-base sm:text-lg lg:text-xl text-[var(--text-secondary)] max-w-2xl mx-auto mb-9 leading-relaxed font-normal">
-            Give when you can. Ask when you need. Connect with over 4,100+ blood centers and voluntary community donors.
+            Give when you can. Ask when you need. Connect with over 4,600+ blood centers and voluntary community donors.
           </p>
 
           {/* CTAs */}
