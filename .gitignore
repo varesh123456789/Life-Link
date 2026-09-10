@@ -36,4 +36,7 @@ __pycache__/
 
 # AI tooling artifacts
 .kiro/
-.serena/
+.serena/graphify-out/ 
+.graphify-cache/ 
+ 
+graphify-out/ 

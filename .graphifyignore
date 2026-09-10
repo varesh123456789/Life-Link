@@ -1,0 +1,40 @@
+﻿# Secrets & env
+.env
+.env.*
+*.local
+
+# Generated / build output
+node_modules/
+dist/
+dist-ssr/
+.git/
+graphify-out/
+
+# Supabase temp
+supabase/.temp/
+
+# Caches
+__pycache__/
+*.pyc
+*.pyo
+.cache/
+*.cache
+
+# Logs
+*.log
+logs/
+
+# Editor / OS
+.DS_Store
+.vscode/
+.idea/
+*.suo
+*.sw?
+
+# Large binary / data files (raw CSVs - reference by path only)
+data/raw/
+scripts/seed/*.csv
+
+# Lock files (not useful for graph)
+package-lock.json
+uv.lock
