@@ -73,7 +73,7 @@ export const AuthProvider = ({ children }) => {
   const signUp = async ({ email, password, userData, role }) => {
     try {
       // All profile fields are passed as metadata so the database trigger
-      // can create the users / donor_profiles / hospitals rows automatically.
+      // can create the users / donor_profiles rows automatically.
       const { data: authData, error: authError } = await supabase.auth.signUp({
         email,
         password,
@@ -88,10 +88,6 @@ export const AuthProvider = ({ children }) => {
             blood_group: userData.blood_group ?? null,
             date_of_birth: userData.date_of_birth ?? null,
             last_donation_date: userData.last_donation_date ?? null,
-            // hospital_admin-specific fields (ignored by trigger for other roles)
-            hospital_name: userData.hospital_name ?? null,
-            address: userData.address ?? null,
-            license_number: userData.license_number ?? null,
           }
         }
       });

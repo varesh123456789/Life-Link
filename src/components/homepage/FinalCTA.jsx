@@ -4,8 +4,8 @@ export const FinalCTA = () => {
   const { isLoggedIn, handleDashboard, handleJoin, handleFindBlood } = useHomeNav();
 
   return (
-    <section className="py-20 lg:py-24 bg-[var(--bg-canvas)] border-t border-[var(--border-subtle)]">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+    <section className="py-[clamp(4rem,5vw+2rem,7rem)] bg-[var(--bg-canvas)] border-t border-[var(--border-subtle)]">
+      <div className="max-w-content-fluid mx-auto">
         <div className="bg-[var(--bg-surface)] rounded-2xl border border-[var(--border-subtle)] p-7 sm:p-12 lg:p-16 text-center shadow-[var(--card-shadow)]">
 
           {/* Badge */}
@@ -15,7 +15,7 @@ export const FinalCTA = () => {
           </div>
 
           {/* Headline */}
-          <h2 className="text-2xl sm:text-4xl lg:text-5xl font-extrabold text-[var(--text-primary)] tracking-tight mb-4">
+          <h2 className="text-[clamp(1.75rem,2.5vw+0.75rem,3.25rem)] font-extrabold text-[var(--text-primary)] tracking-tight mb-4">
             Be ready when it matters.
           </h2>
 

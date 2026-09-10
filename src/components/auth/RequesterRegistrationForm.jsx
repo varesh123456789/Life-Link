@@ -74,11 +74,11 @@ export const RequesterRegistrationForm = ({ onBack }) => {
   };
 
   return (
-    <div className="bg-[var(--bg-surface)] rounded-3xl border border-[var(--border-subtle)] shadow-[var(--modal-shadow)] p-7 sm:p-9 max-w-2xl mx-auto text-[var(--text-primary)]">
-      
+    <div className="bg-[var(--bg-surface)] rounded-2xl border border-[var(--border-subtle)] shadow-[var(--modal-shadow)] p-7 sm:p-9 max-w-2xl mx-auto text-[var(--text-primary)]">
+
       <div className="flex items-center justify-between pb-6 border-b border-[var(--border-subtle)] mb-8">
         <div className="flex items-center space-x-3.5">
-          <div className="w-12 h-12 rounded-2xl bg-blue-500/10 border border-blue-500/20 flex items-center justify-center text-2xl">
+          <div className="w-12 h-12 rounded-lg app-status-info flex items-center justify-center text-2xl">
             🆘
           </div>
           <div>
@@ -101,14 +101,14 @@ export const RequesterRegistrationForm = ({ onBack }) => {
       </div>
 
       {error && (
-        <div className="bg-red-500/10 border border-red-500/20 text-red-600 dark:text-red-400 px-4 py-3 rounded-xl mb-6 text-xs sm:text-sm font-medium flex items-start gap-2">
+        <div className="app-status-danger px-4 py-3 rounded-md mb-6 text-xs sm:text-sm font-medium flex items-start gap-2 border">
           <span className="text-base leading-none">⚠</span>
           <span>{error}</span>
         </div>
       )}
 
       {success && (
-        <div className="bg-emerald-500/10 border border-emerald-500/20 text-emerald-600 dark:text-emerald-400 px-4 py-3 rounded-xl mb-6 text-xs sm:text-sm font-medium flex items-start gap-2">
+        <div className="app-status-success px-4 py-3 rounded-md mb-6 text-xs sm:text-sm font-medium flex items-start gap-2 border">
           <span className="text-base leading-none">✓</span>
           <span>{success}</span>
         </div>

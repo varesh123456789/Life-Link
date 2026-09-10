@@ -28,11 +28,10 @@ export const HomeNav = () => {
   }, []);
 
   const navLinks = [
-    { label: 'Features', href: '#features' },
-    { label: 'How It Works', href: '#how-it-works' },
-    { label: 'Network', href: '#network' },
+    { label: 'Services', href: '#services' },
+    { label: 'Blood Banks', href: '#blood-bank-directory' },
+    { label: 'Blood Compatibility', href: '#blood-compatibility' },
     { label: 'Trust & Safety', href: '#trust' },
-    { label: 'Impact', href: '#impact' },
     { label: 'FAQ', href: '#faq' },
   ];
 
@@ -47,21 +46,22 @@ export const HomeNav = () => {
 
   return (
     <header
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
+      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-200 ${
         isScrolled
-          ? 'home-nav-scrolled backdrop-blur-md border-b border-white/10 shadow-lg shadow-black/40 py-3.5'
-          : 'bg-transparent py-5'
+          ? 'backdrop-blur-md border-b border-[var(--border-subtle)] py-3'
+          : 'bg-transparent py-4 sm:py-5'
       }`}
+      style={isScrolled ? { backgroundColor: 'color-mix(in srgb, var(--bg-surface) 88%, transparent)' } : undefined}
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="max-w-content-fluid mx-auto">
         <div className="flex items-center justify-between">
           {/* Brand Mark & Name */}
           <Link
             to="/"
-            className="flex items-center space-x-3 group focus:outline-none focus:ring-2 focus:ring-[#C8102E] rounded-lg p-1"
+            className="flex items-center space-x-3 group focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)] rounded-lg p-1"
             aria-label="LifeLink Home"
           >
-            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#E21A3A] to-[#990B22] p-0.5 shadow-md shadow-[#C8102E]/30 flex items-center justify-center group-hover:scale-105 transition-transform">
+            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#B91C1C] to-[#7F1D1D] p-0.5 flex items-center justify-center group-hover:scale-105 transition-transform">
               <svg viewBox="0 0 24 24" fill="none" className="w-5 h-5 text-white" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M12 2C6.5 7.5 4 11.5 4 15a8 8 0 0 0 16 0c0-3.5-2.5-7.5-8-13z" fill="currentColor" fillOpacity="0.25" />
                 <path d="M12 2C6.5 7.5 4 11.5 4 15a8 8 0 0 0 16 0c0-3.5-2.5-7.5-8-13z" />
@@ -69,23 +69,23 @@ export const HomeNav = () => {
               </svg>
             </div>
             <div className="flex flex-col">
-              <span className="text-xl font-bold tracking-tight text-white flex items-center gap-1 homepage-heading nav-brand-text">
-                Life<span className="text-[#E21A3A]">Link</span>
+              <span className="text-xl font-bold tracking-tight text-[var(--text-primary)] flex items-center gap-1">
+                Life<span className="text-[var(--color-primary)]">Link</span>
               </span>
-              <span className="text-[10px] tracking-wider uppercase text-[#7F878F] font-semibold -mt-1 nav-brand-sub">
+              <span className="text-[10px] tracking-wider uppercase text-[var(--text-muted)] font-semibold -mt-1">
                 Blood Network
               </span>
             </div>
           </Link>
 
           {/* Desktop Navigation Links */}
-          <nav className="hidden md:flex items-center space-x-1 lg:space-x-2 bg-[#14171A]/70 px-4 py-1.5 rounded-full border border-white/5 shadow-inner nav-links-pill">
+          <nav className="hidden md:flex items-center space-x-1 lg:space-x-2 px-2 py-1 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)]">
             {navLinks.map((link) => (
               <a
                 key={link.href}
                 href={link.href}
                 onClick={(e) => handleNavClick(e, link.href)}
-                className="text-sm font-medium text-[#C8CDD2] hover:text-white px-3 py-1.5 rounded-full hover:bg-white/5 transition-colors focus:outline-none focus:ring-2 focus:ring-[#C8102E] nav-link-item"
+                className="text-xs lg:text-sm font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] px-3 py-1.5 rounded-full hover:bg-[var(--bg-surface-secondary)] transition-colors focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]"
               >
                 {link.label}
               </a>
@@ -93,27 +93,27 @@ export const HomeNav = () => {
           </nav>
 
           {/* Desktop Auth CTAs & Theme Toggle */}
-          {/* Exact order: [ LOGO ] → [ NAVIGATION ] → [ THEME TOGGLE ] → [ LOGIN ] */}
           <div className="hidden md:flex items-center space-x-3">
-            {/* Theme Toggle directly beside Login */}
             <ThemeToggle />
 
             {isLoggedIn ? (
               <div className="flex items-center space-x-3">
                 {userProfile?.name && (
-                  <span className="text-xs text-[#C8CDD2] max-w-[140px] truncate">
-                    Hi, <span className="font-semibold text-white">{userProfile.name}</span>
+                  <span className="text-xs text-[var(--text-secondary)] max-w-[140px] truncate">
+                    Hi, <span className="font-semibold text-[var(--text-primary)]">{userProfile.name}</span>
                   </span>
                 )}
                 <button
+                  type="button"
                   onClick={handleDashboard}
-                  className="px-4 py-2 text-sm font-semibold rounded-lg bg-gradient-to-r from-[#C8102E] to-[#E21A3A] text-white hover:brightness-110 shadow-md shadow-[#C8102E]/30 transition-all focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-[#070708] focus:ring-[#C8102E]"
+                  className="px-4 py-2 text-xs lg:text-sm font-semibold rounded-md bg-[var(--color-primary)] text-[var(--text-inverse)] hover:bg-[var(--color-primary-hover)] transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-[var(--bg-surface)] focus:ring-[var(--color-primary)] cursor-pointer"
                 >
-                  Go to Dashboard
+                  Dashboard
                 </button>
                 <button
+                  type="button"
                   onClick={handleSignOut}
-                  className="px-3 py-2 text-sm font-semibold text-[#C8CDD2] hover:text-white hover:bg-white/5 rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-white/20"
+                  className="px-3 py-2 text-xs lg:text-sm font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-secondary)] rounded-md transition-colors focus:outline-none focus:ring-2 focus:ring-[var(--border-medium)] cursor-pointer"
                 >
                   Logout
                 </button>
@@ -122,13 +122,13 @@ export const HomeNav = () => {
               <>
                 <Link
                   to="/login"
-                  className="px-4 py-2 text-sm font-semibold text-[#C8CDD2] hover:text-white hover:bg-white/5 rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-[#C8102E] nav-login-link"
+                  className="px-3.5 py-2 text-xs lg:text-sm font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-secondary)] rounded-md transition-colors focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]"
                 >
                   Login
                 </Link>
                 <Link
                   to="/register"
-                  className="px-4 py-2 text-sm font-semibold rounded-lg bg-gradient-to-r from-[#C8102E] to-[#E21A3A] text-white hover:brightness-110 shadow-md shadow-[#C8102E]/25 transition-all focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-[#070708] focus:ring-[#C8102E]"
+                  className="px-4 py-2 text-xs lg:text-sm font-semibold rounded-md bg-[var(--color-primary)] text-[var(--text-inverse)] hover:bg-[var(--color-primary-hover)] transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-[var(--bg-surface)] focus:ring-[var(--color-primary)]"
                 >
                   Register
                 </Link>
@@ -140,8 +140,9 @@ export const HomeNav = () => {
           <div className="flex md:hidden items-center space-x-2">
             <ThemeToggle />
             <button
+              type="button"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="w-11 h-11 flex items-center justify-center rounded-lg bg-[#14171A] border border-white/10 text-[#C8CDD2] hover:text-white focus:outline-none focus:ring-2 focus:ring-[#C8102E] mobile-hamburger-btn"
+              className="w-11 h-11 flex items-center justify-center rounded-md bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)] cursor-pointer"
               aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
               aria-expanded={mobileMenuOpen}
             >
@@ -161,38 +162,40 @@ export const HomeNav = () => {
 
       {/* Mobile Drawer Navigation */}
       {mobileMenuOpen && (
-        <div className="md:hidden bg-[#0D1013]/95 backdrop-blur-xl border-b border-white/10 px-4 pt-3 pb-6 animate-in slide-in-from-top-2 duration-200">
+        <div className="md:hidden bg-[var(--bg-surface)] border-b border-[var(--border-subtle)] px-4 pt-3 pb-6">
           <nav className="flex flex-col space-y-1">
             {navLinks.map((link) => (
               <a
                 key={link.href}
                 href={link.href}
                 onClick={(e) => handleNavClick(e, link.href)}
-                className="text-base font-medium text-[#C8CDD2] hover:text-white py-2.5 px-3 rounded-lg hover:bg-white/5 transition-colors"
+                className="text-base font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] py-2.5 px-3 rounded-md hover:bg-[var(--bg-surface-secondary)] transition-colors"
               >
                 {link.label}
               </a>
             ))}
           </nav>
 
-          <div className="pt-4 mt-3 border-t border-white/10 flex flex-col space-y-2">
+          <div className="pt-4 mt-3 border-t border-[var(--border-subtle)] flex flex-col space-y-2">
             {isLoggedIn ? (
               <>
                 <button
+                  type="button"
                   onClick={() => {
                     setMobileMenuOpen(false);
                     handleDashboard();
                   }}
-                  className="w-full py-3 text-center text-sm font-semibold rounded-lg bg-gradient-to-r from-[#C8102E] to-[#E21A3A] text-white shadow-md"
+                  className="w-full py-3 text-center text-sm font-semibold rounded-md bg-[var(--color-primary)] text-[var(--text-inverse)] cursor-pointer"
                 >
                   Go to Dashboard
                 </button>
                 <button
+                  type="button"
                   onClick={() => {
                     setMobileMenuOpen(false);
                     handleSignOut();
                   }}
-                  className="w-full py-2.5 text-center text-sm font-semibold text-[#C8CDD2] hover:text-white bg-[#14171A] border border-white/10 rounded-lg"
+                  className="w-full py-2.5 text-center text-sm font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)] bg-[var(--bg-surface-secondary)] border border-[var(--border-subtle)] rounded-md cursor-pointer"
                 >
                   Logout
                 </button>
@@ -202,14 +205,14 @@ export const HomeNav = () => {
                 <Link
                   to="/login"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="w-full py-2.5 text-center text-sm font-semibold text-[#C8CDD2] hover:text-white bg-[#14171A] border border-white/10 rounded-lg"
+                  className="w-full py-2.5 text-center text-sm font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)] bg-[var(--bg-surface-secondary)] border border-[var(--border-subtle)] rounded-md"
                 >
                   Login
                 </Link>
                 <Link
                   to="/register"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="w-full py-2.5 text-center text-sm font-semibold rounded-lg bg-gradient-to-r from-[#C8102E] to-[#E21A3A] text-white shadow-md"
+                  className="w-full py-2.5 text-center text-sm font-semibold rounded-md bg-[var(--color-primary)] text-[var(--text-inverse)]"
                 >
                   Register
                 </Link>

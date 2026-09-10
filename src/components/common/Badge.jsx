@@ -1,29 +1,64 @@
-import { BLOOD_GROUP_COLORS } from '../../utils/bloodGroups';
+import {
+  BLOOD_GROUP_COLORS,
+  BLOOD_GROUP_TEXT_COLORS,
+  BLOOD_GROUP_COLORS_DARK,
+  BLOOD_GROUP_TEXT_COLORS_DARK,
+} from '../../utils/bloodGroups';
 
-export const Badge = ({ children, variant = 'default', bloodGroup, size = 'sm', className = '' }) => {
+/**
+ * Badge — small label/chip.
+ *
+ * Backward compatible. Additive props:
+ *   - variant:    'default' | 'subtle' (new) | 'success' | 'warning' | 'danger' | 'info' | 'purple'
+ *   - size:       'xs' | 'sm' | 'md' | 'lg' (new)
+ *   - dot:        boolean — renders a 6px dot before the children
+ *   - bloodGroup: string — renders a muted colored chip via BLOOD_GROUP_COLORS
+ */
+export const Badge = ({
+  children,
+  variant = 'default',
+  bloodGroup,
+  size = 'sm',
+  className = '',
+  dot = false,
+}) => {
   const variants = {
     default: 'bg-[var(--bg-surface-secondary)] text-[var(--text-secondary)] border border-[var(--border-subtle)]',
-    success: 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 dark:border-emerald-500/30',
-    warning: 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20 dark:border-amber-500/30',
-    danger:  'bg-red-500/10 text-red-600 dark:text-red-400 border border-red-500/20 dark:border-red-500/30',
-    info:    'bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20 dark:border-blue-500/30',
-    purple:  'bg-purple-500/10 text-purple-600 dark:text-purple-400 border border-purple-500/20 dark:border-purple-500/30',
+    subtle:  'bg-transparent text-[var(--text-muted)] border border-[var(--border-subtle)]',
+    success: 'app-status-success',
+    warning: 'app-status-warning',
+    danger:  'app-status-danger',
+    info:    'app-status-info',
+    purple:  'bg-purple-100 text-purple-800 border border-purple-200 dark:bg-purple-950/30 dark:text-purple-300 dark:border-purple-800/40',
   };
 
   const sizeClasses = {
-    xs: 'px-2 py-0.5 text-[10px]',
-    sm: 'px-2.5 py-1 text-xs',
-    md: 'px-3 py-1.5 text-sm',
+    xs: 'px-2 py-0.5 text-[10px] gap-1',
+    sm: 'px-2.5 py-1 text-xs gap-1.5',
+    md: 'px-3 py-1.5 text-sm gap-1.5',
+    lg: 'px-3.5 py-2 text-sm gap-2',
   };
 
-  const bgStyle = bloodGroup ? (BLOOD_GROUP_COLORS[bloodGroup] || 'bg-red-600') : variants[variant] || variants.default;
+  if (bloodGroup) {
+    const bg      = BLOOD_GROUP_COLORS[bloodGroup]      || 'bg-red-100';
+    const text    = BLOOD_GROUP_TEXT_COLORS[bloodGroup] || 'text-red-800';
+    const bgDark  = BLOOD_GROUP_COLORS_DARK[bloodGroup]      || 'dark:bg-red-950/40';
+    const textDk  = BLOOD_GROUP_TEXT_COLORS_DARK[bloodGroup] || 'dark:text-red-300';
+    return (
+      <span
+        className={`inline-flex items-center justify-center font-bold tracking-wide rounded-md transition-colors ${sizeClasses[size] || sizeClasses.sm} ${bg} ${text} ${bgDark} ${textDk} border border-current/10 ${className}`}
+      >
+        {dot && <span aria-hidden="true" className="inline-block w-1.5 h-1.5 rounded-full bg-current opacity-70" />}
+        {children}
+      </span>
+    );
+  }
 
   return (
     <span
-      className={`inline-flex items-center justify-center font-bold tracking-wide rounded-full transition-colors ${sizeClasses[size] || sizeClasses.sm} ${
-        bloodGroup ? bgStyle + ' text-white shadow-sm' : bgStyle
-      } ${className}`}
+      className={`inline-flex items-center justify-center font-bold tracking-wide rounded-md transition-colors ${sizeClasses[size] || sizeClasses.sm} ${variants[variant] || variants.default} ${className}`}
     >
+      {dot && <span aria-hidden="true" className="inline-block w-1.5 h-1.5 rounded-full bg-current opacity-70" />}
       {children}
     </span>
   );

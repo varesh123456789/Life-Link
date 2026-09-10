@@ -1,11 +1,9 @@
-import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useHomeNav } from './useHomeNav';
 
 export const ServicesSection = () => {
-  const { isLoggedIn, handleDashboard, handleFindBlood, handleBecomeDonor } = useHomeNav();
+  const { isLoggedIn, handleDashboard, handleFindBlood, handleBecomeDonor, handleBloodCamps, handleCreateCamp } = useHomeNav();
   const navigate = useNavigate();
-  const [campModal, setCampModal] = useState(null); // 'discover' | 'register' | null
 
   const handleDirectoryClick = () => {
     const target = document.querySelector('#blood-bank-directory') || document.querySelector('#network');
@@ -94,7 +92,7 @@ export const ServicesSection = () => {
       badge: 'Community Drives',
       description: 'Discover upcoming community and voluntary donation camps near you organized by authorized centers.',
       ctaText: 'Discover Camps',
-      action: () => setCampModal('discover'),
+      action: handleBloodCamps,
       iconColor: 'text-[var(--color-info)]',
       icon: (
         <svg viewBox="0 0 24 24" fill="none" className="w-6 h-6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -113,7 +111,7 @@ export const ServicesSection = () => {
       badge: 'For Organizers',
       description: 'Authorized organizations, blood centers, or NGOs can submit donation camp details for community awareness.',
       ctaText: 'Submit Camp Info',
-      action: () => setCampModal('register'),
+      action: handleCreateCamp,
       iconColor: 'text-[var(--color-info)]',
       icon: (
         <svg viewBox="0 0 24 24" fill="none" className="w-6 h-6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -127,15 +125,15 @@ export const ServicesSection = () => {
   ];
 
   return (
-    <section id="services" className="py-20 lg:py-24 bg-[var(--bg-canvas)]">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <section id="services" className="py-[clamp(4rem,5vw+2rem,7rem)] bg-[var(--bg-canvas)]">
+      <div className="max-w-content-fluid mx-auto">
 
         {/* Section Header */}
         <div className="text-center max-w-3xl mx-auto mb-14">
           <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-xs font-bold uppercase tracking-wider text-[var(--text-secondary)] mb-3">
             <span>Core Services</span>
           </div>
-          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-[var(--text-primary)] tracking-tight mb-4">
+          <h2 className="text-[clamp(1.75rem,2.5vw+0.75rem,3.25rem)] font-extrabold text-[var(--text-primary)] tracking-tight mb-4">
             Everything you need, connected.
           </h2>
           <p className="text-sm sm:text-base text-[var(--text-secondary)] leading-relaxed">
@@ -204,80 +202,6 @@ export const ServicesSection = () => {
         </div>
 
       </div>
-
-      {/* Clean Phase 1 Informational Modal for Blood Donation Camps */}
-      {campModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
-          <div className="bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-2xl max-w-md w-full p-6 sm:p-7 shadow-[var(--modal-shadow)] text-left relative">
-            <div className="flex items-center justify-between mb-4 pb-3 border-b border-[var(--border-subtle)]">
-              <div className="flex items-center gap-2">
-                <div className="w-8 h-8 rounded-md bg-[var(--bg-surface-secondary)] text-[var(--color-info)] flex items-center justify-center font-bold text-sm">
-                  ⛺
-                </div>
-                <h3 className="text-base font-bold text-[var(--text-primary)]">
-                  {campModal === 'discover' ? 'Blood Donation Camps' : 'Register a Donation Camp'}
-                </h3>
-              </div>
-              <button
-                type="button"
-                onClick={() => setCampModal(null)}
-                className="text-[var(--text-muted)] hover:text-[var(--text-primary)] text-lg w-8 h-8 rounded-md flex items-center justify-center hover:bg-[var(--bg-surface-secondary)] cursor-pointer"
-                aria-label="Close"
-              >
-                ✕
-              </button>
-            </div>
-
-            <div className="space-y-3 text-xs sm:text-sm text-[var(--text-secondary)] leading-relaxed">
-              {campModal === 'discover' ? (
-                <>
-                  <p>
-                    LifeLink integrates authorized blood center drives and camp schedules across participating states.
-                  </p>
-                  <div className="bg-[var(--bg-surface-secondary)] p-3.5 rounded-lg border border-[var(--border-subtle)] text-xs text-[var(--text-muted)] space-y-1.5">
-                    <p className="font-semibold text-[var(--text-primary)]">📍 Current Coverage:</p>
-                    <p>
-                      You can currently look up your district's accredited blood banks and contact them directly to find upcoming regional camp drives in your area.
-                    </p>
-                  </div>
-                </>
-              ) : (
-                <>
-                  <p>
-                    Camp registrations are open to verified blood banks, Red Cross chapters, hospital collection wings, and recognized community NGOs.
-                  </p>
-                  <div className="bg-[var(--bg-surface-secondary)] p-3.5 rounded-lg border border-[var(--border-subtle)] text-xs text-[var(--text-muted)] space-y-1.5">
-                    <p className="font-semibold text-[var(--text-primary)]">📋 Verification Notice:</p>
-                    <p>
-                      Organizers must partner with a licensed blood bank for testing, cold-storage, and safe transport protocols before scheduling community drives.
-                    </p>
-                  </div>
-                </>
-              )}
-            </div>
-
-            <div className="mt-6 pt-4 border-t border-[var(--border-subtle)] flex items-center justify-end gap-3">
-              <button
-                type="button"
-                onClick={() => setCampModal(null)}
-                className="px-4 py-2 rounded-md text-xs font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)] bg-[var(--bg-surface)] border border-[var(--border-subtle)] cursor-pointer"
-              >
-                Close
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setCampModal(null);
-                  handleDirectoryClick();
-                }}
-                className="px-4 py-2 rounded-md text-xs font-bold bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] text-[var(--text-inverse)] transition-colors cursor-pointer"
-              >
-                Browse Blood Bank Directory
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
     </section>
   );
 };

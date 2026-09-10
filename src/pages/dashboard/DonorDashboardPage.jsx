@@ -1,12 +1,28 @@
 import { useState, useEffect, useCallback } from 'react';
+import { Link } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { Navbar } from '../../components/common/Navbar';
 import { Card } from '../../components/common/Card';
 import { Badge } from '../../components/common/Badge';
 import { Button } from '../../components/common/Button';
+import { Spinner } from '../../components/common/Spinner';
 import { ProfileEditModal } from '../../components/common/ProfileEditModal';
 import { getReliabilityBadge } from '../../utils/reliability';
 import { supabase } from '../../lib/supabaseClient';
+
+// Extract destination blood bank + clinical note from a request's note field
+// Notes are stored as: "[BloodBank: <name> | <city>, <state>]\n<clinical note>"
+const parseNoteDestination = (note) => {
+  if (!note) return { destName: '', destCity: '', destState: '', clinicalNote: '' };
+  const match = note.match(/^\[BloodBank:\s*([^|]+?)\s*\|\s*([^,\]]+?)(?:,\s*([^\]]+))?\]\s*\n?([\s\S]*)$/);
+  if (!match) return { destName: '', destCity: '', destState: '', clinicalNote: note };
+  return {
+    destName: match[1].trim(),
+    destCity: match[2].trim(),
+    destState: (match[3] || '').trim(),
+    clinicalNote: match[4].trim(),
+  };
+};
 
 export const DonorDashboardPage = () => {
   const { userProfile, user, refreshProfile } = useAuth();
@@ -51,8 +67,7 @@ export const DonorDashboardPage = () => {
           match_score,
           response_status,
           requests (
-            id, blood_group, units_required, urgency_level, note,
-            hospitals ( name, city )
+            id, blood_group, units_required, urgency_level, note
           )
         `)
         .eq('donor_id', user.id)
@@ -87,13 +102,36 @@ export const DonorDashboardPage = () => {
     }
   }, [user]);
 
+  const [campRegistrations, setCampRegistrations] = useState([]);
+  const [campRegLoading, setCampRegLoading] = useState(true);
+  const [campRegError, setCampRegError] = useState(null);
+
+  // Fetch upcoming camp registrations
+  const fetchCampRegistrations = useCallback(async () => {
+    if (!user?.id) return;
+    setCampRegLoading(true); setCampRegError(null);
+    try {
+      const { data, error } = await supabase
+        .from('camp_registrations')
+        .select('id, camp_id, attendance_status, registered_at, blood_camps(name, organization_name, date, start_time, end_time, city)')
+        .eq('donor_id', user.id)
+        .order('registered_at', { ascending: false });
+      if (error) throw error;
+      setCampRegistrations(data || []);
+    } catch (err) {
+      console.error('Camp registrations error:', err);
+      setCampRegError('Failed to load camps.');
+    } finally { setCampRegLoading(false); }
+  }, [user]);
+
   useEffect(() => {
     if (user) {
       fetchDonorProfile();
       fetchPendingMatches();
       fetchDonationCount();
+      fetchCampRegistrations();
     }
-  }, [user, fetchDonorProfile, fetchPendingMatches, fetchDonationCount]);
+  }, [user, fetchDonorProfile, fetchPendingMatches, fetchDonationCount, fetchCampRegistrations]);
 
   // ── Toggle availability ───────────────────────────────────────────────────
   const toggleAvailability = async () => {
@@ -151,8 +189,8 @@ export const DonorDashboardPage = () => {
   };
 
   const urgencyStyle = (urgency) => {
-    if (urgency === 'critical') return 'bg-red-500/10 text-red-600 dark:text-red-400 border border-red-500/20';
-    if (urgency === 'high')     return 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20';
+    if (urgency === 'critical') return 'app-status-danger';
+    if (urgency === 'high')     return 'app-status-warning';
     return 'bg-[var(--bg-surface-secondary)] text-[var(--text-secondary)] border border-[var(--border-subtle)]';
   };
 
@@ -161,7 +199,7 @@ export const DonorDashboardPage = () => {
       <div className="min-h-screen bg-[var(--bg-canvas)] text-[var(--text-primary)]">
         <Navbar />
         <div className="flex items-center justify-center py-32">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#C8102E] dark:border-[#E21A3A]" />
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[var(--color-primary)] dark:border-[#E21A3A]" />
         </div>
       </div>
     );
@@ -174,13 +212,13 @@ export const DonorDashboardPage = () => {
       <div>
         <Navbar />
 
-        <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
+        <main className="max-w-content-fluid mx-auto py-8 sm:py-10">
           
           {/* Header */}
           <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
             <div>
               <div className="flex items-center space-x-2">
-                <span className="w-2.5 h-2.5 rounded-full bg-emerald-500" />
+                <span className="w-2.5 h-2.5 rounded-full bg-[var(--color-success)]" />
                 <span className="text-xs uppercase tracking-wider font-bold text-[var(--text-muted)]">
                   Donor Portal
                 </span>
@@ -210,7 +248,7 @@ export const DonorDashboardPage = () => {
               <Card title="Donor Profile" subtitle="Your identity and verified medical details">
                 <div className="space-y-6">
                   
-                  <div className="flex flex-wrap items-center justify-between gap-4 p-4 bg-[var(--bg-surface-secondary)] rounded-2xl border border-[var(--border-subtle)]">
+                  <div className="flex flex-wrap items-center justify-between gap-4 p-4 bg-[var(--bg-surface-secondary)] rounded-lg border border-[var(--border-subtle)]">
                     <div>
                       <p className="text-[11px] font-bold uppercase tracking-wider text-[var(--text-muted)] mb-1.5">
                         Registered Blood Group
@@ -266,10 +304,10 @@ export const DonorDashboardPage = () => {
                   </div>
 
                   {/* Availability Toggle Box */}
-                  <div className="p-4 bg-[var(--bg-surface-secondary)] rounded-2xl border border-[var(--border-subtle)] flex items-center justify-between gap-4">
+                  <div className="p-4 bg-[var(--bg-surface-secondary)] rounded-lg border border-[var(--border-subtle)] flex items-center justify-between gap-4">
                     <div>
                       <div className="flex items-center space-x-2">
-                        <span className={`w-2 h-2 rounded-full ${donorProfile?.availability ? 'bg-emerald-500' : 'bg-gray-400'}`} />
+                        <span className={`w-2 h-2 rounded-full ${donorProfile?.availability ? 'bg-[var(--color-success)]' : 'bg-[var(--border-medium)]'}`} />
                         <p className="font-bold text-[var(--text-primary)] text-sm sm:text-base">
                           Live Availability Status
                         </p>
@@ -284,8 +322,8 @@ export const DonorDashboardPage = () => {
                       type="button"
                       onClick={toggleAvailability}
                       disabled={updating}
-                      className={`relative inline-flex h-7 w-12 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#C8102E] cursor-pointer ${
-                        donorProfile?.availability ? 'bg-emerald-500' : 'bg-gray-300 dark:bg-gray-700'
+                      className={`relative inline-flex h-7 w-12 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[var(--color-primary)] cursor-pointer ${
+                        donorProfile?.availability ? 'bg-[var(--color-success)]' : 'bg-[var(--border-medium)]'
                       } ${updating ? 'opacity-50 cursor-not-allowed' : ''}`}
                     >
                       <span
@@ -306,7 +344,7 @@ export const DonorDashboardPage = () => {
                 <div className="space-y-3.5">
                   
                   <div className="bg-[var(--bg-surface-secondary)] border border-[var(--border-subtle)] rounded-xl p-4">
-                    <p className="text-xs font-bold uppercase tracking-wider text-[#C8102E] dark:text-[#E21A3A]">
+                    <p className="text-xs font-bold uppercase tracking-wider text-[var(--color-primary)]">
                       Total Donations
                     </p>
                     <p className="text-3xl font-extrabold text-[var(--text-primary)] mt-1">
@@ -315,7 +353,7 @@ export const DonorDashboardPage = () => {
                   </div>
 
                   <div className="bg-[var(--bg-surface-secondary)] border border-[var(--border-subtle)] rounded-xl p-4">
-                    <p className="text-xs font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400">
+                    <p className="text-xs font-bold uppercase tracking-wider text-[var(--color-info)]">
                       Pending Match Alerts
                     </p>
                     <p className="text-3xl font-extrabold text-[var(--text-primary)] mt-1">
@@ -324,7 +362,7 @@ export const DonorDashboardPage = () => {
                   </div>
 
                   <div className="bg-[var(--bg-surface-secondary)] border border-[var(--border-subtle)] rounded-xl p-4">
-                    <p className="text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
+                    <p className="text-xs font-bold uppercase tracking-wider text-[var(--color-success)]">
                       Next Eligible Date
                     </p>
                     <p className="text-lg font-bold text-[var(--text-primary)] mt-1">
@@ -341,6 +379,51 @@ export const DonorDashboardPage = () => {
 
           </div>
 
+          {/* Upcoming Blood Camps Section */}
+          <section className="mt-8">
+            <Card title="Upcoming Blood Camps" subtitle="Registered donation camps near you" action={
+              <Link to="/blood-camps" className="text-xs font-bold text-[var(--color-primary)] hover:underline">Explore Blood Camps →</Link>
+            }>
+              {campRegLoading ? (
+                <div className="flex justify-center py-8"><Spinner size="sm" /></div>
+              ) : campRegError ? (
+                <div className="text-center py-8 text-xs text-[var(--text-muted)]">
+                  <p className="font-bold text-[var(--text-primary)] mb-1">Something went wrong.</p>
+                  <button onClick={fetchCampRegistrations} className="text-[var(--color-primary)] hover:underline font-bold">Retry</button>
+                </div>
+              ) : campRegistrations.length === 0 ? (
+                <div className="text-center py-8 text-xs text-[var(--text-muted)]">
+                  <p className="font-bold text-[var(--text-primary)]">No upcoming camps registered.</p>
+                  <p className="mt-1">Browse camps and register to make a difference.</p>
+                  <Link to="/blood-camps" className="inline-block mt-3 text-[var(--color-primary)] font-bold hover:underline">Explore Blood Camps →</Link>
+                </div>
+              ) : (
+                <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                  {campRegistrations.filter(r => r.blood_camps).map((reg) => {
+                    const camp = reg.blood_camps;
+                    const dateStr = camp?.date ? new Date(camp.date + 'T00:00:00').toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : '';
+                    return (
+                      <div key={reg.id} className="bg-[var(--bg-surface-secondary)] border border-[var(--border-subtle)] rounded-2xl p-4 shadow-sm transition-all hover:border-[var(--color-primary)] hover:shadow-md">
+                        <h4 className="font-bold text-[var(--text-primary)] truncate text-sm">{camp.name}</h4>
+                        <p className="text-xs text-[var(--text-muted)] truncate">{camp.organization_name}</p>
+                        <div className="flex items-center gap-2 mt-2 text-xs text-[var(--text-secondary)]">
+                          <span className="font-medium text-[var(--text-primary)]">{dateStr}</span>
+                          <span>·</span>
+                          <span>{camp.city}</span>
+                        </div>
+                        <div className="mt-2 text-xs font-medium text-[var(--text-muted)]">
+                          <span className={reg.attendance_status === 'registered' ? 'text-[var(--color-primary)]' : reg.attendance_status === 'attended' ? 'text-emerald-400' : 'text-red-400'}>
+                            {reg.attendance_status === 'registered' ? 'Registered' : reg.attendance_status === 'attended' ? 'Attended' : 'No-show'}
+                          </span>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </Card>
+          </section>
+
           {/* Pending Match Requests Section */}
           <div className="mt-8">
             <Card
@@ -349,10 +432,10 @@ export const DonorDashboardPage = () => {
             >
               {matchesLoading ? (
                 <div className="flex justify-center py-12">
-                  <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-[#C8102E] dark:border-[#E21A3A]" />
+                  <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-[var(--color-primary)] dark:border-[#E21A3A]" />
                 </div>
               ) : pendingMatches.length === 0 ? (
-                <div className="text-center py-12 bg-[var(--bg-surface-secondary)] rounded-2xl border border-[var(--border-subtle)]">
+                <div className="text-center py-12 bg-[var(--bg-surface-secondary)] rounded-lg border border-[var(--border-subtle)]">
                   <div className="text-4xl mb-2">📭</div>
                   <p className="text-[var(--text-primary)] text-sm font-bold">No pending match requests</p>
                   <p className="text-[var(--text-muted)] text-xs mt-1 max-w-md mx-auto">
@@ -363,7 +446,7 @@ export const DonorDashboardPage = () => {
                 <div className="space-y-4">
                   {pendingMatches.map((match) => {
                     const req      = match.requests;
-                    const hospital = req?.hospitals;
+                    const parsed   = parseNoteDestination(req?.note);
                     const isActing = respondLoading?.matchId === match.id;
 
                     return (
@@ -383,7 +466,7 @@ export const DonorDashboardPage = () => {
                                 : 'Normal'}
                             </span>
                             {match.match_score != null && (
-                              <span className="text-xs font-mono font-bold bg-[#C8102E]/10 text-[#C8102E] dark:text-[#E21A3A] px-2.5 py-0.5 rounded-full border border-[#C8102E]/20">
+                              <span className="text-xs font-mono font-bold bg-[var(--color-primary)]/10 text-[var(--color-primary)] px-2.5 py-0.5 rounded-full border border-[var(--color-primary)]/20">
                                 {match.match_score}% Match Score
                               </span>
                             )}
@@ -391,15 +474,20 @@ export const DonorDashboardPage = () => {
                         </div>
 
                         <div className="text-sm text-[var(--text-secondary)] mb-2">
-                          <span className="font-bold text-[var(--text-primary)]">{hospital?.name || 'Hospital Facility'}</span>
-                          {hospital?.city && (
-                            <span className="text-[var(--text-muted)]"> • {hospital.city}</span>
+                          <span className="font-bold text-[var(--text-primary)]">
+                            {parsed.destName || 'Blood Bank Facility'}
+                          </span>
+                          {parsed.destCity && (
+                            <span className="text-[var(--text-muted)]">
+                              {' • '}{parsed.destCity}
+                              {parsed.destState ? `, ${parsed.destState}` : ''}
+                            </span>
                           )}
                         </div>
 
-                        {req?.note && (
+                        {parsed.clinicalNote && (
                           <p className="text-xs text-[var(--text-secondary)] italic mb-4 bg-[var(--bg-surface)] p-3 rounded-xl border border-[var(--border-subtle)]">
-                            "{req.note}"
+                            "{parsed.clinicalNote}"
                           </p>
                         )}
 

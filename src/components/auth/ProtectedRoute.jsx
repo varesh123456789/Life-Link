@@ -1,12 +1,12 @@
 import { Navigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
+import { Spinner } from '../common/Spinner';
 
 // Explicit mapping from database role values to dashboard routes
 const DASHBOARD_ROUTES = {
-  donor:          '/dashboard/donor',
-  requester:      '/dashboard/requester',
-  hospital_admin: '/dashboard/hospital-admin',
-  super_admin:    '/dashboard/super-admin',
+  donor:       '/dashboard/donor',
+  requester:   '/dashboard/requester',
+  super_admin: '/dashboard/super-admin',
 };
 
 export const ProtectedRoute = ({ children, role }) => {
@@ -16,7 +16,7 @@ export const ProtectedRoute = ({ children, role }) => {
     return (
       <div className="min-h-screen bg-[var(--bg-canvas)] text-[var(--text-primary)] flex items-center justify-center">
         <div className="text-center space-y-3">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#C8102E] dark:border-[#E21A3A] mx-auto"></div>
+          <Spinner size="md" />
           <p className="text-xs uppercase tracking-widest text-[var(--text-muted)] font-mono">Authenticating session…</p>
         </div>
       </div>
@@ -42,3 +42,8 @@ export const ProtectedRoute = ({ children, role }) => {
 
   return children;
 };
+
+// Convenience wrapper for routes that just need any authenticated user
+export const AuthRoute = ({ children }) => (
+  <ProtectedRoute>{children}</ProtectedRoute>
+);

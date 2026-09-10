@@ -83,8 +83,8 @@ export const ProfileEditModal = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 dark:bg-black/80 backdrop-blur-sm animate-in fade-in duration-200">
-      <div className="bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-[var(--modal-shadow)] relative overflow-hidden text-[var(--text-primary)]">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
+      <div className="bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-2xl max-w-lg w-full p-6 sm:p-8 shadow-[var(--modal-shadow)] relative overflow-hidden text-[var(--text-primary)]">
         
         <div className="flex items-center justify-between pb-4 border-b border-[var(--border-subtle)] mb-6">
           <div>
@@ -103,13 +103,13 @@ export const ProfileEditModal = ({
         </div>
 
         {error && (
-          <div className="bg-red-500/10 border border-red-500/20 text-red-600 dark:text-red-400 px-4 py-3 rounded-xl mb-4 text-xs font-medium">
+          <div className="app-status-danger px-4 py-3 rounded-md border mb-4 text-xs font-medium">
             {error}
           </div>
         )}
 
         {successMsg && (
-          <div className="bg-emerald-500/10 border border-emerald-500/20 text-emerald-600 dark:text-emerald-400 px-4 py-3 rounded-xl mb-4 text-xs font-medium">
+          <div className="app-status-success px-4 py-3 rounded-md border mb-4 text-xs font-medium">
             ✓ {successMsg}
           </div>
         )}
@@ -124,7 +124,7 @@ export const ProfileEditModal = ({
               type="text"
               disabled
               value={userProfile?.name || ''}
-              className="w-full px-4 py-2.5 bg-[var(--bg-surface-secondary)] border border-[var(--border-subtle)] rounded-xl text-[var(--text-muted)] cursor-not-allowed text-sm font-medium"
+              className="w-full px-4 py-2.5 bg-[var(--bg-surface-secondary)] border border-[var(--border-subtle)] rounded-md text-[var(--text-muted)] cursor-not-allowed text-sm font-medium"
             />
           </div>
 
@@ -137,33 +137,33 @@ export const ProfileEditModal = ({
               type="email"
               disabled
               value={userProfile?.email || ''}
-              className="w-full px-4 py-2.5 bg-[var(--bg-surface-secondary)] border border-[var(--border-subtle)] rounded-xl text-[var(--text-muted)] cursor-not-allowed text-sm font-medium font-mono"
+              className="w-full px-4 py-2.5 bg-[var(--bg-surface-secondary)] border border-[var(--border-subtle)] rounded-md text-[var(--text-muted)] cursor-not-allowed text-sm font-medium font-mono"
             />
           </div>
 
           {/* Phone */}
           <div>
             <label className="block text-xs font-bold text-[var(--text-secondary)] uppercase tracking-wider mb-1.5">
-              Phone Number <span className="text-[#C8102E] dark:text-[#E21A3A]">*</span>
+              Phone Number <span className="text-[var(--color-primary)]">*</span>
             </label>
             <input
               type="tel"
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
               placeholder="e.g. 9876543210"
-              className="w-full px-4 py-2.5 bg-[var(--bg-surface)] border border-[var(--border-medium)] rounded-xl text-[var(--text-primary)] placeholder-[var(--text-muted)] focus:ring-2 focus:ring-[#C8102E]/20 focus:border-[#C8102E] dark:focus:border-[#E21A3A] outline-none transition-all text-sm font-medium"
+              className="w-full px-4 py-2.5 bg-[var(--bg-surface)] border border-[var(--border-medium)] rounded-md text-[var(--text-primary)] placeholder-[var(--text-muted)] focus:ring-2 focus:ring-[var(--color-primary)]/20 focus:border-[var(--color-primary)] outline-none transition-all text-sm font-medium"
             />
           </div>
 
           {/* City */}
           <div>
             <label className="block text-xs font-bold text-[var(--text-secondary)] uppercase tracking-wider mb-1.5">
-              Designated City <span className="text-[#C8102E] dark:text-[#E21A3A]">*</span>
+              Designated City <span className="text-[var(--color-primary)]">*</span>
             </label>
             <select
               value={city}
               onChange={(e) => setCity(e.target.value)}
-              className="w-full px-4 py-2.5 bg-[var(--bg-surface)] border border-[var(--border-medium)] rounded-xl text-[var(--text-primary)] focus:ring-2 focus:ring-[#C8102E]/20 focus:border-[#C8102E] dark:focus:border-[#E21A3A] outline-none transition-all text-sm font-medium cursor-pointer"
+              className="w-full px-4 py-2.5 bg-[var(--bg-surface)] border border-[var(--border-medium)] rounded-md text-[var(--text-primary)] focus:ring-2 focus:ring-[var(--color-primary)]/20 focus:border-[var(--color-primary)] outline-none transition-all text-sm font-medium cursor-pointer"
             >
               <option value="" className="text-[var(--text-muted)]">Select your city</option>
               {INDIAN_CITIES.map((c) => (
@@ -179,12 +179,12 @@ export const ProfileEditModal = ({
             <>
               <div>
                 <label className="block text-xs font-bold text-[var(--text-secondary)] uppercase tracking-wider mb-1.5">
-                  Blood Group <span className="text-[#C8102E] dark:text-[#E21A3A]">*</span>
+                  Blood Group <span className="text-[var(--color-primary)]">*</span>
                 </label>
                 <select
                   value={bloodGroup}
                   onChange={(e) => setBloodGroup(e.target.value)}
-                  className="w-full px-4 py-2.5 bg-[var(--bg-surface)] border border-[var(--border-medium)] rounded-xl text-[var(--text-primary)] focus:ring-2 focus:ring-[#C8102E]/20 focus:border-[#C8102E] dark:focus:border-[#E21A3A] outline-none transition-all text-sm font-medium cursor-pointer"
+                  className="w-full px-4 py-2.5 bg-[var(--bg-surface)] border border-[var(--border-medium)] rounded-md text-[var(--text-primary)] focus:ring-2 focus:ring-[var(--color-primary)]/20 focus:border-[var(--color-primary)] outline-none transition-all text-sm font-medium cursor-pointer"
                 >
                   <option value="" className="text-[var(--text-muted)]">Select blood group</option>
                   {BLOOD_GROUPS.map((bg) => (
@@ -195,7 +195,7 @@ export const ProfileEditModal = ({
                 </select>
               </div>
 
-              <div className="flex items-center justify-between p-3.5 bg-[var(--bg-surface-secondary)] rounded-xl border border-[var(--border-subtle)]">
+              <div className="flex items-center justify-between p-3.5 bg-[var(--bg-surface-secondary)] rounded-md border border-[var(--border-subtle)]">
                 <div>
                   <p className="text-sm font-bold text-[var(--text-primary)]">Donation Availability</p>
                   <p className="text-xs text-[var(--text-muted)]">Ready for emergency match alerts</p>
@@ -204,7 +204,7 @@ export const ProfileEditModal = ({
                   type="button"
                   onClick={() => setAvailability(!availability)}
                   className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none cursor-pointer ${
-                    availability ? 'bg-emerald-500' : 'bg-gray-300 dark:bg-gray-700'
+                    availability ? 'bg-[var(--color-success)]' : 'bg-[var(--border-medium)]'
                   }`}
                 >
                   <span

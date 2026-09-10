@@ -4,7 +4,6 @@ import { useAuth } from '../../context/AuthContext';
 const DASHBOARD_ROUTES = {
   donor: '/dashboard/donor',
   requester: '/dashboard/requester',
-  hospital_admin: '/dashboard/hospital-admin',
   super_admin: '/dashboard/super-admin',
 };
 
@@ -69,6 +68,37 @@ export const useHomeNav = () => {
     }
   };
 
+  const handleBloodCamps = () => {
+    if (!user) {
+      navigate('/login');
+    } else if (userProfile?.role === 'donor') {
+      navigate('/blood-camps');
+    } else {
+      navigate('/dashboard/organizer');
+    }
+  };
+
+  const handleCreateCamp = () => {
+    if (!user) {
+      navigate('/login');
+    } else {
+      navigate('/dashboard/organizer');
+    }
+  };
+
+  /**
+   * Pledge CTA Logic:
+   * - If no user -> /register
+   * - If logged in -> /pledge
+   */
+  const handleTakePledge = () => {
+    if (!user) {
+      navigate('/register');
+      return;
+    }
+    navigate('/pledge');
+  };
+
   return {
     user,
     userProfile,
@@ -80,5 +110,8 @@ export const useHomeNav = () => {
     handleFindBlood,
     handleBecomeDonor,
     handleJoin,
+    handleTakePledge,
+    handleBloodCamps,
+    handleCreateCamp,
   };
 };

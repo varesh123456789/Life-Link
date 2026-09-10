@@ -1,18 +1,13 @@
 import { useState, useEffect } from 'react';
-import './homepage.css';
 import { supabase } from '../lib/supabaseClient';
 
-// Homepage Components (§7)
+// Homepage Components
 import { HomeNav } from '../components/homepage/HomeNav';
 import { Hero } from '../components/homepage/Hero';
-import { StatsStrip } from '../components/homepage/StatsStrip';
+import { ServicesSection } from '../components/homepage/ServicesSection';
 import { NetworkSection } from '../components/homepage/NetworkSection';
-import { IndividualSection } from '../components/homepage/IndividualSection';
-import { HowItWorks } from '../components/homepage/HowItWorks';
-import { SmartMatching } from '../components/homepage/SmartMatching';
-import { HospitalNetwork } from '../components/homepage/HospitalNetwork';
+import { BloodCompatibility } from '../components/homepage/BloodCompatibility';
 import { TrustSection } from '../components/homepage/TrustSection';
-import { ImpactSection } from '../components/homepage/ImpactSection';
 import { FAQSection } from '../components/homepage/FAQSection';
 import { FinalCTA } from '../components/homepage/FinalCTA';
 import { HomeFooter } from '../components/homepage/HomeFooter';
@@ -25,13 +20,34 @@ export const HomePage = () => {
     requests_fulfilled: 0,
   });
   const [loading, setLoading] = useState(true);
+  const [bloodBankTotal, setBloodBankTotal] = useState(4600);
+
+  // Lightweight fetch of the national blood-bank directory count
+  useEffect(() => {
+    let isMounted = true;
+    const load = async () => {
+      try {
+        const res = await fetch('/data/blood_banks.json');
+        if (!res.ok) return;
+        const json = await res.json();
+        if (isMounted && json?.metadata?.totalRecords) {
+          setBloodBankTotal(json.metadata.totalRecords);
+        }
+      } catch {
+        // Silent fallback — Hero keeps the default 4,600
+      }
+    };
+    load();
+    return () => {
+      isMounted = false;
+    };
+  }, []);
 
   useEffect(() => {
     const fetchPublicStats = async () => {
       try {
         setLoading(true);
         // Safely call RPC function returning aggregate statistics
-        // (bypasses RLS table restrictions safely without exposing personal data)
         const { data, error } = await supabase.rpc('get_public_stats');
 
         if (error) {
@@ -59,47 +75,35 @@ export const HomePage = () => {
   }, []);
 
   return (
-    <div className="homepage-root min-h-screen selection:bg-[#C8102E] selection:text-white flex flex-col justify-between overflow-x-hidden">
+    <div className="min-h-screen selection:bg-[var(--color-primary)] selection:text-[var(--text-inverse)] flex flex-col justify-between overflow-x-hidden w-full">
       {/* 0. Top Navigation */}
       <HomeNav />
 
-      {/* Main Content Sections */}
-      <main className="flex-1 w-full">
-        {/* 1. Hero Section */}
-        <Hero />
+      {/* Main Content Area - Single semantic <main> container */}
+      <main id="main-content" tabIndex="-1" className="flex-1 w-full focus:outline-none overflow-x-hidden">
+        {/* 1. Hero Section - Phase 1 Direction & Visual */}
+        <Hero stats={stats} bloodBankTotal={bloodBankTotal} loading={loading} />
 
-        {/* 2. Stats Strip */}
-        <StatsStrip stats={stats} loading={loading} />
+        {/* 2. Phase 1 Core Services (6 Services Cards) */}
+        <ServicesSection />
 
-        {/* 3. India Network Map Section */}
+        {/* 3. Blood Bank Directory & India Network Map Section */}
         <NetworkSection stats={stats} />
 
-        {/* 4. Individual Account Dual Paths Section */}
-        <IndividualSection />
+        {/* 4. Blood Group Compatibility Selector */}
+        <BloodCompatibility />
 
-        {/* 5. 5-Step How It Works Timeline */}
-        <HowItWorks />
-
-        {/* 6. Smart Matching Factual Criteria */}
-        <SmartMatching />
-
-        {/* 7. Hospital Verified Network Section */}
-        <HospitalNetwork stats={stats} />
-
-        {/* 8. Trust, Security & RLS Pillars */}
+        {/* 5. Trust, Security & RLS Pillars */}
         <TrustSection />
 
-        {/* 9. Community Real-Time Impact Section */}
-        <ImpactSection stats={stats} loading={loading} />
-
-        {/* 10. Frequently Asked Questions Accordion */}
+        {/* 6. Frequently Asked Questions Accordion */}
         <FAQSection />
 
-        {/* 11. Final Call To Action */}
+        {/* 7. Final Call To Action */}
         <FinalCTA />
       </main>
 
-      {/* 12. Footer */}
+      {/* 8. Footer */}
       <HomeFooter />
     </div>
   );

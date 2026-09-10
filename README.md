@@ -305,9 +305,10 @@ lifelink-app/
 
 | Route | Allowed Roles | Purpose |
 | :--- | :--- | :--- |
-| `/` | Public | Homepage, network map, educational content, public stats |
+| `/` | Public | Homepage, network map, educational content, public stats, two-slide metrics/pledge carousel |
 | `/login` | Public | User login with role-based redirection |
 | `/register` | Public | Role selection and registration onboarding |
+| `/pledge` | Public | Blood Donation Pledge placeholder (future feature entry point) |
 | `/dashboard/donor` | `donor` | Donor availability, pending match requests, donation stats |
 | `/dashboard/requester` | `requester` | Directory-first blood bank search, donor request creation, outcome tracking |
 | `/dashboard/hospital-admin` | `hospital_admin` | Hospital credentials verification view, clinical request queue |
@@ -406,6 +407,155 @@ The output will be built into the `dist/` directory and can be deployed to any m
 ---
 
 ## 📝 Changelog
+
+### 2026-09-09 — Blood Donation Pledge + Certificate Feature
+#### Added
+- **New Pledge Feature**: Complete Blood Donation Pledge system allowing public users to pledge to donate blood.
+  - No authentication required
+  - Beautiful pledge form with validation (Zod + React Hook Form)
+  - Server-side certificate number generation (LL-PLEDGE-000001, etc.)
+  - Public certificate pages with print/save functionality
+  - Transactional email delivery via Resend
+  - Supabase Edge Function for email handling
+  - Professional certificate design matching LifeLink aesthetic
+
+- **New Database Schema**:
+  - `pledges` table with proper constraints and RLS
+  - Sequence for unique certificate number generation
+  - `create_pledge()` RPC function for secure pledge creation
+  - Email status tracking (pending, sent, failed)
+
+- **New Routes**:
+  - `/pledge` — Pledge form landing page
+  - `/pledge/certificate/:certificateNumber` — Public certificate display
+
+- **New Components**:
+  - `PledgeForm.jsx` — Form with validation
+  - `CertificatePage.jsx` — Public certificate display
+  - Updated `PledgePage.jsx` — Landing page with form and success state
+
+- **New Edge Function**:
+  - `send-pledge-certificate` — Sends pledge certificate emails via Resend
+
+#### Security
+- Server-side validation (no client-side certificate number generation)
+- RLS policies prevent unauthorized access/modification
+- Email never exposed on public certificate page
+- API keys stored in Supabase secrets
+- Graceful handling of email failures (don't block pledge)
+
+#### User Experience
+- Pledge form collects: full name, email, city, age confirmation, pledge confirmation
+- Success screen shows certificate number and email confirmation
+- Email contains link to public certificate page
+- Beautiful, professional certificate design
+- Print-friendly certificate styling
+- Mobile-responsive layouts
+- Full accessibility support
+
+#### Database & Supabase
+- New migrations in `supabase/migrations/`
+- RPC function for secure pledge creation
+- Edge Function for email delivery
+- Sequence for unique certificate generation
+- RLS policies for public access (insert/read) but prevent tampering
+
+#### Files Created
+- `supabase/migrations/create_pledges_table.sql`
+- `supabase/migrations/create_pledge_rpc.sql`
+- `src/components/pledge/PledgeForm.jsx`
+- `src/components/pledge/CertificatePage.jsx`
+- `supabase/functions/send-pledge-certificate/index.ts`
+- `supabase/functions/send-pledge-certificate/deno.json`
+- `PLEDGE_FEATURE_IMPLEMENTATION.md`
+
+#### Files Modified
+- `src/pages/PledgePage.jsx` — Replaced placeholder with full implementation
+- `src/App.jsx` — Added certificate route
+
+#### Known Limitations
+- Rate limiting not implemented (can be added via middleware if needed)
+- CAPTCHA not implemented (can be added if abuse occurs)
+- No email verification double opt-in (acceptable for volunteer pledge)
+
+#### Environment Variables Required
+```env
+# Frontend (already set)
+VITE_SUPABASE_URL=https://[project-id].supabase.co
+VITE_SUPABASE_ANON_KEY=[anon-public-key]
+
+# Backend - Supabase Project Secrets (must configure)
+RESEND_API_KEY=re_[your-api-key]
+EMAIL_FROM=noreply@lifelink.app
+PUBLIC_APP_URL=https://your-lifelink-domain.com
+```
+
+#### Setup Required
+1. Apply database migrations: `supabase db push`
+2. Configure Resend account and API key
+3. Deploy Edge Function: `supabase functions deploy send-pledge-certificate`
+4. Set Supabase project secrets
+5. Test pledge form at `/pledge`
+
+#### Integration
+- Homepage "Take the Pledge" CTA now connects to full feature (not placeholder)
+- Pledge form uses existing LifeLink design system
+- Existing authentication/dashboards/blood requests unaffected
+- No breaking changes to existing features
+
+---
+
+### 2026-09-09 — Homepage Hero Redesign & Two-Slide Metrics/Pledge Carousel
+#### Added
+- New `HeroMetricsCarousel.jsx` component: Two-slide carousel card in hero section.
+  - **Slide 1**: Live Platform Metrics (preserved existing statistics: blood bank records, registered donors, blood requests, requests fulfilled).
+  - **Slide 2**: Blood Donation Pledge introduction with "Take the Pledge" CTA (placeholder for future pledge/certificate feature).
+- Auto-rotating carousel (5.5-second interval) with manual controls.
+- Pagination indicators (● ○) with keyboard and mouse support.
+- Full accessibility: `prefers-reduced-motion` respect, keyboard navigation (ArrowLeft/ArrowRight), aria-live regions, focus states.
+- Stable carousel height (320px min-height) prevents layout shift during slide transitions.
+- Navigation arrows (left/right) for manual slide control.
+- New `/pledge` route (minimal placeholder page) for future Blood Donation Pledge feature implementation.
+- Updated `Hero.jsx` to use new carousel component and improved headline typography.
+
+#### Changed
+- **Hero Headline**: Updated from "Every drop has a destination." to "Every **blood** has a **destination.**" with improved line break and red accent positioning for stronger visual hierarchy.
+- **Hero Layout**: Improved spacing and visual hierarchy between left copy section and right carousel card.
+- **Right Column Card**: Replaced static 2x2 metrics grid with two-slide carousel system while preserving all existing statistics and data sources.
+
+#### Not Implemented (Out of Scope)
+- Full pledge form and submission system.
+- Pledge database schema or Supabase tables.
+- Certificate generation or numbering.
+- Certificate page or public verification.
+- PDF export or certificate downloads.
+- Email sending or Resend integration.
+- Supabase Edge Functions for pledge emails.
+- Pledge RLS policies or CAPTCHA/rate limiting.
+
+#### Responsive & Accessibility
+- Carousel tested and verified at desktop, laptop, tablet, and mobile breakpoints.
+- No horizontal overflow; proper text wrapping at all viewport sizes.
+- Stable carousel height prevents visual jumping.
+- All carousel controls keyboard-accessible.
+- `prefers-reduced-motion` respected: slides fade without translate animation.
+- Screen reader support with proper `aria-live` and `aria-hidden` attributes.
+
+#### Database & Supabase
+- Zero database changes; all existing RPC calls preserved.
+- Existing statistics queries (`get_public_stats`) continue to power Slide 1 metrics.
+- No new tables or migrations required.
+
+#### Files Modified
+- `src/components/homepage/Hero.jsx` — Updated to use new carousel component; headline redesigned.
+- `src/components/homepage/useHomeNav.js` — Added `handleTakePledge` handler.
+- `src/App.jsx` — Added `/pledge` route.
+
+#### Files Created
+- `src/components/homepage/HeroMetricsCarousel.jsx` — New carousel component.
+- `src/pages/PledgePage.jsx` — Minimal placeholder page for future pledge feature.
+
+---
 
 ### 2026-08-27 — Full Application UI/UX Redesign & Design System
 #### Added

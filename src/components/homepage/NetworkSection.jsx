@@ -126,8 +126,10 @@ export const NetworkSection = ({ stats }) => {
         return false;
       }
 
-      if (selectedCity && bank.city) {
-        if (bank.city.trim().toLowerCase() !== selectedCity.trim().toLowerCase()) {
+      if (selectedCity) {
+        const bankCityNormalized = (bank.city || '').trim().toLowerCase();
+        const selectedCityNormalized = selectedCity.trim().toLowerCase();
+        if (bankCityNormalized !== selectedCityNormalized) {
           return false;
         }
       }
@@ -164,7 +166,7 @@ export const NetworkSection = ({ stats }) => {
 
   // ── Category Counts for Badge / Feedback ─────────────────────────────────
   const typeCounts = useMemo(() => {
-    if (!dataPayload) return { All: 0, Government: 0, Charity: 0, Private: 0, General: 0 };
+    if (!dataPayload) return { All: 0, Government: 0, Charity: 0, Private: 0 };
     const subset = selectedState
       ? dataPayload.bloodBanks.filter((b) => b.state === selectedState)
       : dataPayload.bloodBanks;
@@ -172,12 +174,10 @@ export const NetworkSection = ({ stats }) => {
     let gov = 0;
     let charity = 0;
     let pvt = 0;
-    let gen = 0;
     subset.forEach((b) => {
       if (b.category === 'Government') gov++;
       else if (b.category === 'Charity' || b.category === 'Charitable') charity++;
       else if (b.category === 'Private') pvt++;
-      else if (b.category === 'General') gen++;
     });
 
     return {
@@ -185,7 +185,6 @@ export const NetworkSection = ({ stats }) => {
       Government: gov,
       Charity: charity,
       Private: pvt,
-      General: gen,
     };
   }, [dataPayload, selectedState]);
 
@@ -312,9 +311,9 @@ export const NetworkSection = ({ stats }) => {
   return (
     <section
       id="blood-bank-directory"
-      className="py-16 sm:py-20 lg:py-24 bg-[var(--bg-canvas)] border-t border-[var(--border-subtle)]"
+      className="py-[clamp(4rem,5vw+2rem,7rem)] bg-[var(--bg-canvas)] border-t border-[var(--border-subtle)]"
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="max-w-content-fluid mx-auto">
         {/* ── Section Header ── */}
         <div className="text-center max-w-3xl mx-auto mb-8 sm:mb-10">
           <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[11px] font-bold uppercase tracking-wider text-[var(--text-secondary)] mb-3">
@@ -323,7 +322,7 @@ export const NetworkSection = ({ stats }) => {
               ? `${dataPayload.metadata.totalRecords.toLocaleString()}+ Blood Bank Records`
               : '4,600+ Blood Bank Records'}
           </div>
-          <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-extrabold text-[var(--text-primary)] tracking-tight mb-3">
+          <h2 className="text-[clamp(1.65rem,2vw+0.85rem,2.75rem)] font-extrabold text-[var(--text-primary)] tracking-tight mb-3">
             Find a blood bank near you.
           </h2>
           <p className="text-xs sm:text-sm md:text-base text-[var(--text-secondary)] leading-relaxed mb-3">
@@ -351,13 +350,12 @@ export const NetworkSection = ({ stats }) => {
                   </span>
                 )}
               </label>
-              <div className="grid grid-cols-4 sm:grid-cols-5 gap-1.5 p-1 bg-[var(--bg-surface-secondary)] rounded-md border border-[var(--border-subtle)]" role="radiogroup" aria-label="Blood Bank Type">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 p-1 bg-[var(--bg-surface-secondary)] rounded-md border border-[var(--border-subtle)]" role="radiogroup" aria-label="Blood Bank Type">
                 {[
                   { id: 'All', label: 'All Types' },
                   { id: 'Government', label: 'Government' },
                   { id: 'Charity', label: 'Charitable' },
                   { id: 'Private', label: 'Private' },
-                  { id: 'General', label: 'General' },
                 ].map((item) => {
                   const isActive = selectedType === item.id;
                   return (
