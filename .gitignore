@@ -30,3 +30,10 @@ dist-ssr
 .agents/
 __pycache__/
 *.pyc
+
+# Claude Code local configuration
+.claude/
+
+# AI tooling artifacts
+.kiro/
+.serena/
