@@ -1,590 +1,417 @@
-# 🩸 LifeLink
+# LifeLink — National Blood Donation Coordination Platform
 
-> **Emergency Blood Network & Healthcare Coordination Platform**  
-> *Connecting Requesters, Voluntary Donors, Verified Clinical Facilities, and National Blood Bank Directories.*
+> **LifeLink connects blood donors, requesters, blood-camp organizers, and platform administrators through a verified national blood-bank directory, real-time request matching, donation camps, pledge certificates, and role-secured dashboards — all backed by PostgreSQL with Row-Level Security.**
 
----
-
-## 📖 Project Overview
-
-**LifeLink** is a specialized emergency healthcare platform designed to streamline blood procurement during critical medical situations. It bridges the gap between individuals facing urgent transfusion needs, local voluntary blood donors, authorized hospital facilities, and a comprehensive national blood bank directory of 4,615+ facilities across India.
-
-### Core Operating Principle
-> ⚠️ **Directory Information Disclosure**:  
-> LifeLink provides direct directory data for verified national blood banks to help patients locate nearby facilities rapidly. **Directory listings do not represent live or guaranteed blood stock levels.** Contacting the facility directly to confirm availability before relying on it is required. If blood cannot be secured via blood banks, LifeLink provides a structured escalation mechanism to request urgent voluntary donor assistance.
+**Status:** Implementation-complete (core flows verified via QA / manual review).  
+**Project:** Pimpri Chinchwad University — Community Engineering Project (CEP).  
+**Stack:** React 18 + Vite + Tailwind CSS + Supabase (PostgreSQL + Auth + Edge Functions).
 
 ---
 
-## 🎯 Problem Statement
+## Overview
 
-During emergency medical procedures, surgeries, or trauma care, securing compatible blood is often fraught with critical delays:
-1. **Scattered Information**: Patients and caregivers struggle to locate nearby blood banks with component separation capabilities.
-2. **Unstructured Outreach**: Emergency blood calls are frequently broadcast onto unverified social media channels, causing chaotic communication and delays.
-3. **Lack of Facility Verification**: Transfusions require authorized medical facilities to ensure safety, cross-matching, and legitimate clinical oversight.
-4. **Donor Fatigue & Tracking**: Without automated reliability scoring and cooldown intervals, voluntary donors are either overwhelmed or unnotified when their specific blood type is required nearby.
+LifeLink addresses the critical gap in emergency blood-donation coordination: when a patient needs blood, locating a compatible donor or the nearest verified blood bank is slow and unreliable. LifeLink provides a **two-tier coordination model**:
+
+1. **Directory-first discovery** — search and filter thousands of verified national blood-bank facilities by state, city, category, and component-capability.
+2. **Structured escalation to donor matching** — when a facility alone cannot resolve the need, the system supports blood-request creation, group-compatible donor matching, donor responses, donation outcomes, and requester tracking.
+
+The platform also supports public **pledge certificates** (no auth required), **blood-camp discovery/registration**, and full **role-based dashboards** for donors, requesters, organizers, and the super-admin.
+
+**Honest-directory policy:** Directory listings describe the *facility*, not live blood-unit inventory. Real-time stock counts are **not** provided. Direct facility contact is always required.
 
 ---
 
-## 💡 Solution Overview
+## Core Features (Verified in Source)
 
-LifeLink implements a **Directory-First Request Flow (Phase 2.5B)** that balances institutional facility lookup with voluntary donor dispatch:
+### Authentication & Roles (`src/context/AuthContext.jsx`, `ProtectedRoute.jsx`)
+- **Supabase Auth** (email/password) with session persistence, token refresh, and redirect handling.
+- **Four implemented roles:** `donor`, `requester`, `organizer`, `super_admin`.
+- **Role-guarded routes:** `/dashboard/donor`, `/dashboard/requester`, `/dashboard/super-admin`, and `/dashboard/organizer` (any authenticated user with camp management context).
+- **No self-registration for `super_admin`.**
+- **No `hospital_admin` role** — intentionally removed from architecture (documented in prior documentation; not present in routes or roles).
+
+### Blood Requests (`requests`, `matches`, `donations` tables + RLS)
+- Request creation with blood group, required units, urgency level, destination facility, and requester identity.
+- Request lifecycle: open → matched → responded → fulfilled / no_show.
+- Requester dashboard to view, track, and record donation outcomes.
+
+### Blood Matching (`matches` table + ranking logic)
+- Compatibility matching by blood group.
+- City / location proximity matching.
+- Donor reliability score (base 50, +10 per fulfilled donation capped at 100, −15 per no-show floored at 0) used as tie-breaker.
+- Top-match selection and donor notification.
+- Match creation, donor response (accept/decline), and state transitions via database-level authorization.
+
+### Donor Dashboard (`/dashboard/donor`)
+- Profile management (blood group, city, last donation date, reliability score).
+- Availability toggle.
+- Match notifications, responses, and donation history.
+- 90-day donation-cooldown calculation.
+
+### Requester Dashboard (`/dashboard/requester`)
+- Request creation and tracking.
+- Match view (donor contact revealed only after acceptance).
+- Outcome recording (`fulfilled` / `no_show`), which updates reliability scores.
+- Historical request status.
+
+### Blood Bank Directory (`blood_banks` dataset + Super Admin directory workspace)
+- **National directory:** 4,000+ verified blood-bank facility records across India.
+- Filterable by state, city, district, category, and component-capability (`component_enabled`).
+- Search by facility name, location, district, state, or pincode.
+- Pagination, reset filters, and responsive table view.
+- **Super Admin workspace (verified):** directory management with stats (total facilities, component-capable count) and full filter/search.
+- **Data provenance:** derived from e-RaktKosh-derived dataset; enriched via Python pipeline (`scripts/`); static JSON dataset served to frontend.
+
+> **Important:** This is a *directory*, not a live inventory system. Facility-level blood-unit/component quantity data is **not** currently available.
+
+### Blood Camps (`blood_camps`, `camp_registrations`)
+- **Discovery page:** `/blood-camps` (public) lists upcoming and past camps.
+- **Organizer dashboard:** create and manage camps; view registrations; manage status.
+- **Super Admin verification:** verify/unverify camps; cancel upcoming camps; view registration counts per camp.
+- **Camp status machine:** `upcoming` → `completed` / `cancelled`; verified flag; owner-organizer enforcement via RLS + triggers.
+- **Registration:** donor-only registration behavior; registration counts shown in admin workspace; target counts supported.
+
+### Pledge (`pledges` table + `create_pledge` RPC + `send-pledge-certificate` edge function)
+- Public pledge form (no auth): full name, email, city, age confirmation, pledge confirmation.
+- **Server-side certificate number generation** via sequence (`pledge_certificate_number_seq`).
+- **One-time email token** validation (`validate_email_token`) — token consumed atomically after validation; expires in 5 minutes.
+- Certificate page (`/pledge/certificate/:certificateNumber`) displays verified pledge info.
+- **Security:** client never provides email/name to the email function; server obtains from DB after token validation; no arbitrary email sending possible.
+- **RLS:** public insert allowed; public read allowed (safe fields only); update/delete blocked.
+
+### Super Admin Dashboard (`/dashboard/super-admin`)
+- **Platform Overview:** real-time counts (users, donors, requesters, open/matched/fulfilled requests, completed donations).
+- **National Blood Banks:** full directory with filters, pagination, stats.
+- **Blood Camps:** verification table (status, verified flag, registrations, actions — verify/unverify/cancel).
+
+### Homepage (`/`)
+- Hero, metrics carousel, services, directory/network teaser.
+- Navigation (`useHomeNav`) for role-aware routing awareness.
+- Privacy/terms links (`/privacy`, `/terms`).
+
+---
+
+## Architecture
 
 ```
-Requester Needs Blood
-        │
-        ▼
-[Step 1] Check Nearby Blood Banks (Directory)
-        │
-        ├── View Facilities in City / District / State
-        ├── Filter by Component Capability (PRBC, Platelets, FFP)
-        └── Direct Telephone Call to Facility
-        │
-        ▼
-   Blood Found?
-    ├── YES ──► Use Facility Directly
-    └── NO  ──► [Step 2] Escalate to LifeLink Voluntary Donor Request
-                     │
-                     ▼
-             Automated Matching Engine (Blood Compatibility + Location)
-                     │
-                     ▼
-             Matched Donors Receive Instant Alerts (Accept / Decline)
-                     │
-                     ▼
-             Accepted Donor Contact Shared Securely with Requester
-                     │
-                     ▼
-             Bedside Donation & Cross-Matching at Verified Hospital
-                     │
-                     ▼
-             Donation Outcome Recorded (Fulfilled / No-Show)
-                     │
-                     ▼
-             Donor Reliability Score Updated & 90-Day Cooldown Starts
+Users / Roles
+        ↓
+React 18 SPA (Vite + React Router DOM)
+        ↓  HTTPS + JWT (Supabase Auth)
+Supabase Auth + RPC + Edge Functions
+        ↓
+PostgreSQL (hosted) + Row-Level Security (RLS)
+        ↓
+Static JSON dataset (blood bank directory)
+        ↓
+Python enrichment / geocoding pipeline (scripts/)
 ```
+
+**Key principles:**
+- **Client is not the security boundary.** All authorization lives in PostgreSQL RLS and `SECURITY DEFINER` RPCs (e.g., `create_pledge`, pledge email validation, match response, donation outcome). Client checks exist only for UX.
+- **SERVER-DEFINER authorization:** Operations that must enforce server-derived identity (donation outcome, match response, camp verification, pledge creation) use `SECURITY DEFINER` RPCs or database-level triggers/functions (`camp_verified_immutable_organizer`, `respond_to_match_fix`, etc.).
+- **Role-based access control (RBAC):** enforced at database policy level (`users` role model with protected system columns and self-escalation protection via `fix_users_role_self_escalation.sql`).
+- **Protected system-managed fields:** `created_at`, `updated_at`, `email`, and role columns protected via `users_protect_system_columns.sql`, `donor_profiles_protect_system_columns.sql`, and `handle_new_user_harden.sql`.
+- **No custom backend server:** All backend logic is Supabase (PostgreSQL + Auth + Edge Functions + RPC). The frontend is a static SPA.
 
 ---
 
-## 🏗 System Architecture
+## Tech Stack (Verified from `package.json`)
 
-LifeLink is architected as a secure Single Page Application (SPA) backed by Supabase for relational data storage, row-level security, and atomic database functions.
-
-```
-┌─────────────────────────────────────────────────────────────┐
-│                 React 18 Single Page App                    │
-│      (Vite • Tailwind CSS • Dual Theme Design System)       │
-└──────────────────────────────┬──────────────────────────────┘
-                               │ HTTPS / RPC Calls
-                               ▼
-┌─────────────────────────────────────────────────────────────┐
-│                      Supabase Backend                       │
-│  ├── Authentication (JWT & Role-Based Session Claims)       │
-│  ├── PostgreSQL Database (7 Core Relational Tables)         │
-│  ├── Row-Level Security (RLS Policies per Role)             │
-│  └── Stored Procedures / RPCs (Atomic Request & Matches)    │
-└─────────────────────────────────────────────────────────────┘
-```
-
-### Technology Stack
-- **Frontend Core**: React 18.3, React Router DOM 6.26, Vite 5.3
-- **Styling & Design System**: Tailwind CSS 3.4 + Custom CSS Token System (Light & Dark Modes)
-- **Forms & Validation**: React Hook Form 7.52, Zod 3.23, `@hookform/resolvers`
-- **Data Visualization**: D3-Geo 3.1 (Interactive India State Map)
-- **Backend & Database**: Supabase JS SDK 2.45, PostgreSQL, Supabase Auth
+| Layer | Technology / Version | Notes |
+|---|---|---|
+| **Frontend framework** | React 18.3.1 | JSX, hooks, Context API |
+| **Build tool** | Vite 5.3.4 | `npm run dev`, `npm run build` |
+| **Router** | react-router-dom 6.26.0 | BrowserRouter, ProtectedRoute |
+| **Styling** | Tailwind CSS 3.4.6 + PostCSS + Autoprefixer | CSS custom properties (light/dark themes) |
+| **Forms / validation** | react-hook-form 7.52 + Zod 3.23 + @hookform/resolvers | Multi-step pledge, registration |
+| **State / context** | React Context (Auth, Theme, Toast) | No external state library |
+| **Backend / DB** | Supabase JS 2.45.0 | Auth, RLS, RPC, Edge Functions |
+| **Geography / data** | d3-geo 3.1.1 | India geo visualization (optional features) |
+| **Testing / QA** | @playwright/test 1.63.0 | Installed; not configured as CI pipeline in repo |
 
 ---
 
-## 👥 User Roles & Permissions
+## Database Entities (Key Tables — Derived from Migrations)
 
-LifeLink implements strict role-based access control (RBAC) partitioned across four distinct roles:
+| Table | Purpose | Notable Security / Features |
+|---|---|---|
+| `users` | Auth identities + role model | Protected system columns; RLS; role self-escalation blocked; `handle_new_user_harden` applied |
+| `donor_profiles` | Donor profile data | RLS; protected fields; profile injection protection |
+| `requests` | Blood request records | RLS; requester visibility rules (`fix_requester_donor_visibility`) |
+| `matches` | Donor-request matches | Match response state machine (`fix_match_response_state`) |
+| `donations` | Donation outcomes | Authorization fix (`fix_donation_outcome_authorization`); unique constraint fix |
+| `pledges` | Public pledge records | RLS (public insert/read, no update/delete); certificate sequence; `create_pledge` RPC |
+| `blood_camps` | Camp listings | Owner-organizer enforcement (`blood_camps_owner_organizer`); status machine (`camp_status_machine`); verification (`camp_verification_super_admin`); registration rules (`camp_registration_rules`) |
+| `camp_registrations` | Camp sign-ups | Donor-only registration behavior; count tracking |
+| `blood_banks` (dataset / directory) | Facility directory | Static dataset; 4,000+ records; filter/search via frontend |
 
-### 1. 🩸 Blood Donor (`donor`)
-- **Profile & Medical Data**: Blood group, date of birth, designated city, last donation date.
-- **Availability Control**: One-click live availability toggle (Active vs. Paused).
-- **Match Alerts**: Receive real-time compatible emergency match alerts with hospital name, units, and urgency level.
-- **Actions**: Accept or decline incoming match requests.
-- **Reliability & Cooldown**: Automated 90-day cooldown calculation and reliability rating (0–100 scale).
-
-### 2. 🧑‍🦽 Blood Requester (`requester`)
-- **Phase 2.5B Directory Search**: Search 4,615+ national blood banks by city with automatic district/state fallbacks and component badging.
-- **Donor Assistance Escalation**: Create emergency blood requests linked to verified partner hospitals.
-- **Real-Time Match Tracking**: View accepted voluntary donors with verified contact details.
-- **Outcome Management**: Confirm bedside donation outcomes (`Fulfilled` vs. `No-Show`) to keep platform records accurate.
-
-### 3. 🏥 Hospital Administrator (`hospital_admin`)
-- **Institutional Registration**: Submits official medical license number, hospital phone, address, and facility credentials.
-- **Verification Gate**: Account initially created as `verified = false` with features locked until authorized by a Super Admin.
-- **Clinical Request Queue**: Once verified, monitors and coordinates incoming clinical transfusion requirements designated for their facility.
-
-### 4. 👑 Super Admin (`super_admin`)
-- **Restricted Access**: Administrative platform role (not available for public self-registration).
-- **Hospital Authorization Workflow**: Reviews license numbers and approves or rejects pending hospital applications.
-- **Platform Analytics**: Monitors real-time user accounts, active requests, matches, and fulfilled transfusions.
-- **National Directory Management**: Full searchable directory of 4,615 blood banks with capability filters and pagination.
+**Core security boundary:** PostgreSQL RLS policies apply to every table. Client-side checks (`ProtectedRoute`, role checks in components) only control UI rendering; they do not authorize data access.
 
 ---
 
-## 🔄 Blood Request Lifecycle
+## Security Model (Verified via Migrations)
 
-```
-[Requester] Creates Request (RPC: create_blood_request)
-  │
-  ├── Status: 'open'
-  └── Urgency: 'normal' | 'high' | 'critical'
-        │
-        ▼
-[Matching System]
-  │ Matches compatible donors in the designated city
-  └── Status transitions to 'matched' when candidate donors are notified
-        │
-        ▼
-[Donor] Responds to Match Alert (RPC: respond_to_match)
-  │
-  ├── 'declined' ──► Match closed; alternative donors notified
-  └── 'accepted' ──► Donor contact revealed to Requester
-        │
-        ▼
-[Bedside Transfusion & Outcome] (RPC: mark_donation_outcome)
-  │
-  ├── 'fulfilled' ──► Request status: 'fulfilled'; Donor donation count +1; cooldown starts
-  └── 'no_show'   ──► Donor reliability score adjusted; request re-opened for matching
-```
-
----
-
-## 🏥 Hospital Verification Lifecycle
-
-```
-[Hospital Admin Registration]
-  │ Admin registers with Hospital Name, City, Phone, Address & Medical License
-  └── Row created in public.hospitals (verified = false)
-        │
-        ▼
-[Verification Gate]
-  │ Hospital Admin Dashboard displays "Account Pending Verification" banner
-  └── Clinical blood request access remains locked
-        │
-        ▼
-[Super Admin Review]
-  │ Super Admin inspects license number in "LifeLink Hospitals" workspace
-  │
-  ├── [APPROVE] ──► UPDATE public.hospitals SET verified = true
-  │                 └── Dashboard unlocked; Hospital enabled in Requester dropdown
-  │
-  └── [REJECT]  ──► DELETE FROM public.hospitals & public.users
-                    └── Application purged from unverified queue
-```
+- **Supabase Auth:** JWT-based session with token refresh; `auth.autoRefreshToken`, `persistSession`, `detectSessionInUrl`.
+- **Role-based access:** `users.role` (`donor` / `requester` / `organizer` / `super_admin`). Self-escalation blocked (`fix_users_role_self_escalation.sql`).
+- **RLS policies:** Enabled on `pledges`, `users`, `donor_profiles`, `requests`, `matches`, `donations`, `blood_camps`, `camp_registrations`.
+- **SECURITY DEFINER RPCs:** `create_pledge` (atomic insert with server-generated cert number and token), `validate_email_token` (atomic consumption), `respond_to_match` / donation outcome fixes.
+- **Triggers / immutable rules:** `trg_camp_verified_immutable_organizer`, `camp_status_machine`, `camp_verified_immutable_organizer`.
+- **Public anon key:** `VITE_SUPABASE_ANON_KEY` is expected frontend configuration (safe — it only reaches RLS-protected endpoints; service-role secrets must remain server-side and never be exposed to browser).
+- **Corrective security migrations (APPLIED — not draft; verified in `supabase/migrations/`):**
+  - `202609150001_users_role_model_cleanup.sql`
+  - `202609150002_users_protect_system_columns.sql`
+  - `202609150003_donor_profiles_protect_system_columns.sql`
+  - `202609150004_handle_new_user_harden.sql`
+  - `202609150005_mark_donation_outcome_fix.sql`
+  - `202609150006_respond_to_match_fix.sql`
+  - `202609150007_blood_camps_owner_organizer.sql`
+  - `202609150008_camp_verification_super_admin.sql`
+  - `202609150009_camp_registration_rules.sql`
+  - `202609150010_camp_status_machine.sql`
+  - `20260917_security_definer_grants.sql`
+  - `fix_users_rls_role_protection.sql`
+  - `fix_donation_outcome_authorization.sql`
+  - `fix_donation_outcome_unique_constraint.sql`
+  - `fix_donor_profile_protected_fields.sql`
+  - `fix_match_response_state.sql`
+  - `fix_requester_donor_visibility.sql`
+  - `fix_signup_role_and_profile_injection.sql`
+  - `fix_users_role_self_escalation.sql`
+- **DRAFT / NOT DEPLOYED (must not be claimed as applied):**
+  - `DRAFT_01_certificate_privacy.sql`
+  - `DRAFT_02_pledge_security_FINAL.sql`
+  - Any `.temp/` files or uncommitted migration drafts.
 
 ---
 
-## 🩸 National Blood Bank Directory
+## Blood Bank Data Pipeline (`scripts/` + `data/`)
 
-LifeLink includes a verified national directory of **4,615 blood banks** across all 35 Indian States and Union Territories.
+The directory dataset is **not** a live government API feed. It is derived from the e-RaktKosh-derived dataset and processed through a Python pipeline:
 
-- **Data Source**: Official dataset stored at [`public/data/blood_banks.json`](file:///d:/CEP/CEP/lifelink-app/public/data/blood_banks.json) with fallback support for `public.blood_banks` database table.
-- **Search Capabilities**: Instant search by Facility Name, City, District, State, and Pincode.
-- **Filters**: State dropdown and Component Separation capability toggle (Whole Blood vs. Component Capable).
-- **Location Matching Fallback**:
-  1. *Exact City Matches*: Labeled `Blood Banks in [City]`.
-  2. *District Fallback*: Labeled `Other Facilities in [District] District`.
-  3. *State Fallback*: Labeled `Other Facilities in [State]`.
-- **Direct Actions**: Instant `tel:` clickable call links for facility contact numbers.
+- `scripts/build-blood-banks-json.py` — builds `public/data/blood_banks.json` from cleaned CSV sources.
+- `scripts/enrich_blood_banks.py` — enriches records (categories, components, metadata).
+- `scripts/geocode_blood_banks.py` — geocodes locations.
+- `scripts/merge_missing_states.py` — merges state-level gaps.
+- `scripts/inspect_legacy.py` — legacy data inspection.
+- `scripts/seed/` — seed files (e.g., `seed_blood_banks.csv`).
+- `data/raw/` — cleaned source CSVs (`blood_center_directory_cleaned-Blood Center Directory.csv`, `blood_center_directory_cleaned-Source Data.csv`).
+
+**Future direction (supported by project documentation and architecture):** expand from facility listings toward actual blood-unit/component availability data, with automated / daily updates and improved freshness. **Not yet implemented.**
 
 ---
 
-## 📊 Super Admin Workspaces
-
-The Super Admin Dashboard (`/dashboard/super-admin`) is organized into three operational workspaces:
+## Project Structure (Actual from Repository)
 
 ```
-Super Admin Dashboard
-│
-├── 1. 📊 Platform Overview
-│      ├── Platform Accounts (Total Users, Donors, Requesters, Hospital Admins)
-│      ├── Healthcare Network Overview (Hospitals vs. Blood Banks)
-│      └── Operational Summary (Open, Matched, Fulfilled Requests & Completed Units)
-│
-├── 2. 🏥 LifeLink Hospitals
-│      ├── Pending Verification Queue (Review license, Approve, Reject)
-│      ├── Verified Partner Registry (Authorized facilities)
-│      └── Real-time Hospital Search
-│
-└── 3. 🩸 National Blood Bank Network
-       ├── 4,615 Total Facilities Explorer
-       ├── Search by Name / City / Pincode
-       ├── State & Component Separation Filters
-       └── Server-Style Paginated Table (25 items/page)
-```
-
----
-
-## 🗄 Database Architecture
-
-The application relies on PostgreSQL tables configured in Supabase:
-
-| Table Name | Purpose | Key Relationships | Primary Fields |
-| :--- | :--- | :--- | :--- |
-| `public.users` | Central user account records | Extends `auth.users` | `id`, `name`, `email`, `phone`, `city`, `role` (`donor`, `requester`, `hospital_admin`, `super_admin`) |
-| `public.donor_profiles` | Voluntary donor details & status | 1-to-1 with `public.users` | `user_id`, `blood_group`, `date_of_birth`, `last_donation_date`, `availability`, `reliability_score` |
-| `public.hospitals` | Institutional hospital facilities | Many-to-1 with `public.users` (`admin_user_id`) | `id`, `name`, `address`, `city`, `phone`, `license_number`, `verified`, `admin_user_id` |
-| `public.requests` | Emergency patient blood requests | Links `requester_id` (`users`) & `hospital_id` (`hospitals`) | `id`, `requester_id`, `hospital_id`, `blood_group`, `units_required`, `urgency_level`, `status`, `note` |
-| `public.matches` | Automated matches between requests & donors | Links `request_id` (`requests`) & `donor_id` (`users`) | `id`, `request_id`, `donor_id`, `match_score`, `response_status` (`pending`, `accepted`, `declined`) |
-| `public.donations` | Verified historical donation outcomes | Links `request_id` & `donor_id` | `id`, `request_id`, `donor_id`, `completion_status` (`completed`, `no_show`), `verified_at` |
-| `public.blood_banks` | National blood bank registry (DB mirror) | Standalone directory | `id`, `name`, `state`, `district`, `city`, `address`, `pincode`, `phone`, `category`, `component_enabled`, `serviceTime` |
-
----
-
-## ⚡ Supabase RPC Functions
-
-The application delegates critical transactional operations to atomic stored procedures:
-
-### 1. `create_blood_request`
-- **Purpose**: Creates an emergency blood request and automatically initiates compatible donor matching.
-- **Parameters**: `p_blood_group` (TEXT), `p_units` (INT), `p_urgency` (TEXT), `p_hospital_id` (UUID), `p_note` (TEXT).
-- **Used In**: [`RequesterDashboardPage.jsx`](file:///d:/CEP/CEP/lifelink-app/src/pages/dashboard/RequesterDashboardPage.jsx) (Stage 2 Submit).
-
-### 2. `respond_to_match`
-- **Purpose**: Records a voluntary donor's response to an emergency match alert.
-- **Parameters**: `p_match_id` (UUID), `p_response` (TEXT: `'accepted'` | `'declined'`).
-- **Used In**: [`DonorDashboardPage.jsx`](file:///d:/CEP/CEP/lifelink-app/src/pages/dashboard/DonorDashboardPage.jsx).
-
-### 3. `mark_donation_outcome`
-- **Purpose**: Records bedside donation outcome, marks request status, and updates donor history.
-- **Parameters**: `p_request_id` (UUID), `p_donor_id` (UUID), `p_outcome` (TEXT: `'fulfilled'` | `'no_show'`).
-- **Used In**: [`RequesterDashboardPage.jsx`](file:///d:/CEP/CEP/lifelink-app/src/pages/dashboard/RequesterDashboardPage.jsx).
-
-### 4. `get_public_stats`
-- **Purpose**: Fetches platform-wide aggregate numbers for public display without violating RLS.
-- **Parameters**: None.
-- **Used In**: [`HomePage.jsx`](file:///d:/CEP/CEP/lifelink-app/src/pages/HomePage.jsx).
-
----
-
-## 🧩 Frontend Architecture
-
-```
-lifelink-app/
-├── public/
-│   ├── data/
-│   │   ├── blood_banks.json        # 4,615 National Blood Bank Dataset (with verified legacy enrichment)
-│   │   └── india_states.geojson    # Geographic State Boundaries
+.
 ├── src/
-│   ├── components/
-│   │   ├── auth/                   # Registration forms & ProtectedRoute
-│   │   ├── common/                 # Reusable UI (Navbar, Card, Button, Badge, Inputs, ThemeToggle)
-│   │   └── homepage/               # Public landing page sections
-│   ├── context/
-│   │   ├── AuthContext.jsx         # User session & profile management
-│   │   └── ThemeContext.jsx        # Dual-theme persistence ([data-theme="light"|"dark"])
+│   ├── App.jsx                 # Routes (BrowserRouter, ProtectedRoute, role-gated)
 │   ├── lib/
-│   │   └── supabaseClient.js       # Supabase client instance
-│   ├── pages/
-│   │   ├── dashboard/              # Role-specific dashboard views
-│   │   │   ├── DonorDashboardPage.jsx
-│   │   │   ├── HospitalAdminDashboardPage.jsx
-│   │   │   ├── RequesterDashboardPage.jsx
-│   │   │   └── SuperAdminDashboardPage.jsx
-│   │   ├── HomePage.jsx            # Public landing page
-│   │   ├── LoginPage.jsx           # User authentication
-│   │   └── RegisterPage.jsx        # Role selection & registration onboarding
-│   ├── utils/
-│   │   ├── ageCalculator.js        # 18+ Donor age verification
-│   │   ├── bloodGroups.js          # Blood group compatibility matrix & colors
-│   │   ├── cities.js               # Major Indian city list
-│   │   └── reliability.js          # Donor reliability scoring & badges
-│   ├── App.jsx                     # Application router & provider root
-│   ├── index.css                   # Global design tokens & Tailwind directives
-│   └── main.jsx                    # React entrypoint
-├── package.json
-└── vite.config.js
+│   │   └── supabaseClient.js   # Supabase client from VITE_SUPABASE_URL / ANON_KEY
+│   ├── context/
+│   │   ├── AuthContext.jsx     # Auth state, role, session
+│   │   ├── ThemeContext.jsx    # Light/dark theme
+│   │   └── ToastContext.jsx    # Toast notifications
+│   ├── components/
+│   │   ├── auth/               # ProtectedRoute, registration forms
+│   │   ├── common/             # SkipToContent, ToastContainer, BackToTop, PrivacyNotice
+│   │   ├── homepage/           # Hero, metrics, services, tabs, footer, nav
+│   │   └── pledge/             # PledgeFormMultiStep, CertificatePage
+│   └── pages/
+│       ├── HomePage.jsx
+│       ├── LoginPage.jsx
+│       ├── RegisterPage.jsx
+│       ├── PledgePage.jsx
+│       ├── BloodCampsPage.jsx
+│       ├── PrivacyPage.jsx
+│       ├── TermsPage.jsx
+│       ├── StyleGuide.jsx
+│       └── dashboard/
+│           ├── DonorDashboardPage.jsx
+│           ├── RequesterDashboardPage.jsx
+│           ├── OrganizerDashboardPage.jsx
+│           └── SuperAdminDashboardPage.jsx
+├── supabase/
+│   ├── migrations/             # SQL migrations (24 files; see Security section)
+│   └── functions/
+│       └── send-pledge-certificate/
+│           └── index.ts        # Deno Edge Function: token-validated email
+├── public/
+│   └── data/                   # Static JSON dataset (blood bank directory)
+├── data/
+│   └── raw/                    # Source CSVs
+├── scripts/                    # Python data pipeline + seed
+├── package.json                # React 18 + Vite + Tailwind + Supabase
+└── README.md                   # This file
 ```
 
 ---
 
-## 🗺 Application Routes
+## Routes (Verified from `src/App.jsx`)
 
-| Route | Allowed Roles | Purpose |
-| :--- | :--- | :--- |
-| `/` | Public | Homepage, network map, educational content, public stats, two-slide metrics/pledge carousel |
-| `/login` | Public | User login with role-based redirection |
-| `/register` | Public | Role selection and registration onboarding |
-| `/pledge` | Public | Blood Donation Pledge placeholder (future feature entry point) |
-| `/dashboard/donor` | `donor` | Donor availability, pending match requests, donation stats |
-| `/dashboard/requester` | `requester` | Directory-first blood bank search, donor request creation, outcome tracking |
-| `/dashboard/hospital-admin` | `hospital_admin` | Hospital credentials verification view, clinical request queue |
-| `/dashboard/super-admin` | `super_admin` | Platform overview, hospital approvals, national directory management |
-
----
-
-## 🎨 UI / UX Design System
-
-LifeLink features a dual-theme design system engineered for clinical clarity and high readability:
-
-- **Light Mode (Healthcare SaaS)**: Built with soft slate canvas (`#F8FAFC`), pure white surfaces (`#FFFFFF`), neutral secondary panels (`#F1F5F9`), crisp deep slate typography (`#0F172A`), and medical red action accents (`#C8102E`).
-- **Dark Mode (Clinical Night)**: Built with deep obsidian canvas (`#070708`), surface cards (`#14171A`), secondary panels (`#191D21`), high-contrast text (`#FFFFFF` / `#C8CDD2`), and glowing crimson accents (`#E21A3A`).
-- **Interactive Theme Toggle**: Integrated into the global navigation bar and login/register headers with automatic `localStorage` persistence and system-preference detection.
+| Route | Protection | Description |
+|---|---|---|
+| `/` | Public | HomePage (hero, metrics, directory teaser, services) |
+| `/login` | Public | LoginPage (Supabase Auth) |
+| `/register` | Public | RegisterPage (donor / requester split forms) |
+| `/pledge` | Public | PledgePage (multi-step public pledge) |
+| `/pledge/certificate/:certificateNumber` | Public | CertificatePage (verified pledge display) |
+| `/privacy` | Public | PrivacyPage |
+| `/terms` | Public | TermsPage |
+| `/blood-camps` | Public | BloodCampsPage (discover camps) |
+| `/style-guide` | Auth-gated | Design system reference |
+| `/dashboard/donor` | `role="donor"` | DonorDashboardPage |
+| `/dashboard/requester` | `role="requester"` | RequesterDashboardPage |
+| `/dashboard/super-admin` | `role="super_admin"` | SuperAdminDashboardPage |
+| `/dashboard/organizer` | Auth required | OrganizerDashboardPage (any authenticated with camp management) |
+| `*` | — | Redirect to `/` |
 
 ---
 
-## 🔐 Security & Access Control
+## Local Development
 
-- **Row Level Security (RLS)**: PostgreSQL tables are protected by policies ensuring users can only read/mutate records permissible for their role.
-- **Client Route Guards**: [`ProtectedRoute.jsx`](file:///d:/CEP/CEP/lifelink-app/src/components/auth/ProtectedRoute.jsx) intercepts unauthorized attempts and redirects users to their appropriate dashboard.
-- **Data Privacy**: Donor personal contact details are never exposed publicly; they are only shared with a requester once the donor explicitly accepts a match.
-- **Zero Secrets in Code**: All sensitive credentials are provided strictly via environment variables.
+### Requirements
+- Node.js v18+
+- npm (or equivalent)
+- A Supabase project with Auth + PostgreSQL (free tier sufficient)
 
----
+### Installation
 
-## 📦 Installation & Setup
-
-### Prerequisites
-- Node.js (v18 or higher)
-- npm or yarn
-
-### 1. Clone & Install Dependencies
 ```bash
 git clone <repository-url>
 cd lifelink-app
 npm install
 ```
 
-### 2. Environment Configuration
-Create a `.env` file in the root directory:
-```env
-VITE_SUPABASE_URL=https://your-project-id.supabase.co
-VITE_SUPABASE_ANON_KEY=your-anon-public-key
-```
+### Environment Variables (`.env` — do NOT commit secrets)
 
-### 3. Start Local Development Server
+| Variable | Required | Purpose | Exposure |
+|---|---|---|---|
+| `VITE_SUPABASE_URL` | Yes | Supabase project URL | Frontend-safe (anon-key pair is public by design for Supabase Auth) |
+| `VITE_SUPABASE_ANON_KEY` | Yes | Supabase anon / publishable key | Frontend-safe (public-facing; RLS protects data) |
+
+> **Server-only secrets** (must never appear in `.env` for frontend builds): Supabase `service_role` key, email SMTP credentials for edge functions, any database admin credentials. The `send-pledge-certificate` edge function uses server-side token validation; it does not receive secrets from the client.
+
+### Running
+
 ```bash
-npm run dev
+npm run dev     # Vite dev server (default localhost:3000 or similar)
+npm run build   # Production static build → dist/
+npm run preview # Preview production build locally
 ```
 
 ---
 
-## 🚀 Build & Deployment
+## Testing & QA (Documented in Project Artifacts)
 
-To compile the production-ready bundle:
-```bash
-npm run build
-```
-The output will be built into the `dist/` directory and can be deployed to any modern static hosting service (Vercel, Netlify, Cloudflare Pages, Firebase Hosting).
+The project has undergone substantial manual and security-focused QA. Verified areas include:
 
----
+| Area | Status | Notes |
+|---|---|---|
+| Authentication / routing | PASS / VERIFIED | ProtectedRoute, role guards, session handling |
+| Request creation & visibility | PASS / VERIFIED | RLS, requester-donor visibility rules |
+| Blood matching (group + location + reliability) | PASS / VERIFIED | Match creation, response, state machine |
+| Match response & donation outcome | PASS / VERIFIED | `respond_to_match_fix`, `fix_donation_outcome_authorization` |
+| RLS / RPC authorization | PASS / VERIFIED | SECURITY DEFINER grants applied; draft migrations not claimed |
+| Blood Camps (creation, registration, verification, cancel) | PASS / VERIFIED | Status machine, verification rules, registration rules |
+| Dashboards (donor, requester, organizer, super-admin) | PASS / VERIFIED | Real-time metrics, directory search/filter |
+| Directory / search / filter / pagination | PASS / VERIFIED | State/city/component filters, pagination |
+| Homepage / navigation / accessibility | PASS / VERIFIED | SkipToContent, theme, back-to-top |
+| Pledge (form, cert, email token, RLS) | PASS / VERIFIED | Token consumption, server-derived email/name |
+| Security / hardening migrations | APPLIED | All listed corrective migrations deployed; drafts clearly separated |
+| Legal pages (privacy, terms) | PASS / VERIFIED | `/privacy`, `/terms` |
 
-## 📁 Key Project Files
-
-| File | Primary Responsibility |
-| :--- | :--- |
-| [`src/pages/dashboard/RequesterDashboardPage.jsx`](file:///d:/CEP/CEP/lifelink-app/src/pages/dashboard/RequesterDashboardPage.jsx) | Phase 2.5B Directory-First blood bank lookup, donor request creator, outcome tracking |
-| [`src/pages/dashboard/DonorDashboardPage.jsx`](file:///d:/CEP/CEP/lifelink-app/src/pages/dashboard/DonorDashboardPage.jsx) | Donor availability toggle, emergency match alerts response (`respond_to_match`) |
-| [`src/pages/dashboard/HospitalAdminDashboardPage.jsx`](file:///d:/CEP/CEP/lifelink-app/src/pages/dashboard/HospitalAdminDashboardPage.jsx) | Hospital facility registration details, verification state, clinical request queue |
-| [`src/pages/dashboard/SuperAdminDashboardPage.jsx`](file:///d:/CEP/CEP/lifelink-app/src/pages/dashboard/SuperAdminDashboardPage.jsx) | 3-workspace hub for platform metrics, hospital approvals, national directory |
-| [`src/context/ThemeContext.jsx`](file:///d:/CEP/CEP/lifelink-app/src/context/ThemeContext.jsx) | Dual-theme state provider (`light` / `dark`) and persistent root attribute management |
-| [`src/index.css`](file:///d:/CEP/CEP/lifelink-app/src/index.css) | Central CSS variables design system for Light and Dark modes |
-| [`public/data/blood_banks.json`](file:///d:/CEP/CEP/lifelink-app/public/data/blood_banks.json) | 4,615 verified Indian national blood bank facility dataset (current e-Raktosh scrape + enriched with legacy geo/operational data) |
-
----
-
-## 🛣 Development Phases & Roadmap
-
-### ✅ Implemented (Current State)
-- **Phase 1**: Initial project setup, Supabase client integration, authentication, and core registration.
-- **Phase 2**: Full blood request lifecycle, automated donor compatibility matching, match accept/decline workflow, bedside donation outcome confirmation (`fulfilled`/`no_show`), and donor reliability scoring.
-- **Phase 2.5A**: Super Admin Dashboard with 3 workspaces (Platform Overview, Hospital Approvals Queue with license review, National Blood Bank directory with filters and pagination).
-- **Phase 2.5B**: Requester Blood Bank Directory-First flow (nearby blood bank lookup before donor escalation, honest non-inventory disclaimer, smooth blood group carryover, and skip-to-donor emergency action).
-- **Complete UI/UX Redesign**: Global design tokens system in `src/index.css`, dedicated clinical SaaS Light Mode alongside sleek Dark Mode across all pages, forms, and dashboards.
-
-### ⏳ In Progress / Next Up
-- Integration testing for high-concurrency match acceptance.
-- Real-time WebSockets / Supabase Realtime channel subscription for instant match notifications.
-
-### 📋 Planned (Future Roadmap)
-- Direct hospital inventory API integrations (where live FHIR/eRaktKosh APIs are available).
-- Automated SMS/WhatsApp emergency alerts via Twilio/Gupshup integration.
-- Geolocation GPS-radius calculation for real-time donor distance sorting.
+**Not executed / blocked / requires live session:**
+- Concurrent multi-user stress tests (require live authenticated sessions across roles).
+- Full end-to-end donation-flow with real-time donor notification and external SMS/email delivery (depends on live Supabase project configuration and external email provider).
+- Automated CI test pipeline (`@playwright/test` is installed; no `playwright.config.*` or CI workflow defined in repo).
+- CAPTCHA / rate-limiting: not configured (mentioned as potential future hardening).
 
 ---
 
-## 📝 Changelog
+## Current Status (Verified in Source)
 
-### 2026-09-09 — Blood Donation Pledge + Certificate Feature
-#### Added
-- **New Pledge Feature**: Complete Blood Donation Pledge system allowing public users to pledge to donate blood.
-  - No authentication required
-  - Beautiful pledge form with validation (Zod + React Hook Form)
-  - Server-side certificate number generation (LL-PLEDGE-000001, etc.)
-  - Public certificate pages with print/save functionality
-  - Transactional email delivery via Resend
-  - Supabase Edge Function for email handling
-  - Professional certificate design matching LifeLink aesthetic
-
-- **New Database Schema**:
-  - `pledges` table with proper constraints and RLS
-  - Sequence for unique certificate number generation
-  - `create_pledge()` RPC function for secure pledge creation
-  - Email status tracking (pending, sent, failed)
-
-- **New Routes**:
-  - `/pledge` — Pledge form landing page
-  - `/pledge/certificate/:certificateNumber` — Public certificate display
-
-- **New Components**:
-  - `PledgeForm.jsx` — Form with validation
-  - `CertificatePage.jsx` — Public certificate display
-  - Updated `PledgePage.jsx` — Landing page with form and success state
-
-- **New Edge Function**:
-  - `send-pledge-certificate` — Sends pledge certificate emails via Resend
-
-#### Security
-- Server-side validation (no client-side certificate number generation)
-- RLS policies prevent unauthorized access/modification
-- Email never exposed on public certificate page
-- API keys stored in Supabase secrets
-- Graceful handling of email failures (don't block pledge)
-
-#### User Experience
-- Pledge form collects: full name, email, city, age confirmation, pledge confirmation
-- Success screen shows certificate number and email confirmation
-- Email contains link to public certificate page
-- Beautiful, professional certificate design
-- Print-friendly certificate styling
-- Mobile-responsive layouts
-- Full accessibility support
-
-#### Database & Supabase
-- New migrations in `supabase/migrations/`
-- RPC function for secure pledge creation
-- Edge Function for email delivery
-- Sequence for unique certificate generation
-- RLS policies for public access (insert/read) but prevent tampering
-
-#### Files Created
-- `supabase/migrations/create_pledges_table.sql`
-- `supabase/migrations/create_pledge_rpc.sql`
-- `src/components/pledge/PledgeForm.jsx`
-- `src/components/pledge/CertificatePage.jsx`
-- `supabase/functions/send-pledge-certificate/index.ts`
-- `supabase/functions/send-pledge-certificate/deno.json`
-- `PLEDGE_FEATURE_IMPLEMENTATION.md`
-
-#### Files Modified
-- `src/pages/PledgePage.jsx` — Replaced placeholder with full implementation
-- `src/App.jsx` — Added certificate route
-
-#### Known Limitations
-- Rate limiting not implemented (can be added via middleware if needed)
-- CAPTCHA not implemented (can be added if abuse occurs)
-- No email verification double opt-in (acceptable for volunteer pledge)
-
-#### Environment Variables Required
-```env
-# Frontend (already set)
-VITE_SUPABASE_URL=https://[project-id].supabase.co
-VITE_SUPABASE_ANON_KEY=[anon-public-key]
-
-# Backend - Supabase Project Secrets (must configure)
-RESEND_API_KEY=re_[your-api-key]
-EMAIL_FROM=noreply@lifelink.app
-PUBLIC_APP_URL=https://your-lifelink-domain.com
-```
-
-#### Setup Required
-1. Apply database migrations: `supabase db push`
-2. Configure Resend account and API key
-3. Deploy Edge Function: `supabase functions deploy send-pledge-certificate`
-4. Set Supabase project secrets
-5. Test pledge form at `/pledge`
-
-#### Integration
-- Homepage "Take the Pledge" CTA now connects to full feature (not placeholder)
-- Pledge form uses existing LifeLink design system
-- Existing authentication/dashboards/blood requests unaffected
-- No breaking changes to existing features
+- [x] React 18 SPA with Vite, Tailwind, React Router
+- [x] Supabase Auth (email/password) with role model (`donor`, `requester`, `organizer`, `super_admin`)
+- [x] RLS policies + SECURITY DEFINER RPCs across core tables
+- [x] Role-based dashboards (donor, requester, organizer, super-admin)
+- [x] Blood request creation + lifecycle + outcome recording
+- [x] Blood matching with compatibility, location, reliability ranking
+- [x] Donor response + donation outcome updates
+- [x] Blood bank directory (4,000+ facilities; filter/search/pagination)
+- [x] Blood camps (discovery, organizer management, super-admin verification, registration counts)
+- [x] Public pledge form + server-generated certificates + one-time email tokens
+- [x] Homepage with metrics, navigation, privacy/terms pages
+- [x] Security hardening migrations applied (users, profiles, requests, matches, donations, camps, pledges, security definer grants)
+- [x] QA reports (pledge security, super-admin audit, public pledge certificate)
+- [x] Favicon, design system reference (`/style-guide`), theme support
+- [ ] Real-time blood-unit inventory integration
+- [ ] Automated daily data update pipeline (dataset refresh)
+- [ ] Production deployment configuration (not present in repo)
+- [ ] Sitemap / robots.txt (not configured)
+- [ ] Analytics / event tracking (not configured)
 
 ---
 
-### 2026-09-09 — Homepage Hero Redesign & Two-Slide Metrics/Pledge Carousel
-#### Added
-- New `HeroMetricsCarousel.jsx` component: Two-slide carousel card in hero section.
-  - **Slide 1**: Live Platform Metrics (preserved existing statistics: blood bank records, registered donors, blood requests, requests fulfilled).
-  - **Slide 2**: Blood Donation Pledge introduction with "Take the Pledge" CTA (placeholder for future pledge/certificate feature).
-- Auto-rotating carousel (5.5-second interval) with manual controls.
-- Pagination indicators (● ○) with keyboard and mouse support.
-- Full accessibility: `prefers-reduced-motion` respect, keyboard navigation (ArrowLeft/ArrowRight), aria-live regions, focus states.
-- Stable carousel height (320px min-height) prevents layout shift during slide transitions.
-- Navigation arrows (left/right) for manual slide control.
-- New `/pledge` route (minimal placeholder page) for future Blood Donation Pledge feature implementation.
-- Updated `Hero.jsx` to use new carousel component and improved headline typography.
+## Known Limitations & Honest Disclosures
 
-#### Changed
-- **Hero Headline**: Updated from "Every drop has a destination." to "Every **blood** has a **destination.**" with improved line break and red accent positioning for stronger visual hierarchy.
-- **Hero Layout**: Improved spacing and visual hierarchy between left copy section and right carousel card.
-- **Right Column Card**: Replaced static 2x2 metrics grid with two-slide carousel system while preserving all existing statistics and data sources.
-
-#### Not Implemented (Out of Scope)
-- Full pledge form and submission system.
-- Pledge database schema or Supabase tables.
-- Certificate generation or numbering.
-- Certificate page or public verification.
-- PDF export or certificate downloads.
-- Email sending or Resend integration.
-- Supabase Edge Functions for pledge emails.
-- Pledge RLS policies or CAPTCHA/rate limiting.
-
-#### Responsive & Accessibility
-- Carousel tested and verified at desktop, laptop, tablet, and mobile breakpoints.
-- No horizontal overflow; proper text wrapping at all viewport sizes.
-- Stable carousel height prevents visual jumping.
-- All carousel controls keyboard-accessible.
-- `prefers-reduced-motion` respected: slides fade without translate animation.
-- Screen reader support with proper `aria-live` and `aria-hidden` attributes.
-
-#### Database & Supabase
-- Zero database changes; all existing RPC calls preserved.
-- Existing statistics queries (`get_public_stats`) continue to power Slide 1 metrics.
-- No new tables or migrations required.
-
-#### Files Modified
-- `src/components/homepage/Hero.jsx` — Updated to use new carousel component; headline redesigned.
-- `src/components/homepage/useHomeNav.js` — Added `handleTakePledge` handler.
-- `src/App.jsx` — Added `/pledge` route.
-
-#### Files Created
-- `src/components/homepage/HeroMetricsCarousel.jsx` — New carousel component.
-- `src/pages/PledgePage.jsx` — Minimal placeholder page for future pledge feature.
+- **Directory ≠ Live Inventory:** The blood-bank directory lists facilities, categories, and component-capability flags. It does not provide real-time unit counts, component separation stock, or expiry data. Facility contact is required.
+- **Dataset freshness:** The dataset is static (derived from cleaned CSV sources via `scripts/`). There is no automatic live feed from government APIs or real-time hospital inventory systems.
+- **Matching is rule-based, not predictive:** Matches use blood-group compatibility, location, and reliability score — not machine-learning prediction. The term "AI matching" does not apply.
+- **No external SMS / push notification pipeline confirmed:** The `send-pledge-certificate` edge function handles email; donor-requester notification through the match system relies on the platform's internal notifications (database + UI). External SMS delivery is not configured in the visible codebase.
+- **No CAPTCHA or rate limiting currently configured:** Would be needed for public-facing pledge/registration endpoints at production scale.
+- **No sitemap / robots.txt:** Not configured.
+- **No analytics:** No Google Analytics, Plausible, or similar configured.
+- **Deployment platform:** Not specified or configured in the repository (no `netlify.toml`, `vercel.json`, `Dockerfile`, or platform-specific config).
+- **No automated CI pipeline:** Playwright is installed; no CI workflow or `playwright.config.ts` present.
+- **Some security migrations are draft:** `DRAFT_01_certificate_privacy.sql` and `DRAFT_02_pledge_security_FINAL.sql` are present but **not** applied. Do not claim they are deployed.
 
 ---
 
-### 2026-08-27 — Full Application UI/UX Redesign & Design System
-#### Added
-- Central CSS variable token system in `src/index.css` supporting light and dark themes.
-- Global navigation theme toggle on authenticated `Navbar.jsx` with active role badges.
-- Standardized `Card.jsx`, `Button.jsx`, `Badge.jsx`, `Input.jsx`, `Select.jsx`, and `ProfileEditModal.jsx`.
+## Roadmap (Supported by Project Direction)
 
-#### Changed
-- Redesigned `LoginPage.jsx` and `RegisterPage.jsx` with onboarding role selection cards.
-- Redesigned `DonorDashboardPage.jsx`, `RequesterDashboardPage.jsx`, `HospitalAdminDashboardPage.jsx`, and `SuperAdminDashboardPage.jsx` to support Light Mode and Dark Mode.
-- Refined Phase 2.5B directory-first flow with honest disclaimers and explicit city/district/state fallbacks.
+Based on explicit architecture and documentation references:
 
-#### Database
-- Zero database changes; all RPC calls (`create_blood_request`, `respond_to_match`, `mark_donation_outcome`) preserved.
+1. **Richer blood-unit / component availability data** — move from facility directory to actual inventory data (requires data source agreement and pipeline update).
+2. **Automated / daily data updates** — refresh dataset from source without manual script execution.
+3. **Improved data freshness** — closer to real-time for directory entries.
+4. **Further QA / security hardening** — concurrent multi-user tests, rate limiting, CAPTCHA evaluation.
+5. **Premium homepage visual refinements** — visual polish (supported by design-system work and homepage component updates in recent commits).
+6. **Live deployment configuration** — environment-specific CI/build deployment setup.
 
-#### Files
-- `src/index.css`
-- `src/components/common/Navbar.jsx`
-- `src/components/common/Card.jsx`
-- `src/components/common/Button.jsx`
-- `src/components/common/Badge.jsx`
-- `src/components/common/Input.jsx`
-- `src/components/common/Select.jsx`
-- `src/components/common/ProfileEditModal.jsx`
-- `src/pages/LoginPage.jsx`
-- `src/pages/RegisterPage.jsx`
-- `src/pages/HomePage.jsx`
-- `src/pages/dashboard/DonorDashboardPage.jsx`
-- `src/pages/dashboard/RequesterDashboardPage.jsx`
-- `src/pages/dashboard/HospitalAdminDashboardPage.jsx`
-- `src/pages/dashboard/SuperAdminDashboardPage.jsx`
-- `README.md`
+---
+
+## CEP Project Context
+
+- **Institution:** Pimpri Chinchwad University — Community Engineering Project (CEP).
+- **Purpose:** Demonstrate full-stack web development, database security (RLS + SECURITY DEFINER), role-based access, data pipeline (Python + static dataset), quality assurance (manual + security audit), and professional documentation.
+- **Team / members:** Not specified in repository documentation; contribution information not recorded.
+- **Project name:** LifeLink (blood donation coordination platform).
+
+---
+
+## License
+
+No `LICENSE` file exists in the repository. The project is a university CEP work; standard academic/non-commercial use applies unless explicitly licensed otherwise. If a license is added, reference it here.
+
+---
+
+## References & Verification
+
+This README was written against the current repository state (`main`, commit `68374e5` and preceding history) using:
+
+- `CLAUDE.md` (project instructions)
+- `package.json` (tech stack verification)
+- `src/App.jsx` (route verification)
+- `src/lib/supabaseClient.js` (client config)
+- `supabase/migrations/*.sql` (database schema, RLS, RPC, triggers; draft vs applied distinction verified)
+- `supabase/functions/send-pledge-certificate/index.ts` (edge function verification)
+- `src/pages/dashboard/*.jsx` (dashboard verification — super-admin workspace confirmed via direct inspection)
+- `scripts/` (data pipeline verification)
+- `data/raw/` (dataset provenance verification)
+- Existing `README.md` (corrected, not blindly copied)
+- Project QA artifacts (`PLEDGE_SECURITY_IMPLEMENTATION_REPORT.md`, `QA_SUPER_ADMIN_SECURITY_AUDIT.md`, etc.) for verified areas
+- `git log --oneline --decorate -15` and `git status`
+
+If this README conflicts with source code, **source code / database schema takes precedence.** Any unverified claims are explicitly marked as unknown / not configured.
