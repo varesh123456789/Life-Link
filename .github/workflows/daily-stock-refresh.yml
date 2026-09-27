@@ -2,31 +2,10 @@ name: Daily e-RaktKosh Stock Refresh
 
 on:
   schedule:
-    # 03:30 AM IST daily = 22:00 UTC previous day
-    # Cron format: min hour day month day-of-week
-    # e-RaktKosh daily blood bank stock updates settle overnight between 00:00 and 02:30 IST.
-    # 03:30 AM IST ensures complete daily figures during minimum server load.
     - cron: '0 22 * * *'
 
   workflow_dispatch:
-    inputs:
-      dry_run:
-        description: 'Simulate without modifying Supabase staging (Dry Run)'
-        required: false
-        type: boolean
-        default: false
-      state:
-        description: 'Target state (optional, leave empty for all states)'
-        required: false
-        type: string
-        default: ''
-      skip_validation:
-        description: 'Bypass dataset validation (EMERGENCY OVERRIDE ONLY)'
-        required: false
-        type: boolean
-        default: false
 
-# Prevent overlapping runs so two refreshes never clash
 concurrency:
   group: eraktkosh-stock-refresh
   cancel-in-progress: false
@@ -35,7 +14,7 @@ jobs:
   stock-refresh:
     name: e-RaktKosh Scrape, Validate & Refresh
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 10
 
     steps:
       - name: Checkout Repository
@@ -45,44 +24,102 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-          cache: 'pip'
 
       - name: Install Python Dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install playwright requests
-
-      - name: Install Playwright Chromium Browser
-        run: |
+          pip install playwright requests dnspython
           playwright install --with-deps chromium
 
-      - name: Run Production Stock Connector
-        env:
-          SUPABASE_URL: ${{ secrets.SUPABASE_URL || secrets.VITE_SUPABASE_URL }}
-          SUPABASE_KEY: ${{ secrets.SUPABASE_KEY || secrets.VITE_SUPABASE_ANON_KEY }}
-          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL || secrets.SUPABASE_URL }}
-          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY || secrets.SUPABASE_KEY }}
+      - name: Run Connectivity Diagnostics
         run: |
-          ARGS=""
-          if [ "${{ github.event.inputs.dry_run }}" = "true" ]; then
-            ARGS="$ARGS --dry-run"
-          fi
-          if [ -n "${{ github.event.inputs.state }}" ]; then
-            ARGS="$ARGS --state \"${{ github.event.inputs.state }}\""
-          fi
-          if [ "${{ github.event.inputs.skip_validation }}" = "true" ]; then
-            ARGS="$ARGS --skip-validation"
-          fi
+          python - << 'EOF'
+          import sys, socket, time, urllib.request, subprocess
+          from playwright.sync_api import sync_playwright
 
-          echo "Executing connector with arguments: $ARGS"
-          python scripts/run_connector.py $ARGS
+          sys.stdout.reconfigure(encoding='utf-8')
+          TARGET_HOST = "eraktkosh.in"
+          TARGET_URL = "https://eraktkosh.in/"
 
-      - name: Upload Stock Refresh Artifacts & Reports
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: eraktkosh-refresh-artifacts-${{ github.run_id }}-${{ github.run_attempt }}
-          path: |
-            blood_stock_scraped.csv
-            reports/
-          retention-days: 30
+          print("=== 1. RUNNER PUBLIC IP ===")
+          try:
+              ip = urllib.request.urlopen("https://api.ipify.org", timeout=5).read().decode().strip()
+              print(f"Runner Public IP: {ip}")
+          except Exception as e:
+              print(f"Public IP error: {e}")
+
+          print("
+=== 2. DNS RESOLUTION ===")
+          for h in ["eraktkosh.in", "www.eraktkosh.in"]:
+              try:
+                  info = socket.getaddrinfo(h, 443)
+                  ips = sorted(list(set(x[4][0] for x in info)))
+                  print(f"DNS {h} -> {ips}")
+              except Exception as e:
+                  print(f"DNS {h} error: {e}")
+
+          print("
+=== 3. TCP CONNECTIVITY (PORT 443 and 80) ===")
+          for h in ["eraktkosh.in", "www.eraktkosh.in"]:
+              for p in [443, 80]:
+                  try:
+                      for family, socktype, proto, canon, sockaddr in socket.getaddrinfo(h, p):
+                          ip = sockaddr[0]
+                          fam = "IPv4" if family == socket.AF_INET else "IPv6"
+                          s = socket.socket(family, socktype, proto)
+                          s.settimeout(5.0)
+                          t0 = time.time()
+                          try:
+                              s.connect(sockaddr)
+                              print(f"TCP {h} ({ip}:{p} {fam}): SUCCESS in {round((time.time()-t0)*1000, 1)}ms")
+                          except Exception as e:
+                              print(f"TCP {h} ({ip}:{p} {fam}): FAILED in {round((time.time()-t0)*1000, 1)}ms - {e}")
+                          finally:
+                              s.close()
+                  except Exception as e:
+                      print(f"TCP {h}:{p} error: {e}")
+
+          print("
+=== 4. CURL TESTS ===")
+          for cmd in [
+              ["curl", "-4", "-I", "--max-time", "10", "-v", "https://eraktkosh.in/"],
+              ["curl", "-6", "-I", "--max-time", "10", "-v", "https://eraktkosh.in/"],
+              ["curl", "-4", "-I", "--max-time", "10", "-v", "http://eraktkosh.in/"]
+          ]:
+              print(f"Running: {' '.join(cmd)}")
+              res = subprocess.run(cmd, capture_output=True, text=True)
+              print(f"Exit: {res.returncode}")
+              if res.stdout:
+                  print("Stdout:", res.stdout.strip()[:300])
+              if res.stderr:
+                  print("Stderr:", res.stderr.strip()[:500])
+
+          print("
+=== 5. PYTHON REQUESTS TEST ===")
+          import requests
+          for ua in ["Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36", None]:
+              try:
+                  t0 = time.time()
+                  r = requests.get(TARGET_URL, headers={"User-Agent": ua} if ua else {}, timeout=10)
+                  print(f"Requests (UA={ua}): HTTP {r.status_code} in {round(time.time()-t0, 2)}s")
+              except Exception as e:
+                  print(f"Requests (UA={ua}): FAILED: {e}")
+
+          print("
+=== 6. PLAYWRIGHT CHROMIUM NAVIGATION ===")
+          try:
+              with sync_playwright() as pw:
+                  b = pw.chromium.launch(headless=True, args=["--no-sandbox", "--disable-setuid-sandbox"])
+                  ctx = b.new_context(user_agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/124.0.0.0")
+                  page = ctx.new_page()
+                  t0 = time.time()
+                  try:
+                      resp = page.goto(TARGET_URL, timeout=15000, wait_until="domcontentloaded")
+                      print(f"Playwright: SUCCESS in {round(time.time()-t0, 2)}s, Status: {resp.status if resp else 'None'}")
+                  except Exception as e:
+                      print(f"Playwright: FAILED in {round(time.time()-t0, 2)}s: {e}")
+                  ctx.close()
+                  b.close()
+          except Exception as e:
+              print(f"Playwright launch error: {e}")
+          EOF
