@@ -2,8 +2,8 @@
 
 > **LifeLink connects blood donors, requesters, blood-camp organizers, and platform administrators through a verified national blood-bank directory, real-time request matching, donation camps, pledge certificates, and role-secured dashboards — all backed by PostgreSQL with Row-Level Security.**
 
-**Status:** Implementation-complete (core flows verified via QA / manual review).  
-**Project:** Pimpri Chinchwad University — Community Engineering Project (CEP).  
+**Status:** Implementation-complete (core flows verified via QA / manual review).
+**Project:** Pimpri Chinchwad University — Community Engineering Project (CEP).
 **Stack:** React 18 + Vite + Tailwind CSS + Supabase (PostgreSQL + Auth + Edge Functions).
 
 ---
@@ -26,9 +26,9 @@ The platform also supports public **pledge certificates** (no auth required), **
 ### Authentication & Roles (`src/context/AuthContext.jsx`, `ProtectedRoute.jsx`)
 - **Supabase Auth** (email/password) with session persistence, token refresh, and redirect handling.
 - **Four implemented roles:** `donor`, `requester`, `organizer`, `super_admin`.
-- **Role-guarded routes:** `/dashboard/donor`, `/dashboard/requester`, `/dashboard/super-admin`, and `/dashboard/organizer` (any authenticated user with camp management context).
+- **Role-guarded routes:** `/dashboard/donor`, `/dashboard/requester`, `/dashboard/super-admin`, and `/dashboard/organizer` (any authenticated user).
 - **No self-registration for `super_admin`.**
-- **No `hospital_admin` role** — intentionally removed from architecture (documented in prior documentation; not present in routes or roles).
+- **No `hospital_admin` role** — intentionally removed from architecture.
 
 ### Blood Requests (`requests`, `matches`, `donations` tables + RLS)
 - Request creation with blood group, required units, urgency level, destination facility, and requester identity.
@@ -54,13 +54,12 @@ The platform also supports public **pledge certificates** (no auth required), **
 - Outcome recording (`fulfilled` / `no_show`), which updates reliability scores.
 - Historical request status.
 
-### Blood Bank Directory (`blood_banks` dataset + Super Admin directory workspace)
-- **National directory:** 4,000+ verified blood-bank facility records across India.
-- Filterable by state, city, district, category, and component-capability (`component_enabled`).
+### Blood Bank Directory (`/directory` — public)
+- **National directory:** 4,615 verified blood-bank facility records across India (static JSON: `public/data/blood_banks.json`).
+- Filterable by state, city, district, category, and component-capability.
 - Search by facility name, location, district, state, or pincode.
 - Pagination, reset filters, and responsive table view.
-- **Super Admin workspace (verified):** directory management with stats (total facilities, component-capable count) and full filter/search.
-- **Data provenance:** derived from e-RaktKosh-derived dataset; enriched via Python pipeline (`scripts/`); static JSON dataset served to frontend.
+- Data provenance: derived from e-RaktKosh-derived dataset; enriched via Python pipeline (`scripts/`); static JSON dataset served to frontend.
 
 > **Important:** This is a *directory*, not a live inventory system. Facility-level blood-unit/component quantity data is **not** currently available.
 
@@ -128,7 +127,7 @@ Python enrichment / geocoding pipeline (scripts/)
 | **State / context** | React Context (Auth, Theme, Toast) | No external state library |
 | **Backend / DB** | Supabase JS 2.45.0 | Auth, RLS, RPC, Edge Functions |
 | **Geography / data** | d3-geo 3.1.1 | India geo visualization (optional features) |
-| **Testing / QA** | @playwright/test 1.63.0 | Installed; not configured as CI pipeline in repo |
+| **Testing / QA** | @playwright/test 1.63.0 | Installed; QA harness in `qa8-temp/` (not CI) |
 
 ---
 
@@ -144,7 +143,7 @@ Python enrichment / geocoding pipeline (scripts/)
 | `pledges` | Public pledge records | RLS (public insert/read, no update/delete); certificate sequence; `create_pledge` RPC |
 | `blood_camps` | Camp listings | Owner-organizer enforcement (`blood_camps_owner_organizer`); status machine (`camp_status_machine`); verification (`camp_verification_super_admin`); registration rules (`camp_registration_rules`) |
 | `camp_registrations` | Camp sign-ups | Donor-only registration behavior; count tracking |
-| `blood_banks` (dataset / directory) | Facility directory | Static dataset; 4,000+ records; filter/search via frontend |
+| `blood_banks` (dataset / directory) | Facility directory | Static JSON dataset (4,615 records); filter/search via frontend |
 
 **Core security boundary:** PostgreSQL RLS policies apply to every table. Client-side checks (`ProtectedRoute`, role checks in components) only control UI rendering; they do not authorize data access.
 
@@ -158,7 +157,7 @@ Python enrichment / geocoding pipeline (scripts/)
 - **SECURITY DEFINER RPCs:** `create_pledge` (atomic insert with server-generated cert number and token), `validate_email_token` (atomic consumption), `respond_to_match` / donation outcome fixes.
 - **Triggers / immutable rules:** `trg_camp_verified_immutable_organizer`, `camp_status_machine`, `camp_verified_immutable_organizer`.
 - **Public anon key:** `VITE_SUPABASE_ANON_KEY` is expected frontend configuration (safe — it only reaches RLS-protected endpoints; service-role secrets must remain server-side and never be exposed to browser).
-- **Corrective security migrations (APPLIED — not draft; verified in `supabase/migrations/`):**
+- **Corrective security migrations (APPLIED — verified in `supabase/migrations/`):**
   - `202609150001_users_role_model_cleanup.sql`
   - `202609150002_users_protect_system_columns.sql`
   - `202609150003_donor_profiles_protect_system_columns.sql`
@@ -178,6 +177,8 @@ Python enrichment / geocoding pipeline (scripts/)
   - `fix_requester_donor_visibility.sql`
   - `fix_signup_role_and_profile_injection.sql`
   - `fix_users_role_self_escalation.sql`
+  - `remediate_pledge_01_drop_public_select.sql`
+  - `remediate_pledge_02_protections.sql`
 - **DRAFT / NOT DEPLOYED (must not be claimed as applied):**
   - `DRAFT_01_certificate_privacy.sql`
   - `DRAFT_02_pledge_security_FINAL.sql`
@@ -185,7 +186,7 @@ Python enrichment / geocoding pipeline (scripts/)
 
 ---
 
-## Blood Bank Data Pipeline (`scripts/` + `data/`)
+## Blood Bank Data Pipeline (`scripts/` + `data/` + `public/data/`)
 
 The directory dataset is **not** a live government API feed. It is derived from the e-RaktKosh-derived dataset and processed through a Python pipeline:
 
@@ -194,8 +195,9 @@ The directory dataset is **not** a live government API feed. It is derived from 
 - `scripts/geocode_blood_banks.py` — geocodes locations.
 - `scripts/merge_missing_states.py` — merges state-level gaps.
 - `scripts/inspect_legacy.py` — legacy data inspection.
-- `scripts/seed/` — seed files (e.g., `seed_blood_banks.csv`).
+- `scripts/seed/` — seed files (e.g., `seed_blood_banks.csv`, `seed_blood_banks.sql`).
 - `data/raw/` — cleaned source CSVs (`blood_center_directory_cleaned-Blood Center Directory.csv`, `blood_center_directory_cleaned-Source Data.csv`).
+- `public/data/blood_banks.json` — 4,615 records served to frontend (static).
 
 **Future direction (supported by project documentation and architecture):** expand from facility listings toward actual blood-unit/component availability data, with automated / daily updates and improved freshness. **Not yet implemented.**
 
@@ -214,31 +216,35 @@ The directory dataset is **not** a live government API feed. It is derived from 
 │   │   ├── ThemeContext.jsx    # Light/dark theme
 │   │   └── ToastContext.jsx    # Toast notifications
 │   ├── components/
-│   │   ├── auth/               # ProtectedRoute, registration forms
-│   │   ├── common/             # SkipToContent, ToastContainer, BackToTop, PrivacyNotice
-│   │   ├── homepage/           # Hero, metrics, services, tabs, footer, nav
-│   │   └── pledge/             # PledgeFormMultiStep, CertificatePage
-│   └── pages/
-│       ├── HomePage.jsx
-│       ├── LoginPage.jsx
-│       ├── RegisterPage.jsx
-│       ├── PledgePage.jsx
-│       ├── BloodCampsPage.jsx
-│       ├── PrivacyPage.jsx
-│       ├── TermsPage.jsx
-│       ├── StyleGuide.jsx
-│       └── dashboard/
-│           ├── DonorDashboardPage.jsx
-│           ├── RequesterDashboardPage.jsx
-│           ├── OrganizerDashboardPage.jsx
-│           └── SuperAdminDashboardPage.jsx
+│   │   ├── auth/               # ProtectedRoute, DonorRegistrationForm, RequesterRegistrationForm
+│   │   ├── common/             # SkipToContent, ToastContainer, BackToTop, PrivacyNotice, Navbar, Modal, Badge, Button, Input, Select, Spinner, SkeletonLoader, EmptyState, ErrorBoundary, CopyButton, Callout, Card, ProfileEditModal
+│   │   ├── homepage/           # Hero, HeroMetricsCarousel, ServicesSection, ServicesTabs, FAQSection, TrustSection, FinalCTA, NetworkSection, BloodCompatibility, HomeFooter, HomeNav, useHomeNav
+│   │   └── pledge/             # PledgeForm, PledgeFormMultiStep, CertificatePage
+│   ├── pages/
+│   │   ├── HomePage.jsx
+│   │   ├── LoginPage.jsx
+│   │   ├── RegisterPage.jsx
+│   │   ├── PledgePage.jsx
+│   │   ├── BloodCampsPage.jsx
+│   │   ├── BloodBankDirectoryPage.jsx   # /directory (public)
+│   │   ├── PrivacyPage.jsx
+│   │   ├── TermsPage.jsx
+│   │   ├── StyleGuide.jsx
+│   │   └── dashboard/
+│   │       ├── DonorDashboardPage.jsx
+│   │       ├── RequesterDashboardPage.jsx
+│   │       ├── OrganizerDashboardPage.jsx
+│   │       └── SuperAdminDashboardPage.jsx
+│   ├── utils/                  # ageCalculator, bloodGroups, cities, indianStatesDistricts, reliability
+│   └── data/                   # indiaStatesGeo.js
 ├── supabase/
-│   ├── migrations/             # SQL migrations (24 files; see Security section)
+│   ├── migrations/             # SQL migrations (25 files; see Security section)
 │   └── functions/
 │       └── send-pledge-certificate/
 │           └── index.ts        # Deno Edge Function: token-validated email
 ├── public/
-│   └── data/                   # Static JSON dataset (blood bank directory)
+│   └── data/
+│       └── blood_banks.json    # 4,615 facility records (static dataset)
 ├── data/
 │   └── raw/                    # Source CSVs
 ├── scripts/                    # Python data pipeline + seed
@@ -260,11 +266,12 @@ The directory dataset is **not** a live government API feed. It is derived from 
 | `/privacy` | Public | PrivacyPage |
 | `/terms` | Public | TermsPage |
 | `/blood-camps` | Public | BloodCampsPage (discover camps) |
-| `/style-guide` | Auth-gated | Design system reference |
+| `/directory` | Public | BloodBankDirectoryPage (directory search/filter) |
+| `/style-guide` | Public | StyleGuide (design system reference) |
 | `/dashboard/donor` | `role="donor"` | DonorDashboardPage |
 | `/dashboard/requester` | `role="requester"` | RequesterDashboardPage |
 | `/dashboard/super-admin` | `role="super_admin"` | SuperAdminDashboardPage |
-| `/dashboard/organizer` | Auth required | OrganizerDashboardPage (any authenticated with camp management) |
+| `/dashboard/organizer` | Auth required | OrganizerDashboardPage (any authenticated user) |
 | `*` | — | Redirect to `/` |
 
 ---
@@ -296,7 +303,7 @@ npm install
 ### Running
 
 ```bash
-npm run dev     # Vite dev server (default localhost:3000 or similar)
+npm run dev     # Vite dev server (default localhost:5173)
 npm run build   # Production static build → dist/
 npm run preview # Preview production build locally
 ```
@@ -325,7 +332,7 @@ The project has undergone substantial manual and security-focused QA. Verified a
 **Not executed / blocked / requires live session:**
 - Concurrent multi-user stress tests (require live authenticated sessions across roles).
 - Full end-to-end donation-flow with real-time donor notification and external SMS/email delivery (depends on live Supabase project configuration and external email provider).
-- Automated CI test pipeline (`@playwright/test` is installed; no `playwright.config.*` or CI workflow defined in repo).
+- Automated CI test pipeline (`@playwright/test` is installed; QA harness in `qa8-temp/` is a local test runner, not a CI pipeline — no `playwright.config.*` or CI workflow in repo root).
 - CAPTCHA / rate-limiting: not configured (mentioned as potential future hardening).
 
 ---
@@ -339,7 +346,7 @@ The project has undergone substantial manual and security-focused QA. Verified a
 - [x] Blood request creation + lifecycle + outcome recording
 - [x] Blood matching with compatibility, location, reliability ranking
 - [x] Donor response + donation outcome updates
-- [x] Blood bank directory (4,000+ facilities; filter/search/pagination)
+- [x] Blood bank directory (4,615 facilities; filter/search/pagination at `/directory`)
 - [x] Blood camps (discovery, organizer management, super-admin verification, registration counts)
 - [x] Public pledge form + server-generated certificates + one-time email tokens
 - [x] Homepage with metrics, navigation, privacy/terms pages
@@ -354,6 +361,18 @@ The project has undergone substantial manual and security-focused QA. Verified a
 
 ---
 
+## e-RaktKosh Blood Stock Connector & Daily Refresh
+
+LifeLink includes an automated, production-safe daily stock ingestion pipeline connecting national e-RaktKosh stock figures to Supabase `blood_stock_import_staging`.
+
+- **Pipeline Architecture:** Scrape (`scripts/scrape_eraktkosh.py`) → Safety Guard Validation (`scripts/validate_stock.py`) → Staging Import (`scripts/import_staging.py`) → Post-Import Verification (`scripts/verify_staging.py`).
+- **Safety Guard:** Enforces strict validation thresholds (>= 30 states, >= 3,000 banks, >= 75,000 stock rows, max 20% drop from live DB). Destructive staging replacement is **aborted** if validation fails, keeping existing stock data 100% untouched.
+- **Daily Automation:** Scheduled via GitHub Actions (`.github/workflows/daily-stock-refresh.yml`) daily at 03:30 AM IST (22:00 UTC). Supports manual testing via `workflow_dispatch`.
+- **Run Monitoring:** Generates run records (`reports/latest_run.json`), outputs markdown summaries to `$GITHUB_STEP_SUMMARY`, and uploads workflow artifacts.
+- **Full Documentation:** See [docs/ERAKTKOSH_STOCK_CONNECTOR.md](file:///d:/CEP/CEP/lifelink-app/docs/ERAKTKOSH_STOCK_CONNECTOR.md) for architecture details, validation thresholds, GitHub secrets, and recovery instructions.
+
+---
+
 ## Known Limitations & Honest Disclosures
 
 - **Directory ≠ Live Inventory:** The blood-bank directory lists facilities, categories, and component-capability flags. It does not provide real-time unit counts, component separation stock, or expiry data. Facility contact is required.
@@ -364,7 +383,7 @@ The project has undergone substantial manual and security-focused QA. Verified a
 - **No sitemap / robots.txt:** Not configured.
 - **No analytics:** No Google Analytics, Plausible, or similar configured.
 - **Deployment platform:** Not specified or configured in the repository (no `netlify.toml`, `vercel.json`, `Dockerfile`, or platform-specific config).
-- **No automated CI pipeline:** Playwright is installed; no CI workflow or `playwright.config.ts` present.
+- **No automated CI pipeline:** Playwright is installed; QA harness is in `qa8-temp/` (local use only); no CI workflow or `playwright.config.*` in repo root.
 - **Some security migrations are draft:** `DRAFT_01_certificate_privacy.sql` and `DRAFT_02_pledge_security_FINAL.sql` are present but **not** applied. Do not claim they are deployed.
 
 ---
@@ -399,7 +418,7 @@ No `LICENSE` file exists in the repository. The project is a university CEP work
 
 ## References & Verification
 
-This README was written against the current repository state (`main`, commit `68374e5` and preceding history) using:
+This README was written against the current repository state (`main`) using:
 
 - `CLAUDE.md` (project instructions)
 - `package.json` (tech stack verification)
@@ -410,6 +429,7 @@ This README was written against the current repository state (`main`, commit `68
 - `src/pages/dashboard/*.jsx` (dashboard verification — super-admin workspace confirmed via direct inspection)
 - `scripts/` (data pipeline verification)
 - `data/raw/` (dataset provenance verification)
+- `public/data/blood_banks.json` (directory record count verified: 4,615)
 - Existing `README.md` (corrected, not blindly copied)
 - Project QA artifacts (`PLEDGE_SECURITY_IMPLEMENTATION_REPORT.md`, `QA_SUPER_ADMIN_SECURITY_AUDIT.md`, etc.) for verified areas
 - `git log --oneline --decorate -15` and `git status`
