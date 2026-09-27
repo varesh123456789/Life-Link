@@ -5,6 +5,22 @@ on:
     - cron: '0 22 * * *'
 
   workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Simulate without modifying Supabase staging'
+        required: false
+        type: boolean
+        default: false
+      state:
+        description: 'Target state'
+        required: false
+        type: string
+        default: ''
+      skip_validation:
+        description: 'Bypass dataset validation'
+        required: false
+        type: boolean
+        default: false
 
 concurrency:
   group: eraktkosh-stock-refresh
@@ -31,7 +47,7 @@ jobs:
           pip install playwright requests dnspython
           playwright install --with-deps chromium
 
-      - name: Run Connectivity Diagnostics
+      - name: Runner Network and Connectivity Diagnostics
         run: |
           python - << 'EOF'
           import sys, socket, time, urllib.request, subprocess
