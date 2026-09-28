@@ -108,7 +108,35 @@ OUTPUT_COLUMNS = [
     "stock_count", "last_updated", "scraped_at",
 ]
 
+# --- Network Failure Exception ------------------------------------------------
+
+class NetworkFailure(Exception):
+    """Raised when e-RaktKosh is unreachable after all pre-flight retry attempts."""
+    pass
+
+
 # --- Helpers -------------------------------------------------------------------
+
+def check_connectivity(page, max_retries: int = 3, base_delay: int = 5) -> bool:
+    """Pre-flight check: can we reach the e-RaktKosh landing page?
+
+    Retries with exponential backoff (5s, 10s, 20s).
+    Returns True on first successful navigation, False after all retries.
+    """
+    for attempt in range(1, max_retries + 1):
+        try:
+            page.goto(BASE_URL, timeout=30000, wait_until="domcontentloaded")
+            print(f"  Connectivity check: e-RaktKosh reachable (attempt {attempt}/{max_retries})", flush=True)
+            return True
+        except Exception as e:
+            wait_time = base_delay * (2 ** (attempt - 1))
+            print(f"  Connectivity check attempt {attempt}/{max_retries} failed: {e}", flush=True)
+            if attempt < max_retries:
+                print(f"  Retrying in {wait_time}s...", flush=True)
+                page.wait_for_timeout(wait_time * 1000)
+    print("  Connectivity check: all retries exhausted.", flush=True)
+    return False
+
 
 def make_bank_id(state: str, name: str, address: str) -> str:
     """Deterministic SHA-256 bank_id from (state, name, address)."""
@@ -326,6 +354,18 @@ def scrape_eraktkosh(
         )
         page = context.new_page()
 
+        # Pre-flight connectivity check before entering the state loop
+        if not check_connectivity(page):
+            print(
+                "CRITICAL: e-RaktKosh pre-flight connectivity check failed "
+                "after 3 retries. Aborting scrape to avoid wasting time on "
+                "37 unreachable states.",
+                file=sys.stderr,
+            )
+            context.close()
+            browser.close()
+            raise NetworkFailure("e-RaktKosh unreachable after 3 retries")
+
         with open(out_path, "w", newline="", encoding="utf-8") as fh:
             writer = csv.DictWriter(fh, fieldnames=OUTPUT_COLUMNS)
             writer.writeheader()
@@ -356,7 +396,11 @@ def main() -> None:
                         help="Run browser headless (default: True)")
     args = parser.parse_args()
 
-    n = scrape_eraktkosh(Path(args.out), target_states=args.state, headless=args.headless)
+    try:
+        n = scrape_eraktkosh(Path(args.out), target_states=args.state, headless=args.headless)
+    except NetworkFailure:
+        # Pre-flight connectivity failure — distinct from scraper completion
+        sys.exit(3)
     sys.exit(0 if n >= 0 else 1)
 
 

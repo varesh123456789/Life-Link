@@ -117,7 +117,14 @@ def publish_github_step_summary(run_data: dict) -> None:
         return
 
     status = run_data.get("status", "UNKNOWN")
-    icon = "✅" if status == "SUCCESS" else ("⚠️" if status.startswith("REJECTED") else "❌")
+    if status == "SUCCESS":
+        icon = "✅"
+    elif status == "FAILED_SCRAPE_NETWORK":
+        icon = "🔌"
+    elif status.startswith("REJECTED"):
+        icon = "⚠️"
+    else:
+        icon = "❌"
     run_id = run_data.get("run_id")
     started = run_data.get("started_at")
     finished = run_data.get("finished_at")
@@ -269,8 +276,18 @@ def main() -> None:
             finish_time = datetime.now(timezone.utc)
             run_record["finished_at"] = finish_time.isoformat()
             run_record["duration_seconds"] = (finish_time - start_time).total_seconds()
-            run_record["status"] = "FAILED_SCRAPE"
-            run_record["failure_reason"] = f"Scraper process exited with code {rc}"
+
+            # Exit code 3 = pre-flight e-RaktKosh connectivity failure after all retries
+            if rc == 3:
+                run_record["status"] = "FAILED_SCRAPE_NETWORK"
+                run_record["failure_reason"] = (
+                    "e-RaktKosh pre-flight connectivity check failed after 3 retries "
+                    "(exponential backoff). Upstream site unreachable — scraper aborted "
+                    "before entering the 37-state loop."
+                )
+            else:
+                run_record["status"] = "FAILED_SCRAPE"
+                run_record["failure_reason"] = f"Scraper process exited with code {rc}"
             write_run_record(run_record)
             publish_github_step_summary(run_record)
             sys.exit(rc if rc != 0 else 1)

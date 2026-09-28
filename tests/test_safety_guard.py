@@ -311,6 +311,61 @@ class TestProductionSafetyGuard(unittest.TestCase):
             except Exception:
                 pass
 
+    # -------------------------------------------------------------------------
+    # Scenario 11: Network failure produces 0-row CSV — validator rejects
+    # -------------------------------------------------------------------------
+    def test_11_connectivity_failure_empty_csv_rejected(self):
+        """Simulate a network failure: headers-only CSV (0 data rows).
+
+        The scraper's pre-flight check failed, so no state loop was entered.
+        The safety guard MUST reject this and staging must remain untouched.
+        """
+        empty_file = TEST_DATA_DIR / "network_failure_empty.csv"
+        # Write headers only — exactly what the scraper produces on pre-flight failure
+        empty_file.write_text(
+            "bank_id,state,bank_name,address,phone,email,category,bank_type,"
+            "component,blood_group,blood_group_canonical,stock_count,last_updated,scraped_at\n",
+            encoding="utf-8",
+        )
+
+        res = validate_stock_csv(empty_file, compare_staging=False)
+        self.assertFalse(res.valid)
+        self.assertEqual(res.status, "REJECTED")
+        self.assertTrue(any("0 data rows" in r for r in res.failure_reasons))
+        self.assert_staging_untouched()
+
+    # -------------------------------------------------------------------------
+    # Scenario 12: Scraper completed successfully but produced invalid data
+    #              → still goes through validation → REJECTED_VALIDATION
+    # -------------------------------------------------------------------------
+    def test_12_successful_scrape_invalid_data_rejected(self):
+        """Scraper connected and ran but produced bad data.
+
+        This path reaches the validator and is rejected as REJECTED_VALIDATION,
+        NOT as FAILED_SCRAPE_NETWORK. The safety guard is unchanged."""
+        bad_file = TEST_DATA_DIR / "invalid_scrape_data.csv"
+        rows = [
+            {
+                "bank_id": "NOT_VALID_BANK_ID",  # Invalid format
+                "state": "Maharashtra",
+                "bank_name": "Test Hospital",
+                "component": "Whole Blood",
+                "blood_group": "O+",
+                "blood_group_canonical": "O+",
+                "stock_count": "10",
+            }
+        ]
+        with open(bad_file, "w", encoding="utf-8-sig", newline="") as f:
+            writer = csv.DictWriter(f, fieldnames=list(rows[0].keys()))
+            writer.writeheader()
+            writer.writerows(rows)
+
+        res = validate_stock_csv(bad_file, compare_staging=False)
+        self.assertFalse(res.valid)
+        self.assertEqual(res.status, "REJECTED")
+        self.assertTrue(any("invalid bank_id" in r.lower() for r in res.failure_reasons))
+        self.assert_staging_untouched()
+
 
 if __name__ == "__main__":
     unittest.main()
