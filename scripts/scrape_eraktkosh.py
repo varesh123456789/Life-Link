@@ -1,8 +1,11 @@
 """
-e-RaktKosh Blood Stock Scraper
-===============================
-Scrapes blood stock availability from https://eraktkosh.in using Playwright
-and outputs a CSV matching the blood_stock_import_staging schema.
+e-RaktKosh Blood Stock Connector
+=================================
+Fetches blood stock availability from the official Ministry of Health and
+Family Welfare (MoHFW) e-RaktKosh portal API:
+https://eraktkosh.mohfw.gov.in/eraktkoshPortal/eraktkosh/blood-availability
+
+Outputs a CSV matching the blood_stock_import_staging schema.
 
 Output CSV columns:
   bank_id, state, bank_name, address, phone, email,
@@ -10,16 +13,17 @@ Output CSV columns:
   stock_count, last_updated, scraped_at
 
 Bank IDs are deterministic SHA-256 hashes: bank_<hex16> derived from
-  (state, bank_name, address_prefix).  This guarantees the same bank
-  produces the same bank_id across scrape runs so that stock_bank_mapping
+  (state, bank_name, address_prefix). This guarantees the same bank
+  produces the same bank_id across runs so that stock_bank_mapping
   joins remain stable.
 
 Usage:
-  python scripts/scrape_eraktkosh.py [--out PATH] [--state "State Name"] [--headless]
+  python scripts/scrape_eraktkosh.py [--out PATH] [--state "State Name"] [--no-headless]
 
-Requirements:
-  pip install playwright
-  playwright install chromium
+Exit Codes:
+  0: Success (all or acceptable partial scrape completed, CSV written)
+  1: Unexpected or system failure
+  3: Upstream e-RaktKosh network / connectivity failure (NetworkFailure)
 """
 
 from __future__ import annotations
@@ -30,32 +34,59 @@ import hashlib
 import json
 import re
 import sys
+import time
+import urllib.error
+import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
 
-try:
-    from playwright.sync_api import sync_playwright, TimeoutError as PWTimeout
-except ImportError:
-    print("ERROR: playwright not installed. Run: python -m pip install playwright && playwright install chromium", file=sys.stderr)
-    sys.exit(1)
+# --- Constants & Endpoints -----------------------------------------------------
 
-# --- Constants -----------------------------------------------------------------
-BASE_URL = "https://eraktkosh.in"
-SEARCH_URL = f"{BASE_URL}/BLDAHIMS/bloodbank/transactions/hsbctransaction.cnt"
+PORTAL_URL = "https://eraktkosh.mohfw.gov.in/eraktkoshPortal/"
+API_URL = "https://eraktkosh.mohfw.gov.in/eraktkoshPortal/eraktkosh/blood-availability"
 
-# All 36 Indian states/UTs used by e-RaktKosh
-ALL_STATES = [
-    "Andaman and Nicobar Islands", "Andhra Pradesh", "Arunachal Pradesh",
-    "Assam", "Bihar", "Chandigarh", "Chhattisgarh",
-    "Dadra And Nagar Haveli", "Daman and Diu", "Delhi",
-    "Goa", "Gujarat", "Haryana", "Himachal Pradesh",
-    "Jammu And Kashmir", "Jharkhand", "Karnataka", "Kerala",
-    "Ladakh", "Lakshadweep", "Madhya Pradesh", "Maharashtra",
-    "Manipur", "Meghalaya", "Mizoram", "Nagaland",
-    "Odisha", "Puducherry", "Punjab", "Rajasthan",
-    "Sikkim", "Tamil Nadu", "Telangana", "Tripura",
-    "Uttar Pradesh", "Uttarakhand", "West Bengal",
+# All 36 Indian states/UTs mapped to official MoHFW portal codes
+STATE_CODE_MAPPING: list[tuple[str, str]] = [
+    ("Andaman and Nicobar Islands", "35"),
+    ("Andhra Pradesh", "28"),
+    ("Arunachal Pradesh", "12"),
+    ("Assam", "18"),
+    ("Bihar", "10"),
+    ("Chandigarh", "94"),
+    ("Chhattisgarh", "22"),
+    ("Dadra And Nagar Haveli", "25"),
+    ("Daman and Diu", "25"),
+    ("Delhi", "97"),
+    ("Goa", "30"),
+    ("Gujarat", "24"),
+    ("Haryana", "96"),
+    ("Himachal Pradesh", "92"),
+    ("Jammu And Kashmir", "91"),
+    ("Jharkhand", "20"),
+    ("Karnataka", "29"),
+    ("Kerala", "32"),
+    ("Ladakh", "37"),
+    ("Lakshadweep", "31"),
+    ("Madhya Pradesh", "23"),
+    ("Maharashtra", "27"),
+    ("Manipur", "14"),
+    ("Meghalaya", "17"),
+    ("Mizoram", "15"),
+    ("Nagaland", "13"),
+    ("Odisha", "21"),
+    ("Puducherry", "34"),
+    ("Punjab", "93"),
+    ("Rajasthan", "98"),
+    ("Sikkim", "11"),
+    ("Tamil Nadu", "33"),
+    ("Telangana", "36"),
+    ("Tripura", "16"),
+    ("Uttar Pradesh", "99"),
+    ("Uttarakhand", "95"),
+    ("West Bengal", "19"),
 ]
+
+STATE_TO_CODE: dict[str, str] = dict(STATE_CODE_MAPPING)
 
 BLOOD_GROUP_CANONICAL: dict[str, str] = {
     "a+ve": "A+", "a+": "A+", "a positive": "A+",
@@ -69,7 +100,7 @@ BLOOD_GROUP_CANONICAL: dict[str, str] = {
     "oh-ve": "Oh-", "oh+ve": "Oh+", "oh+": "Oh+", "oh-": "Oh-",
 }
 
-COMPONENT_CANONICAL = {
+COMPONENT_CANONICAL: dict[str, str] = {
     "whole blood": "Whole Blood",
     "wb": "Whole Blood",
     "packed red blood cells": "Packed Red Blood Cells",
@@ -81,6 +112,7 @@ COMPONENT_CANONICAL = {
     "platelets": "Platelet Concentrate",
     "plt": "Platelet Concentrate",
     "single donor platelets": "Single Donor Platelets",
+    "single donor platelet": "Single Donor Platelets",
     "sdp": "Single Donor Platelets",
     "cryoprecipitate": "Cryoprecipitate",
     "cryo": "Cryoprecipitate",
@@ -88,9 +120,10 @@ COMPONENT_CANONICAL = {
     "random donor platelets": "Random Donor Platelets",
     "rdp": "Random Donor Platelets",
     "leukoreduced rbc": "Leukoreduced RBC",
+    "plasma": "Plasma",
 }
 
-CATEGORY_CANONICAL = {
+CATEGORY_CANONICAL: dict[str, str] = {
     "government": "Government",
     "govt": "Government",
     "govt.": "Government",
@@ -108,32 +141,46 @@ OUTPUT_COLUMNS = [
     "stock_count", "last_updated", "scraped_at",
 ]
 
-# --- Network Failure Exception ------------------------------------------------
+DEFAULT_USER_AGENT = (
+    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+    "AppleWebKit/537.36 (KHTML, like Gecko) "
+    "Chrome/124.0.0.0 Safari/537.36"
+)
+
+
+# --- Network Failure Exception -------------------------------------------------
 
 class NetworkFailure(Exception):
-    """Raised when e-RaktKosh is unreachable after all pre-flight retry attempts."""
+    """Raised when e-RaktKosh API is unreachable after all pre-flight retry attempts."""
     pass
 
 
 # --- Helpers -------------------------------------------------------------------
 
-def check_connectivity(page, max_retries: int = 3, base_delay: int = 5) -> bool:
-    """Pre-flight check: can we reach the e-RaktKosh landing page?
+def check_connectivity(max_retries: int = 3, base_delay: int = 5) -> bool:
+    """Pre-flight check: can we reach the e-RaktKosh portal / blood availability API?
 
     Retries with exponential backoff (5s, 10s, 20s).
-    Returns True on first successful navigation, False after all retries.
+    Returns True on first successful response, False after all retries.
     """
+    check_url = f"{API_URL}?stateCode=97"
     for attempt in range(1, max_retries + 1):
         try:
-            page.goto(BASE_URL, timeout=30000, wait_until="domcontentloaded")
-            print(f"  Connectivity check: e-RaktKosh reachable (attempt {attempt}/{max_retries})", flush=True)
-            return True
+            req = urllib.request.Request(
+                check_url,
+                headers={"User-Agent": DEFAULT_USER_AGENT, "Accept": "application/json"},
+            )
+            with urllib.request.urlopen(req, timeout=15) as resp:
+                if resp.status == 200:
+                    print(f"  Connectivity check: e-RaktKosh API reachable (attempt {attempt}/{max_retries})", flush=True)
+                    return True
         except Exception as e:
             wait_time = base_delay * (2 ** (attempt - 1))
             print(f"  Connectivity check attempt {attempt}/{max_retries} failed: {e}", flush=True)
             if attempt < max_retries:
                 print(f"  Retrying in {wait_time}s...", flush=True)
-                page.wait_for_timeout(wait_time * 1000)
+                time.sleep(wait_time)
+
     print("  Connectivity check: all retries exhausted.", flush=True)
     return False
 
@@ -150,7 +197,7 @@ def make_bank_id(state: str, name: str, address: str) -> str:
 
 
 def canonical_blood_group(raw: str) -> str:
-    key = raw.strip().lower().replace("\\u2212", "-").replace("\\u2013", "-")
+    key = raw.strip().lower().replace("\u2212", "-").replace("\u2013", "-").replace(" ", "")
     return BLOOD_GROUP_CANONICAL.get(key, raw.strip())
 
 
@@ -171,236 +218,242 @@ def now_iso() -> str:
     return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S")
 
 
-# --- Scraper -------------------------------------------------------------------
+def parse_contact(contact_str: str) -> tuple[str, str]:
+    """Extract phone and email from hospital contact string."""
+    phone = ""
+    email = ""
+    if not contact_str:
+        return "", ""
 
-def parse_stock_table(page, state: str, scraped_at: str) -> list[dict]:
-    """Parse the blood stock table on the current page into row dicts."""
-    rows = []
-    try:
-        page.wait_for_selector("table", timeout=15000)
-    except PWTimeout:
-        return rows
+    p_match = re.search(r"Phone:\s*([^,]+)", contact_str, re.IGNORECASE)
+    if p_match:
+        phone = re.sub(r"[^\d+\-,]", "", p_match.group(1)).strip(",-")
+    else:
+        nums = re.findall(r"(?:\+?91[\s-]?)?[6-9]\d{9}|(?:\d{2,5}[\s-]?)?\d{6,8}", contact_str)
+        if nums:
+            phone = nums[0]
 
-    data = page.evaluate("""() => {
-        const result = [];
-        const tables = document.querySelectorAll('table');
-        tables.forEach(tbl => {
-            const rows = tbl.querySelectorAll('tr');
-            rows.forEach(tr => {
-                const cells = Array.from(tr.querySelectorAll('td,th')).map(c => c.innerText.trim());
-                if (cells.length >= 5) result.push(cells);
-            });
-        });
-        return result;
-    }""")
+    e_match = re.search(r"Email:\s*([^,]+)", contact_str, re.IGNORECASE)
+    if e_match:
+        email = e_match.group(1).strip().lower()
+    else:
+        emails = re.findall(r"[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}", contact_str)
+        if emails:
+            email = emails[0].lower()
 
-    header_idx = -1
-    header = []
-    for i, row in enumerate(data):
-        joined = " ".join(row).lower()
-        if any(k in joined for k in ["blood group", "blood bank", "component", "stock"]):
-            header_idx = i
-            header = [c.lower() for c in row]
-            break
+    return phone, email
 
-    if header_idx < 0:
-        return rows
 
-    def col(name: str) -> int:
-        for j, h in enumerate(header):
-            if name in h:
-                return j
-        return -1
-
-    col_bank = col("blood bank")
-    col_addr = col("address")
-    col_phone = col("phone")
-    col_email = col("email")
-    col_cat = col("category")
-    col_comp = col("component")
-    col_grp = col("blood group")
-    col_count = col("stock")
-    col_updated = col("last updated") if col("last updated") >= 0 else col("updated")
-
-    for row in data[header_idx + 1:]:
-        if not row:
+def parse_qty_string(qty_str: str) -> dict[str, int]:
+    """Parse comma-separated blood group quantities like 'B-Ve : 1, AB+Ve : 1'."""
+    res: dict[str, int] = {}
+    if not qty_str:
+        return res
+    for part in qty_str.split(","):
+        part = part.strip()
+        if not part or ":" not in part:
             continue
-        max_needed = max(c for c in [col_bank, col_comp, col_grp, col_count] if c >= 0)
-        if len(row) < max_needed + 1:
-            continue
+        grp, _, qty = part.partition(":")
+        grp = grp.strip()
+        digits = re.sub(r"[^\d]", "", qty.strip())
+        if grp and digits.isdigit():
+            res[grp] = int(digits)
+    return res
 
-        def cell(idx: int) -> str:
-            if idx < 0 or idx >= len(row):
-                return ""
-            return row[idx].strip()
 
-        bank_name = cell(col_bank)
-        if not bank_name or bank_name.lower() in ("", "blood bank name", "bank name"):
-            continue
-
-        address = cell(col_addr)
-        phone = re.sub(r"[^\\d+\\-,]", "", cell(col_phone))
-        email = cell(col_email).lower()
-        category = canonical_category(cell(col_cat))
-        component = canonical_component(cell(col_comp)) if col_comp >= 0 else "Whole Blood"
-        blood_group = cell(col_grp)
-        blood_group_can = canonical_blood_group(blood_group)
+def fetch_state_api(state_code: str, max_retries: int = 3, timeout: int = 25) -> list[dict]:
+    """Query official MoHFW blood-availability endpoint for a given state code."""
+    url = f"{API_URL}?stateCode={state_code}"
+    req = urllib.request.Request(
+        url,
+        headers={"User-Agent": DEFAULT_USER_AGENT, "Accept": "application/json"},
+    )
+    for attempt in range(1, max_retries + 1):
         try:
-            stock_count = int(re.sub(r"[^\\d]", "", cell(col_count))) if col_count >= 0 else 0
-        except ValueError:
-            stock_count = 0
-        last_updated = cell(col_updated) if col_updated >= 0 else ""
+            with urllib.request.urlopen(req, timeout=timeout) as resp:
+                if resp.status == 200:
+                    payload = json.loads(resp.read().decode("utf-8"))
+                    if isinstance(payload, list):
+                        return payload
+                    return []
+        except (urllib.error.URLError, TimeoutError) as e:
+            if attempt == max_retries:
+                print(f"  [WARN] Failed to fetch stateCode {state_code} after {max_retries} attempts: {e}", file=sys.stderr)
+            time.sleep(1.0 * attempt)
+        except Exception as e:
+            print(f"  [ERROR] Unexpected error parsing stateCode {state_code}: {e}", file=sys.stderr)
+            break
+    return []
 
-        bank_id = make_bank_id(state, bank_name, address)
 
-        rows.append({
-            "bank_id": bank_id,
-            "state": state,
-            "bank_name": bank_name,
-            "address": address,
-            "phone": phone,
-            "email": email,
-            "category": category,
-            "bank_type": "Blood Bank",
-            "component": component,
-            "blood_group": blood_group,
-            "blood_group_canonical": blood_group_can,
-            "stock_count": stock_count,
-            "last_updated": last_updated,
-            "scraped_at": scraped_at,
-        })
+def transform_hospital_record(
+    hospital: dict,
+    target_state: str,
+    scraped_at: str,
+    seen_triples: set[tuple[str, str, str]],
+) -> list[dict]:
+    """Transform an API hospital dictionary into standard 14-column CSV row dicts."""
+    rows: list[dict] = []
+    bank_name = (hospital.get("hospitalname") or "").strip()
+    if not bank_name:
+        return rows
+
+    address = (hospital.get("hospitaladd") or "").strip()
+    contact = hospital.get("hospitalcontact") or ""
+    phone, email = parse_contact(contact)
+    category = canonical_category(hospital.get("hospitalType") or "")
+    bank_type = hospital.get("type") or "Blood Bank"
+    last_updated = hospital.get("entrydate") or ""
+
+    bank_id = make_bank_id(target_state, bank_name, address)
+
+    components_dict = hospital.get("components")
+    if not isinstance(components_dict, dict):
+        return rows
+
+    for comp_raw, comp_data in components_dict.items():
+        if not isinstance(comp_data, dict):
+            continue
+        comp_canonical = canonical_component(comp_raw)
+
+        # Skip unrecognized / non-standard experimental components to maintain data quality
+        from validate_stock import VALID_COMPONENTS
+        if comp_canonical not in VALID_COMPONENTS:
+            continue
+
+        avail_map = parse_qty_string(comp_data.get("available_WithQty") or "")
+        not_avail_map = parse_qty_string(comp_data.get("not_available_WithQty") or "")
+
+        # Merge both dictionaries (available counts take precedence over zero-counts)
+        all_groups = {**not_avail_map, **avail_map}
+
+        for grp_raw, qty in all_groups.items():
+            grp_canonical = canonical_blood_group(grp_raw)
+            if not grp_canonical:
+                continue
+
+            triple = (bank_id, comp_canonical, grp_canonical)
+            if triple in seen_triples:
+                continue
+            seen_triples.add(triple)
+
+            rows.append({
+                "bank_id": bank_id,
+                "state": target_state,
+                "bank_name": bank_name,
+                "address": address,
+                "phone": phone,
+                "email": email,
+                "category": category,
+                "bank_type": bank_type,
+                "component": comp_canonical,
+                "blood_group": grp_raw,
+                "blood_group_canonical": grp_canonical,
+                "stock_count": qty,
+                "last_updated": last_updated,
+                "scraped_at": scraped_at,
+            })
 
     return rows
 
 
-def scrape_state(page, state: str, scraped_at: str) -> list[dict]:
-    """Navigate to e-RaktKosh stock page for a given state and scrape all rows."""
-    print(f"  Scraping state: {state} ...", flush=True)
-    all_rows: list[dict] = []
-    try:
-        # Navigate to the blood bank search/stock page
-        page.goto(BASE_URL, timeout=30000, wait_until="domcontentloaded")
-        page.wait_for_timeout(2000)
-
-        # Try to use state dropdown if present
-        try:
-            page.select_option(
-                "select[name*='state'], select[id*='state'], select[id*='State']",
-                label=state,
-                timeout=5000,
-            )
-            page.wait_for_timeout(1000)
-        except Exception:
-            pass
-
-        # Navigate to data endpoint directly with state filter
-        params = f"pId=0&pDistrict=&pState={state}&pPincode=&pSrchBloodGrp=&pSrchBloodComp=&pBloodBankCode=&pCentre_type="
-        page.goto(f"{SEARCH_URL}?{params}", timeout=30000, wait_until="domcontentloaded")
-        page.wait_for_timeout(2000)
-
-        rows = parse_stock_table(page, state, scraped_at)
-        all_rows.extend(rows)
-
-        # Handle pagination
-        page_num = 1
-        while True:
-            try:
-                next_btn = page.query_selector("a:text('Next'), a:text('>'), input[value='Next']")
-                if not next_btn:
-                    break
-                next_btn.click()
-                page.wait_for_timeout(2000)
-                page_num += 1
-                rows = parse_stock_table(page, state, scraped_at)
-                if not rows:
-                    break
-                all_rows.extend(rows)
-                print(f"    Page {page_num}: +{len(rows)} rows", flush=True)
-            except Exception:
-                break
-
-    except Exception as e:
-        print(f"  WARNING: Failed to scrape {state}: {e}", file=sys.stderr)
-
-    print(f"  {state}: {len(all_rows)} rows scraped", flush=True)
-    return all_rows
-
+# --- Core Pipeline -------------------------------------------------------------
 
 def scrape_eraktkosh(
     out_path: Path,
     target_states: list[str] | None = None,
     headless: bool = True,
 ) -> int:
-    """Main scraping routine. Returns total rows written."""
-    states = target_states or ALL_STATES
+    """Fetch blood stock availability for requested states. Returns total rows written."""
     scraped_at = now_iso()
-
     out_path.parent.mkdir(parents=True, exist_ok=True)
-    total = 0
 
-    with sync_playwright() as pw:
-        browser = pw.chromium.launch(
-            headless=headless,
-            args=["--no-sandbox", "--disable-setuid-sandbox"],
+    # 1. Pre-flight connectivity check
+    print("Checking e-RaktKosh API connectivity...", flush=True)
+    if not check_connectivity():
+        print(
+            "CRITICAL: e-RaktKosh pre-flight connectivity check failed "
+            "after 3 retries. Upstream API is unreachable.",
+            file=sys.stderr,
         )
-        context = browser.new_context(
-            user_agent=(
-                "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
-                "AppleWebKit/537.36 (KHTML, like Gecko) "
-                "Chrome/124.0.0.0 Safari/537.36"
-            ),
-            viewport={"width": 1280, "height": 900},
-            locale="en-IN",
-        )
-        page = context.new_page()
+        raise NetworkFailure("e-RaktKosh API unreachable after 3 retries")
 
-        # Pre-flight connectivity check before entering the state loop
-        if not check_connectivity(page):
-            print(
-                "CRITICAL: e-RaktKosh pre-flight connectivity check failed "
-                "after 3 retries. Aborting scrape to avoid wasting time on "
-                "37 unreachable states.",
-                file=sys.stderr,
-            )
-            context.close()
-            browser.close()
-            raise NetworkFailure("e-RaktKosh unreachable after 3 retries")
+    # 2. Determine target jurisdictions
+    states_to_process: list[tuple[str, str]] = []
+    if target_states:
+        for s in target_states:
+            code = STATE_TO_CODE.get(s)
+            if code:
+                states_to_process.append((s, code))
+            else:
+                print(f"  WARNING: Unknown requested state '{s}' — skipping", file=sys.stderr)
+    else:
+        states_to_process = STATE_CODE_MAPPING
 
-        with open(out_path, "w", newline="", encoding="utf-8") as fh:
-            writer = csv.DictWriter(fh, fieldnames=OUTPUT_COLUMNS)
-            writer.writeheader()
+    total_rows = 0
+    seen_triples: set[tuple[str, str, str]] = set()
+    queried_cache: dict[str, list[dict]] = {}
 
-            for state in states:
-                rows = scrape_state(page, state, scraped_at)
-                for row in rows:
-                    writer.writerow({col: row.get(col, "") for col in OUTPUT_COLUMNS})
-                total += len(rows)
-                print(f"Running total: {total} rows", flush=True)
+    print(f"Fetching blood stock for {len(states_to_process)} state jurisdiction(s)...", flush=True)
 
-        context.close()
-        browser.close()
+    with open(out_path, "w", newline="", encoding="utf-8") as fh:
+        writer = csv.DictWriter(fh, fieldnames=OUTPUT_COLUMNS)
+        writer.writeheader()
 
-    print(f"\nDone. {total} rows written to {out_path}")
-    return total
+        for state_name, state_code in states_to_process:
+            print(f"  Fetching state: {state_name} (code {state_code}) ...", flush=True)
+            if state_code not in queried_cache:
+                banks = fetch_state_api(state_code)
+                queried_cache[state_code] = banks
+            else:
+                banks = queried_cache[state_code]
+
+            state_rows: list[dict] = []
+            for b in banks:
+                b_addr = (b.get("hospitaladd") or "").strip().lower()
+
+                # Handle merged UT Code 25: Dadra & Nagar Haveli vs Daman & Diu
+                if state_code == "25":
+                    if "daman" in b_addr or "diu" in b_addr:
+                        if state_name != "Daman and Diu":
+                            continue
+                    else:
+                        if state_name != "Dadra And Nagar Haveli":
+                            continue
+
+                records = transform_hospital_record(b, state_name, scraped_at, seen_triples)
+                state_rows.extend(records)
+
+            for row in state_rows:
+                writer.writerow({col: row.get(col, "") for col in OUTPUT_COLUMNS})
+
+            total_rows += len(state_rows)
+            print(f"    {state_name}: {len(banks)} banks, {len(state_rows)} rows (Running total: {total_rows:,})", flush=True)
+
+    print(f"\nDone. {total_rows:,} rows written to {out_path}", flush=True)
+    return total_rows
 
 
 # --- CLI -----------------------------------------------------------------------
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Scrape e-RaktKosh blood stock data")
+    parser = argparse.ArgumentParser(description="Scrape e-RaktKosh blood stock data from MoHFW REST API")
     parser.add_argument("--out", default="blood_stock_scraped.csv",
                         help="Output CSV path (default: blood_stock_scraped.csv)")
     parser.add_argument("--state", default=None, action="append",
                         help="Scrape only this state (repeatable)")
     parser.add_argument("--headless", default=True, action=argparse.BooleanOptionalAction,
-                        help="Run browser headless (default: True)")
+                        help="Unused flag kept for backward CLI compatibility (default: True)")
     args = parser.parse_args()
 
     try:
         n = scrape_eraktkosh(Path(args.out), target_states=args.state, headless=args.headless)
     except NetworkFailure:
-        # Pre-flight connectivity failure — distinct from scraper completion
         sys.exit(3)
+    except Exception as e:
+        print(f"CRITICAL: Unhandled scraper error: {e}", file=sys.stderr)
+        sys.exit(1)
+
     sys.exit(0 if n >= 0 else 1)
 
 
