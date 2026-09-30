@@ -761,6 +761,72 @@ class TestStagingBufferArchitecture(unittest.TestCase):
         self.assert_live_staging_untouched()
 
 
+    # -------------------------------------------------------------------------
+    # Test 26: Function statement_timeout configuration & safety invariants
+    # -------------------------------------------------------------------------
+    def test_26_function_statement_timeout_configuration(self):
+        migration_file = PROJECT_ROOT / "supabase" / "migrations" / "20260930_atomic_staging_buffer.sql"
+        sql = migration_file.read_text(encoding="utf-8")
+
+        # 1. Statement timeout configuration
+        self.assertIn("SET statement_timeout = '180s'", sql, "Function header must set statement_timeout = '180s'")
+        self.assertIn("PERFORM set_config('statement_timeout', '180000', true);", sql, "Function body must set transaction-local timeout")
+
+        # 2. Search path & security definer
+        self.assertIn("SECURITY DEFINER", sql)
+        self.assertIn("SET search_path = public, auth, pg_temp", sql)
+
+        # 3. Service role authorization
+        self.assertIn("v_caller_role IS DISTINCT FROM 'service_role'", sql)
+        self.assertIn("GRANT EXECUTE ON FUNCTION public.promote_staging_buffer(integer) TO service_role;", sql)
+        self.assertIn("REVOKE ALL ON FUNCTION public.promote_staging_buffer(integer) FROM PUBLIC;", sql)
+        self.assertIn("REVOKE ALL ON FUNCTION public.promote_staging_buffer(integer) FROM anon;", sql)
+
+        # 4. Non-bypassable 75,000 floor
+        self.assertIn("GREATEST(COALESCE(min_expected_rows, 75000), 75000)", sql)
+
+        # 5. Schema drift check before TRUNCATE
+        drift_idx = sql.index("Schema drift detected")
+        truncate_idx = sql.index("TRUNCATE TABLE public.blood_stock_import_staging;")
+        insert_idx = sql.index("INSERT INTO public.blood_stock_import_staging (")
+        buffer_trunc_idx = sql.index("TRUNCATE TABLE public.blood_stock_staging_buffer;")
+        self.assertLess(drift_idx, truncate_idx, "Schema drift check must occur BEFORE live TRUNCATE")
+        self.assertLess(truncate_idx, insert_idx, "TRUNCATE must occur before bulk INSERT")
+        self.assertLess(insert_idx, buffer_trunc_idx, "Buffer TRUNCATE must occur AFTER bulk INSERT and count check")
+
+        self.assert_live_staging_untouched()
+
+    # -------------------------------------------------------------------------
+    # Test 27: Client promotion timeout aligned to 180s
+    # -------------------------------------------------------------------------
+    def test_27_client_promotion_timeout_aligned_to_180s(self):
+        script_file = SCRIPTS_DIR / "import_staging.py"
+        code = script_file.read_text(encoding="utf-8")
+
+        # Code check
+        self.assertIn("timeout=180", code, "promote_buffer HTTP call must have timeout=180")
+
+        # Functional check
+        service_key = make_jwt("service_role")
+        client = SupabaseBufferClient("https://example.supabase.co", service_key)
+
+        with patch("requests.post") as mock_post:
+            mock_resp = MagicMock()
+            mock_resp.status_code = 200
+            mock_resp.json.return_value = {"status": "SUCCESS", "promoted_rows": 356231}
+            mock_post.return_value = mock_resp
+
+            result = client.promote_buffer(min_expected_rows=75000, dry_run=False)
+
+            self.assertEqual(result["status"], "SUCCESS")
+            mock_post.assert_called_once()
+            _, kwargs = mock_post.call_args
+            self.assertEqual(kwargs.get("timeout"), 180, "requests.post timeout must be exactly 180s")
+
+        self.assert_live_staging_untouched()
+
+
 if __name__ == "__main__":
     unittest.main()
+
 

@@ -267,7 +267,7 @@ class SupabaseBufferClient:
 
         for attempt in range(1, MAX_RETRIES + 1):
             try:
-                r = requests.post(url, headers=headers, json=payload, timeout=120)
+                r = requests.post(url, headers=headers, json=payload, timeout=180)
                 if r.status_code == 200:
                     return r.json()
                 elif r.status_code in (400, 403, 500):

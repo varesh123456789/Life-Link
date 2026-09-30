@@ -117,6 +117,7 @@ RETURNS jsonb
 LANGUAGE plpgsql
 SECURITY DEFINER
 SET search_path = public, auth, pg_temp
+SET statement_timeout = '180s'
 AS $$
 DECLARE
     v_buffer_count integer;
@@ -124,6 +125,9 @@ DECLARE
     v_effective_min integer;
     v_caller_role text;
 BEGIN
+    -- Ensure transaction-local statement timeout
+    PERFORM set_config('statement_timeout', '180000', true);
+
     -- Check caller role: strictly service_role only
     -- auth.role() returns the JWT role in Supabase PostgREST environment
     v_caller_role := auth.role();
