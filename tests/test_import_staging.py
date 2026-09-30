@@ -548,6 +548,219 @@ class TestStagingBufferArchitecture(unittest.TestCase):
         self.assertIn("data itself is NEVER destroyed, truncated, or dropped by rollback", report_text)
 
 
+    # -------------------------------------------------------------------------
+    # Test 22: Post-import verifier detects 10 sampled banks with many rows each
+    # -------------------------------------------------------------------------
+    def test_22_post_import_verifier_detects_banks_with_many_rows(self):
+        import verify_staging
+
+        test_csv = FIXTURES_DIR / "test_sampled_banks_22.csv"
+        bank_ids = [f"bank_{i:016x}" for i in range(1, 11)]
+        with open(test_csv, "w", newline="", encoding="utf-8") as f:
+            writer = csv.writer(f)
+            writer.writerow(["bank_id", "state", "bank_name", "component", "blood_group_canonical", "stock_count"])
+            for bid in bank_ids:
+                writer.writerow([bid, "Delhi", f"Bank {bid}", "Whole Blood", "O+", "25"])
+
+        queried_banks = []
+
+        def mock_get(url_arg, headers=None, timeout=None):
+            resp = MagicMock()
+            if "select=*&limit=1" in url_arg:
+                resp.status_code = 200
+                resp.headers = {"content-range": "0-0/356231"}
+                return resp
+            if "component,blood_group_canonical" in url_arg:
+                resp.status_code = 200
+                resp.json.return_value = [
+                    {
+                        "bank_id": bank_ids[0],
+                        "state": "Delhi",
+                        "bank_name": "Bank 1",
+                        "component": "Whole Blood",
+                        "blood_group_canonical": "O+",
+                        "stock_count": "10",
+                    }
+                ]
+                return resp
+            if "bank_id=eq." in url_arg:
+                bid = url_arg.split("bank_id=eq.")[1].split("&")[0]
+                queried_banks.append(bid)
+                resp.status_code = 200
+                resp.json.return_value = [{"bank_id": bid}]
+                return resp
+            resp.status_code = 404
+            return resp
+
+        service_key = make_jwt("service_role")
+        with patch.dict(os.environ, {"SUPABASE_URL": "https://example.supabase.co", "SUPABASE_SERVICE_ROLE_KEY": service_key}):
+            with patch("requests.get", side_effect=mock_get):
+                result = verify_staging.verify_staging(
+                    PROJECT_ROOT,
+                    imported_csv=test_csv,
+                    min_rows=1000,
+                    require_service_role=True,
+                )
+
+        self.assertTrue(result.passed)
+        self.assertEqual(result.status, "PASS")
+        self.assertEqual(result.details.sample_banks_found, 10)
+        self.assertEqual(result.details.sample_banks_checked, 10)
+        self.assertEqual(len(result.errors), 0)
+        self.assertEqual(len(queried_banks), 10)
+        self.assert_live_staging_untouched()
+
+    # -------------------------------------------------------------------------
+    # Test 23: Post-import verifier fails when a sampled bank is genuinely missing
+    # -------------------------------------------------------------------------
+    def test_23_post_import_verifier_detects_genuinely_missing_bank(self):
+        import verify_staging
+
+        test_csv = FIXTURES_DIR / "test_sampled_banks_23.csv"
+        bank_ids = [f"bank_{i:016x}" for i in range(1, 11)]
+        with open(test_csv, "w", newline="", encoding="utf-8") as f:
+            writer = csv.writer(f)
+            writer.writerow(["bank_id", "state", "bank_name", "component", "blood_group_canonical", "stock_count"])
+            for bid in bank_ids:
+                writer.writerow([bid, "Delhi", f"Bank {bid}", "Whole Blood", "O+", "25"])
+
+        missing_bid = bank_ids[3]
+
+        def mock_get(url_arg, headers=None, timeout=None):
+            resp = MagicMock()
+            if "select=*&limit=1" in url_arg:
+                resp.status_code = 200
+                resp.headers = {"content-range": "0-0/356231"}
+                return resp
+            if "component,blood_group_canonical" in url_arg:
+                resp.status_code = 200
+                resp.json.return_value = [
+                    {
+                        "bank_id": bank_ids[0],
+                        "state": "Delhi",
+                        "bank_name": "Bank 1",
+                        "component": "Whole Blood",
+                        "blood_group_canonical": "O+",
+                        "stock_count": "10",
+                    }
+                ]
+                return resp
+            if "bank_id=eq." in url_arg:
+                bid = url_arg.split("bank_id=eq.")[1].split("&")[0]
+                resp.status_code = 200
+                if bid == missing_bid:
+                    resp.json.return_value = []  # Missing in staging
+                else:
+                    resp.json.return_value = [{"bank_id": bid}]
+                return resp
+            resp.status_code = 404
+            return resp
+
+        service_key = make_jwt("service_role")
+        with patch.dict(os.environ, {"SUPABASE_URL": "https://example.supabase.co", "SUPABASE_SERVICE_ROLE_KEY": service_key}):
+            with patch("requests.get", side_effect=mock_get):
+                result = verify_staging.verify_staging(
+                    PROJECT_ROOT,
+                    imported_csv=test_csv,
+                    min_rows=1000,
+                    require_service_role=True,
+                )
+
+        self.assertFalse(result.passed)
+        self.assertEqual(result.status, "FAIL")
+        self.assertEqual(result.details.sample_banks_found, 9)
+        self.assertEqual(result.details.sample_banks_checked, 10)
+        self.assertTrue(any(missing_bid in err for err in result.errors))
+        self.assert_live_staging_untouched()
+
+    # -------------------------------------------------------------------------
+    # Test 24: Post-import verifier existing validation checks remain intact
+    # -------------------------------------------------------------------------
+    def test_24_post_import_verifier_existing_validation_checks_intact(self):
+        import verify_staging
+
+        # Bad rows check
+        def mock_bad_data(url_arg, headers=None, timeout=None):
+            resp = MagicMock()
+            if "select=*&limit=1" in url_arg:
+                resp.status_code = 200
+                resp.headers = {"content-range": "0-0/10000"}
+                return resp
+            if "component,blood_group_canonical" in url_arg:
+                resp.status_code = 200
+                resp.json.return_value = [
+                    {
+                        "bank_id": "invalid_format_id",
+                        "state": "Delhi",
+                        "bank_name": "Bad Bank",
+                        "component": "",
+                        "blood_group_canonical": "INVALID",
+                        "stock_count": "-10",
+                    }
+                ]
+                return resp
+            resp.status_code = 200
+            resp.json.return_value = []
+            return resp
+
+        service_key = make_jwt("service_role")
+        with patch.dict(os.environ, {"SUPABASE_URL": "https://example.supabase.co", "SUPABASE_SERVICE_ROLE_KEY": service_key}):
+            with patch("requests.get", side_effect=mock_bad_data):
+                res = verify_staging.verify_staging(PROJECT_ROOT, min_rows=1000, require_service_role=True)
+                self.assertFalse(res.passed)
+                self.assertTrue(any("invalid bank_id" in err for err in res.errors))
+                self.assertTrue(any("non-numeric or negative" in err for err in res.errors))
+                self.assertTrue(any("invalid blood_group_canonical" in err for err in res.errors))
+                self.assertTrue(any("empty component" in err for err in res.errors))
+
+        self.assert_live_staging_untouched()
+
+    # -------------------------------------------------------------------------
+    # Test 25: Post-import verifier is strictly read-only (zero mutation)
+    # -------------------------------------------------------------------------
+    def test_25_post_import_verifier_zero_database_mutation(self):
+        import verify_staging
+
+        def mock_get(url_arg, headers=None, timeout=None):
+            resp = MagicMock()
+            if "select=*&limit=1" in url_arg:
+                resp.status_code = 200
+                resp.headers = {"content-range": "0-0/356231"}
+                return resp
+            if "component,blood_group_canonical" in url_arg:
+                resp.status_code = 200
+                resp.json.return_value = [
+                    {
+                        "bank_id": f"bank_{1:016x}",
+                        "state": "Delhi",
+                        "bank_name": "Bank 1",
+                        "component": "Whole Blood",
+                        "blood_group_canonical": "O+",
+                        "stock_count": "10",
+                    }
+                ]
+                return resp
+            resp.status_code = 200
+            resp.json.return_value = [{"bank_id": f"bank_{1:016x}"}]
+            return resp
+
+        service_key = make_jwt("service_role")
+        with patch.dict(os.environ, {"SUPABASE_URL": "https://example.supabase.co", "SUPABASE_SERVICE_ROLE_KEY": service_key}):
+            with patch("requests.get", side_effect=mock_get), \
+                 patch("requests.post") as mock_post, \
+                 patch("requests.put") as mock_put, \
+                 patch("requests.patch") as mock_patch, \
+                 patch("requests.delete") as mock_delete:
+                res = verify_staging.verify_staging(PROJECT_ROOT, min_rows=1000, require_service_role=True)
+                self.assertTrue(res.passed)
+                mock_post.assert_not_called()
+                mock_put.assert_not_called()
+                mock_patch.assert_not_called()
+                mock_delete.assert_not_called()
+
+        self.assert_live_staging_untouched()
+
+
 if __name__ == "__main__":
     unittest.main()
 

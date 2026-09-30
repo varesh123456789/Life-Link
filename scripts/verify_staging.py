@@ -255,23 +255,27 @@ def verify_staging(
                 sampled_ids = random.sample(sorted(list(csv_bank_ids)), sample_size)
                 details.sample_banks_checked = len(sampled_ids)
 
-                ids_filter = ",".join(sampled_ids)
-                r_verify = requests.get(
-                    f"{url}/rest/v1/{STAGING_TABLE}?select=bank_id&bank_id=in.({ids_filter})&limit=100",
-                    headers=headers,
-                    timeout=20,
-                )
-                if r_verify.status_code == 200:
-                    found_ids = {row["bank_id"] for row in r_verify.json()}
-                    details.sample_banks_found = len(found_ids)
-                    missing_sampled = set(sampled_ids) - found_ids
-                    if missing_sampled:
-                        errors.append(
-                            f"Sampled banks from CSV not found in staging table: {sorted(list(missing_sampled))}"
+                found_ids = set()
+                for bid in sampled_ids:
+                    r_verify = requests.get(
+                        f"{url}/rest/v1/{STAGING_TABLE}?select=bank_id&bank_id=eq.{bid}&limit=1",
+                        headers=headers,
+                        timeout=10,
+                    )
+                    if r_verify.status_code == 200:
+                        rows = r_verify.json()
+                        if rows and rows[0].get("bank_id") == bid:
+                            found_ids.add(bid)
+                    else:
+                        warnings.append(
+                            f"Could not verify bank_id '{bid}' against REST API: HTTP {r_verify.status_code}"
                         )
-                else:
-                    warnings.append(
-                        f"Could not verify sampled bank_ids against REST API: HTTP {r_verify.status_code}"
+
+                details.sample_banks_found = len(found_ids)
+                missing_sampled = set(sampled_ids) - found_ids
+                if missing_sampled:
+                    errors.append(
+                        f"Sampled banks from CSV not found in staging table: {sorted(list(missing_sampled))}"
                     )
         except Exception as e:
             warnings.append(f"Error sampling bank IDs from CSV: {e}")
