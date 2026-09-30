@@ -1,53 +1,56 @@
 """
-Blood Stock Staging Importer
-=============================
+Blood Stock Staging Importer (Safe Staging-Buffer Architecture)
+==============================================================
 Reads a blood stock CSV (produced by scrape_eraktkosh.py or any conforming
-scraper) and upserts rows into blood_stock_import_staging via the Supabase
-REST API using the anon key.
+scraper) and safely loads it via a persistent shadow staging buffer:
 
-The staging table has no unique key, so this script:
-  1. DELETES existing rows whose bank_id is in the incoming CSV
-     (so we always have fresh stock data per bank)
-  2. INSERTs new rows in batches of BATCH_SIZE
+  CSV -> Validation -> blood_stock_staging_buffer -> Buffer Validation -> promote_staging_buffer() -> blood_stock_import_staging
 
-Why delete-then-insert rather than a true UPSERT?
-  blood_stock_import_staging has no primary key, so PostgREST cannot do
-  ON CONFLICT. Delete-and-reinsert per bank_id is the correct approach for
-  a staging table that is refreshed wholesale.
+CRITICAL SAFETY GUARANTEE:
+  blood_stock_import_staging remains completely untouched until atomic promotion.
+  Zero DELETE or TRUNCATE operations are performed against live staging by this script.
+  All mutations to live staging occur exclusively inside the atomic PostgreSQL RPC
+  `promote_staging_buffer()`, which enforces an absolute non-bypassable floor of 75,000 rows.
 
-Usage:
-  python scripts/import_staging.py --csv blood_stock_scraped.csv [--dry-run]
-  python scripts/import_staging.py --csv blood_stock_import_filtered.csv
-
-Environment variables (read from .env in project root):
-  VITE_SUPABASE_URL
-  VITE_SUPABASE_ANON_KEY
-
-  OR override via:
-  SUPABASE_URL  SUPABASE_KEY
+Credential Requirements:
+  SUPABASE_SERVICE_ROLE_KEY is strictly required.
+  Anonymous / client keys (VITE_SUPABASE_ANON_KEY) are rejected with non-zero exit.
 """
 
 from __future__ import annotations
 
 import argparse
+import base64
 import csv
 import json
 import os
+import re
 import sys
 import time
 from pathlib import Path
+from typing import Any
 
 import requests
 
-# --- Config --------------------------------------------------------------------
-BATCH_SIZE = 500        # rows per INSERT request
-DELETE_BATCH = 100      # bank_ids per DELETE request
+# --- Config & Defaults ---------------------------------------------------------
+DEFAULT_BATCH_SIZE = 1000      # rows per batch upload to buffer
 MAX_RETRIES = 3
-RETRY_DELAY = 2.0       # seconds between retries
+RETRY_DELAY = 2.0              # seconds between retries
 
-STAGING_TABLE = "blood_stock_import_staging"
+BUFFER_TABLE = "blood_stock_staging_buffer"
+LIVE_STAGING_TABLE = "blood_stock_import_staging"
+PROMOTION_RPC = "promote_staging_buffer"
 
-# Expected CSV columns (order doesn't matter for reading, must be present)
+DEFAULT_MIN_PROMOTION_ROWS = 75000
+DEFAULT_MIN_BANKS = 3000
+DEFAULT_MIN_STATES = 30
+
+BANK_ID_REGEX = re.compile(r"^bank_[0-9a-f]{16}$")
+VALID_CANONICAL_BLOOD_GROUPS = {
+    "A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-", "Oh+", "Oh-"
+}
+
+# Expected CSV columns
 REQUIRED_COLS = {
     "bank_id", "state", "bank_name", "component",
     "blood_group", "blood_group_canonical", "stock_count",
@@ -61,9 +64,10 @@ OPTIONAL_COLS = {
 ALL_COLS = list(REQUIRED_COLS | OPTIONAL_COLS)
 
 
-# --- Env loading ---------------------------------------------------------------
+# --- Credential & Environment Helpers ------------------------------------------
 
 def load_env(root: Path) -> dict[str, str]:
+    """Load configuration from .env and OS environment."""
     env = {}
     env_file = root / ".env"
     if env_file.exists():
@@ -73,19 +77,79 @@ def load_env(root: Path) -> dict[str, str]:
                 continue
             k, _, v = line.partition("=")
             env[k.strip()] = v.strip()
-    # Also check OS env (takes precedence)
-    env.update({k: v for k, v in os.environ.items() if k.startswith("SUPABASE") or k.startswith("VITE_")})
+    env.update(os.environ)
     return env
 
 
-# --- Supabase REST helpers ------------------------------------------------------
+def parse_jwt_claims(token: str) -> dict[str, Any]:
+    """Extract claims from a JWT without external cryptographic libraries."""
+    try:
+        parts = token.split(".")
+        if len(parts) != 3:
+            return {}
+        payload_b64 = parts[1]
+        rem = len(payload_b64) % 4
+        if rem > 0:
+            payload_b64 += "=" * (4 - rem)
+        decoded = base64.urlsafe_b64decode(payload_b64)
+        return json.loads(decoded)
+    except Exception:
+        return {}
 
-class SupabaseClient:
-    def __init__(self, url: str, key: str):
+
+def get_service_role_credentials(project_root: Path, dry_run: bool = False) -> tuple[str, str]:
+    """
+    Retrieve and validate Supabase service_role credentials.
+    For live imports (dry_run=False):
+      Fails immediately if credentials are missing or role is not 'service_role'.
+      Never falls back to anon credentials.
+    For simulation (dry_run=True):
+      Permits dry-run simulation if service-role key is not locally set.
+    """
+    env = load_env(project_root)
+    url = env.get("SUPABASE_URL") or env.get("VITE_SUPABASE_URL")
+    if not url:
+        print("ERROR: SUPABASE_URL / VITE_SUPABASE_URL not configured.", file=sys.stderr)
+        sys.exit(1)
+
+    key = env.get("SUPABASE_SERVICE_ROLE_KEY")
+    if not key:
+        if dry_run:
+            print("  [DRY-RUN] SUPABASE_SERVICE_ROLE_KEY not set locally. Simulating service_role execution for dry run.")
+            return url.rstrip("/"), "simulated_service_role_key"
+        print(
+            "ERROR: SUPABASE_SERVICE_ROLE_KEY is required for staging import.\n"
+            "Anonymous keys (VITE_SUPABASE_ANON_KEY / SUPABASE_KEY) are rejected.\n"
+            "Staging import aborted. Live staging table remains untouched.",
+            file=sys.stderr,
+        )
+        sys.exit(1)
+
+    claims = parse_jwt_claims(key)
+    role = claims.get("role")
+    if role != "service_role":
+        if dry_run:
+            print(f"  [DRY-RUN] Key has role '{role}'. Simulating service_role execution for dry run.")
+            return url.rstrip("/"), "simulated_service_role_key"
+        print(
+            f"ERROR: SUPABASE_SERVICE_ROLE_KEY contains invalid role: '{role}'.\n"
+            "Expected 'service_role'. Anonymous or client keys are prohibited for buffer promotion.\n"
+            "Staging import aborted. Live staging table remains untouched.",
+            file=sys.stderr,
+        )
+        sys.exit(1)
+
+    return url.rstrip("/"), key
+
+
+# --- Supabase REST Buffer Client ------------------------------------------------
+
+class SupabaseBufferClient:
+    def __init__(self, url: str, service_role_key: str):
         self.url = url.rstrip("/")
         self.headers = {
-            "apikey": key,
-            "Authorization": f"Bearer {key}",
+            "apikey": service_role_key,
+            "Authorization": f"Bearer {service_role_key}",
             "Content-Type": "application/json",
             "Prefer": "return=minimal",
         }
@@ -93,44 +157,50 @@ class SupabaseClient:
     def _rest_url(self, table: str) -> str:
         return f"{self.url}/rest/v1/{table}"
 
-    def delete_by_bank_ids(self, table: str, bank_ids: list[str], dry_run: bool = False) -> int:
-        """DELETE rows where bank_id IN (bank_ids). Returns count deleted."""
+    def _rpc_url(self, function_name: str) -> str:
+        return f"{self.url}/rest/v1/rpc/{function_name}"
+
+    def clear_buffer(self, dry_run: bool = False) -> None:
+        """Clear all rows from blood_stock_staging_buffer."""
         if dry_run:
-            print(f"  [DRY-RUN] Would delete {len(bank_ids)} bank_id batch from {table}")
-            return 0
+            print(f"  [DRY-RUN] Would clear {BUFFER_TABLE}")
+            return
 
-        deleted = 0
-        for i in range(0, len(bank_ids), DELETE_BATCH):
-            batch = bank_ids[i:i + DELETE_BATCH]
-            ids_csv = ",".join(batch)
-            url = f"{self._rest_url(table)}?bank_id=in.({ids_csv})"
-            for attempt in range(1, MAX_RETRIES + 1):
-                try:
-                    r = requests.delete(url, headers=self.headers, timeout=30)
-                    if r.status_code in (200, 204):
-                        deleted += len(batch)
-                        break
-                    else:
-                        print(f"  WARNING: DELETE returned {r.status_code}: {r.text[:200]}", file=sys.stderr)
-                        break
-                except requests.RequestException as e:
-                    if attempt == MAX_RETRIES:
-                        raise
-                    print(f"  Retry {attempt}/{MAX_RETRIES} after error: {e}", file=sys.stderr)
-                    time.sleep(RETRY_DELAY * attempt)
+        url = f"{self._rest_url(BUFFER_TABLE)}?bank_id=not.is.null"
+        for attempt in range(1, MAX_RETRIES + 1):
+            try:
+                r = requests.delete(url, headers=self.headers, timeout=60)
+                if r.status_code in (200, 204):
+                    print(f"  Cleared buffer table ({BUFFER_TABLE}).")
+                    return
+                print(f"  WARNING: Clear buffer returned {r.status_code}: {r.text[:200]}", file=sys.stderr)
+            except requests.RequestException as e:
+                if attempt == MAX_RETRIES:
+                    raise RuntimeError(f"Failed to clear {BUFFER_TABLE} after {MAX_RETRIES} attempts: {e}")
+                print(f"  Retry clear {attempt}/{MAX_RETRIES} after error: {e}", file=sys.stderr)
+                time.sleep(RETRY_DELAY * attempt)
+        raise RuntimeError(f"Failed to clear {BUFFER_TABLE}: status {r.status_code}")
 
-        return deleted
-
-    def insert_rows(self, table: str, rows: list[dict], dry_run: bool = False) -> int:
-        """INSERT rows in batches. Returns count inserted."""
+    def insert_buffer_batches(self, rows: list[dict], batch_size: int = DEFAULT_BATCH_SIZE, dry_run: bool = False) -> int:
+        """
+        Upload rows in batches to blood_stock_staging_buffer.
+        If any batch fails, raises an error immediately without proceeding to promotion.
+        """
         if dry_run:
-            print(f"  [DRY-RUN] Would insert {len(rows)} rows into {table}")
-            return 0
+            print(f"  [DRY-RUN] Would insert {len(rows):,} rows into {BUFFER_TABLE} in batches of {batch_size}")
+            return len(rows)
 
+        total_rows = len(rows)
         inserted = 0
-        for i in range(0, len(rows), BATCH_SIZE):
-            batch = rows[i:i + BATCH_SIZE]
-            url = self._rest_url(table)
+        url = self._rest_url(BUFFER_TABLE)
+
+        for i in range(0, total_rows, batch_size):
+            batch = rows[i:i + batch_size]
+            batch_num = (i // batch_size) + 1
+            total_batches = (total_rows + batch_size - 1) // batch_size
+
+            success = False
+            last_err = ""
             for attempt in range(1, MAX_RETRIES + 1):
                 try:
                     r = requests.post(
@@ -141,41 +211,83 @@ class SupabaseClient:
                     )
                     if r.status_code in (200, 201, 204):
                         inserted += len(batch)
-                        print(f"  Inserted batch {i // BATCH_SIZE + 1}: {i + len(batch)}/{len(rows)} rows", flush=True)
+                        success = True
+                        if batch_num % 10 == 0 or batch_num == total_batches:
+                            print(f"  Buffer batch {batch_num}/{total_batches}: {inserted:,}/{total_rows:,} rows uploaded", flush=True)
                         break
                     else:
-                        print(f"  ERROR: INSERT returned {r.status_code}: {r.text[:400]}", file=sys.stderr)
-                        break
+                        last_err = f"HTTP {r.status_code} - {r.text[:300]}"
+                        print(f"  Batch {batch_num} attempt {attempt} failed: {last_err}", file=sys.stderr)
                 except requests.RequestException as e:
-                    if attempt == MAX_RETRIES:
-                        raise
-                    print(f"  Retry {attempt}/{MAX_RETRIES}: {e}", file=sys.stderr)
+                    last_err = str(e)
+                    print(f"  Batch {batch_num} attempt {attempt} exception: {e}", file=sys.stderr)
+
+                if attempt < MAX_RETRIES:
                     time.sleep(RETRY_DELAY * attempt)
+
+            if not success:
+                raise RuntimeError(
+                    f"CRITICAL: Failed to upload batch {batch_num}/{total_batches} to {BUFFER_TABLE}: {last_err}.\n"
+                    "Buffer upload aborted. Promotion will NOT be executed. Live staging remains 100% untouched."
+                )
 
         return inserted
 
     def count(self, table: str) -> int:
-        """Return count of rows in table (via Prefer: count=exact)."""
+        """Return exact count of rows in table."""
         headers = dict(self.headers)
         headers["Prefer"] = "count=exact"
         r = requests.get(
             f"{self._rest_url(table)}?select=*&limit=1",
             headers=headers,
-            timeout=15,
+            timeout=20,
         )
+        if r.status_code not in (200, 206):
+            raise RuntimeError(f"Count request on {table} failed with status {r.status_code}: {r.text[:200]}")
         cr = r.headers.get("content-range", "")
         if "/" in cr:
-            try:
-                return int(cr.split("/")[1])
-            except ValueError:
-                pass
+            total_str = cr.split("/")[1].strip()
+            if total_str.isdigit():
+                return int(total_str)
         return -1
 
+    def promote_buffer(self, min_expected_rows: int, dry_run: bool = False) -> dict[str, Any]:
+        """
+        Execute atomic PostgreSQL promotion RPC `promote_staging_buffer`.
+        Atomically replaces blood_stock_import_staging with blood_stock_staging_buffer.
+        """
+        if dry_run:
+            print(f"  [DRY-RUN] Would call RPC {PROMOTION_RPC}(min_expected_rows={min_expected_rows:,})")
+            return {"status": "SUCCESS", "promoted_rows": min_expected_rows, "dry_run": True}
 
-# --- CSV loading ---------------------------------------------------------------
+        url = self._rpc_url(PROMOTION_RPC)
+        payload = {"min_expected_rows": min_expected_rows}
+        headers = dict(self.headers)
+        headers["Prefer"] = "return=representation"
+
+        for attempt in range(1, MAX_RETRIES + 1):
+            try:
+                r = requests.post(url, headers=headers, json=payload, timeout=120)
+                if r.status_code == 200:
+                    return r.json()
+                elif r.status_code in (400, 403, 500):
+                    # Promotion rejection or permission error
+                    raise RuntimeError(f"Promotion RPC failed ({r.status_code}): {r.text}")
+                else:
+                    print(f"  WARNING: Promotion RPC attempt {attempt} returned {r.status_code}: {r.text[:200]}", file=sys.stderr)
+            except requests.RequestException as e:
+                if attempt == MAX_RETRIES:
+                    raise RuntimeError(f"Promotion RPC failed after {MAX_RETRIES} attempts: {e}")
+                print(f"  Retry promotion RPC {attempt}/{MAX_RETRIES}: {e}", file=sys.stderr)
+                time.sleep(RETRY_DELAY * attempt)
+
+        raise RuntimeError(f"Promotion RPC returned unexpected response: status {r.status_code}")
+
+
+# --- CSV Loading & Structural Validation ---------------------------------------
 
 def load_csv(path: Path) -> list[dict]:
-    """Load and validate the CSV. Returns list of row dicts."""
+    """Load and perform schema validation on CSV before any DB action."""
     if not path.exists():
         print(f"ERROR: CSV not found: {path}", file=sys.stderr)
         sys.exit(1)
@@ -198,74 +310,170 @@ def load_csv(path: Path) -> list[dict]:
                 print(f"  WARNING: Skipping row {i} -- empty bank_id", file=sys.stderr)
                 continue
 
-            # Coerce stock_count to int
             try:
-                row["stock_count"] = int(str(row.get("stock_count", 0)).strip() or "0")
+                stock_count = int(str(row.get("stock_count", 0)).strip() or "0")
             except ValueError:
-                row["stock_count"] = 0
+                stock_count = 0
 
-            # Keep only known columns to avoid schema mismatch
             clean = {k: row.get(k, "") for k in ALL_COLS}
             clean["bank_id"] = bank_id
+            clean["stock_count"] = stock_count
             rows.append(clean)
 
     return rows
 
 
-# --- Main ----------------------------------------------------------------------
+def validate_buffer_safety(
+    rows: list[dict],
+    min_rows: int,
+    min_banks: int,
+    min_states: int,
+    dry_run: bool = False,
+) -> None:
+    """
+    Perform pre-promotion safety checks against the loaded rows.
+    Must satisfy structural invariants before requesting database promotion.
+    """
+    if not dry_run:
+        if len(rows) < min_rows:
+            raise ValueError(
+                f"Buffer safety check failed: {len(rows):,} rows is below the required threshold of {min_rows:,}."
+            )
 
-def run_import(csv_path: Path, dry_run: bool = False) -> None:
-    # Locate project root (parent of scripts/)
+        unique_banks = {r["bank_id"] for r in rows}
+        if len(unique_banks) < min_banks:
+            raise ValueError(
+                f"Buffer safety check failed: {len(unique_banks):,} unique banks is below required threshold of {min_banks:,}."
+            )
+
+        unique_states = {r["state"] for r in rows if r.get("state")}
+        if len(unique_states) < min_states:
+            raise ValueError(
+                f"Buffer safety check failed: {len(unique_states)} states covered is below required threshold of {min_states}."
+            )
+    else:
+        if len(rows) < min_rows:
+            print(f"  [DRY-RUN] Dataset has {len(rows):,} rows (simulation mode: national {min_rows:,} threshold bypassed).")
+
+    # Validate canonical groups & stock count integrity on a sample (always active)
+    sample = rows[:1000]
+    for r in sample:
+        if not BANK_ID_REGEX.match(r["bank_id"]):
+            raise ValueError(f"Malformed bank_id in dataset: {r['bank_id']}")
+        if r["blood_group_canonical"] not in VALID_CANONICAL_BLOOD_GROUPS:
+            raise ValueError(f"Invalid blood_group_canonical in dataset: {r['blood_group_canonical']}")
+        if r["stock_count"] < 0:
+            raise ValueError(f"Negative stock count in dataset: {r['stock_count']}")
+
+
+# --- Main Importer Pipeline ----------------------------------------------------
+
+def run_import(
+    csv_path: Path,
+    dry_run: bool = False,
+    batch_size: int = DEFAULT_BATCH_SIZE,
+    min_rows: int = DEFAULT_MIN_PROMOTION_ROWS,
+    min_banks: int = DEFAULT_MIN_BANKS,
+    min_states: int = DEFAULT_MIN_STATES,
+) -> None:
     project_root = Path(__file__).parent.parent
 
-    env = load_env(project_root)
-    supabase_url = env.get("SUPABASE_URL") or env.get("VITE_SUPABASE_URL")
-    supabase_key = env.get("SUPABASE_KEY") or env.get("VITE_SUPABASE_ANON_KEY")
+    # 1. Require service_role credentials before any DB contact
+    print("\n--- Credential Verification ---")
+    supabase_url, service_role_key = get_service_role_credentials(project_root, dry_run=dry_run)
+    if not dry_run:
+        print("  [PASS] SUPABASE_SERVICE_ROLE_KEY verified (role: service_role).")
 
-    if not supabase_url or not supabase_key:
-        print("ERROR: VITE_SUPABASE_URL / VITE_SUPABASE_ANON_KEY not found in .env or environment", file=sys.stderr)
+    # 2. Load CSV and validate structure
+    print(f"\n--- Loading Scraped CSV ---")
+    print(f"  Target: {csv_path}")
+    rows = load_csv(csv_path)
+    total_rows = len(rows)
+    print(f"  Loaded {total_rows:,} rows from CSV.")
+
+    if total_rows == 0:
+        print("ERROR: Scraped dataset is completely empty (0 rows). Import aborted.", file=sys.stderr)
         sys.exit(1)
 
-    client = SupabaseClient(supabase_url, supabase_key)
+    # 3. Buffer safety validation
+    print(f"\n--- Pre-Upload Safety Checks ---")
+    validate_buffer_safety(rows, min_rows=min_rows, min_banks=min_banks, min_states=min_states, dry_run=dry_run)
+    print(f"  [PASS] Safety checks passed: {total_rows:,} rows, {len({r['bank_id'] for r in rows}):,} banks, {len({r['state'] for r in rows}):,} states.")
 
-    print(f"Loading CSV: {csv_path}")
-    rows = load_csv(csv_path)
-    print(f"  {len(rows):,} rows loaded")
+    client = SupabaseBufferClient(supabase_url, service_role_key)
 
-    if not rows:
-        print("Nothing to import.")
-        return
+    # 4. Prepare shadow buffer table
+    print(f"\n--- Preparing Shadow Buffer ({BUFFER_TABLE}) ---")
+    client.clear_buffer(dry_run=dry_run)
 
-    # Collect unique bank_ids in this CSV
-    bank_ids = list({r["bank_id"] for r in rows})
-    print(f"  {len(bank_ids):,} unique bank_ids")
+    # 5. Upload rows to buffer in batches
+    print(f"\n--- Uploading Batches to Buffer ---")
+    uploaded = client.insert_buffer_batches(rows, batch_size=batch_size, dry_run=dry_run)
+    print(f"  Successfully loaded {uploaded:,} rows into {BUFFER_TABLE}.")
 
-    # Step 1: Delete existing rows for these bank_ids
-    print(f"\nStep 1: Deleting existing staging rows for {len(bank_ids)} bank_ids...")
-    deleted = client.delete_by_bank_ids(STAGING_TABLE, bank_ids, dry_run=dry_run)
-    print(f"  Deleted: {deleted:,} rows")
-
-    # Step 2: Insert new rows
-    print(f"\nStep 2: Inserting {len(rows):,} rows into {STAGING_TABLE}...")
-    inserted = client.insert_rows(STAGING_TABLE, rows, dry_run=dry_run)
-    print(f"  Inserted: {inserted:,} rows")
-
+    # 6. Verify buffer row count
     if not dry_run:
-        # Verify final count
-        total = client.count(STAGING_TABLE)
-        print(f"\nVerification: {STAGING_TABLE} now has {total:,} rows")
+        print(f"\n--- Verifying Buffer Count ---")
+        buffer_count = client.count(BUFFER_TABLE)
+        print(f"  Buffer count in DB: {buffer_count:,}")
+        if buffer_count != total_rows:
+            raise RuntimeError(
+                f"Buffer row count mismatch: uploaded {total_rows:,} but DB reports {buffer_count:,}.\n"
+                "Promotion aborted. Live staging table remains untouched."
+            )
+        if buffer_count < min_rows:
+            raise RuntimeError(
+                f"Buffer count {buffer_count:,} is below promotion threshold {min_rows:,}.\n"
+                "Promotion aborted. Live staging table remains untouched."
+            )
+        print("  [PASS] Buffer row count verified.")
 
-    print("\nImport complete.")
+    # 7. Execute atomic promotion
+    print(f"\n--- Executing Atomic Promotion ({PROMOTION_RPC}) ---")
+    promo_result = client.promote_buffer(min_expected_rows=min_rows, dry_run=dry_run)
+    print(f"  Promotion result: {promo_result}")
+
+    # 8. Verify live staging post-promotion
+    if not dry_run:
+        print(f"\n--- Post-Promotion Live Staging Verification ---")
+        live_count = client.count(LIVE_STAGING_TABLE)
+        print(f"  Live staging row count: {live_count:,}")
+        if live_count < min_rows:
+            raise RuntimeError(
+                f"Live staging verification failed: count {live_count:,} is below minimum {min_rows:,}."
+            )
+        print("  [PASS] Live staging successfully populated and verified.")
+
+    print(f"\n{'='*68}")
+    print(f"STAGING IMPORT AND PROMOTION COMPLETED SUCCESSFULLY")
+    print(f"{'='*68}\n")
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Import blood stock CSV into blood_stock_import_staging")
+    parser = argparse.ArgumentParser(
+        description="Import blood stock CSV into blood_stock_staging_buffer and atomically promote to blood_stock_import_staging"
+    )
     parser.add_argument("--csv", required=True, help="Path to the blood stock CSV file")
     parser.add_argument("--dry-run", action="store_true", default=False,
-                        help="Show what would happen without making DB changes")
+                        help="Simulate upload and promotion without mutating database")
+    parser.add_argument("--batch-size", type=int, default=DEFAULT_BATCH_SIZE,
+                        help=f"Upload batch size (default: {DEFAULT_BATCH_SIZE})")
+    parser.add_argument("--min-rows", type=int, default=DEFAULT_MIN_PROMOTION_ROWS,
+                        help=f"Minimum rows required for promotion (default: {DEFAULT_MIN_PROMOTION_ROWS})")
+    parser.add_argument("--min-banks", type=int, default=DEFAULT_MIN_BANKS,
+                        help=f"Minimum banks required (default: {DEFAULT_MIN_BANKS})")
+    parser.add_argument("--min-states", type=int, default=DEFAULT_MIN_STATES,
+                        help=f"Minimum states required (default: {DEFAULT_MIN_STATES})")
     args = parser.parse_args()
 
-    run_import(Path(args.csv), dry_run=args.dry_run)
+    run_import(
+        csv_path=Path(args.csv),
+        dry_run=args.dry_run,
+        batch_size=args.batch_size,
+        min_rows=args.min_rows,
+        min_banks=args.min_banks,
+        min_states=args.min_states,
+    )
 
 
 if __name__ == "__main__":

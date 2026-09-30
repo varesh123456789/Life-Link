@@ -21,6 +21,7 @@ Exit Codes:
 from __future__ import annotations
 
 import argparse
+import base64
 import csv
 import json
 import os
@@ -71,7 +72,23 @@ class VerificationResult:
         }
 
 
-def get_client(project_root: Path) -> tuple[str, str]:
+def parse_jwt_claims(token: str) -> dict[str, Any]:
+    """Extract claims from a JWT without external cryptographic libraries."""
+    try:
+        parts = token.split(".")
+        if len(parts) != 3:
+            return {}
+        payload_b64 = parts[1]
+        rem = len(payload_b64) % 4
+        if rem > 0:
+            payload_b64 += "=" * (4 - rem)
+        decoded = base64.urlsafe_b64decode(payload_b64)
+        return json.loads(decoded)
+    except Exception:
+        return {}
+
+
+def get_client(project_root: Path, require_service_role: bool = False) -> tuple[str, str]:
     env: dict[str, str] = {}
     env_file = project_root / ".env"
     if env_file.exists():
@@ -83,8 +100,36 @@ def get_client(project_root: Path) -> tuple[str, str]:
     env.update({k: v for k, v in os.environ.items() if k.startswith("SUPABASE") or k.startswith("VITE_")})
 
     url = env.get("SUPABASE_URL") or env.get("VITE_SUPABASE_URL")
-    key = env.get("SUPABASE_KEY") or env.get("VITE_SUPABASE_ANON_KEY")
-    if not url or not key:
+    if not url:
+        print("ERROR: Supabase URL not found in environment", file=sys.stderr)
+        sys.exit(1)
+
+    if require_service_role:
+        key = env.get("SUPABASE_SERVICE_ROLE_KEY")
+        if not key:
+            print(
+                "ERROR: SUPABASE_SERVICE_ROLE_KEY is strictly required for production verification.\n"
+                "Fallback to anonymous credentials is prohibited for production execution.",
+                file=sys.stderr,
+            )
+            sys.exit(1)
+        claims = parse_jwt_claims(key)
+        if claims.get("role") != "service_role":
+            print(
+                f"ERROR: SUPABASE_SERVICE_ROLE_KEY has invalid role: '{claims.get('role')}'. Expected 'service_role'.\n"
+                "Fallback to anonymous credentials is prohibited for production execution.",
+                file=sys.stderr,
+            )
+            sys.exit(1)
+        return url.rstrip("/"), key
+
+    # Developer / diagnostic fallback
+    key = (
+        env.get("SUPABASE_SERVICE_ROLE_KEY")
+        or env.get("SUPABASE_KEY")
+        or env.get("VITE_SUPABASE_ANON_KEY")
+    )
+    if not key:
         print("ERROR: Supabase URL and Key not found in environment", file=sys.stderr)
         sys.exit(1)
     return url.rstrip("/"), key
@@ -94,8 +139,9 @@ def verify_staging(
     project_root: Path,
     imported_csv: Path | None = None,
     min_rows: int = 1000,
+    require_service_role: bool = False,
 ) -> VerificationResult:
-    url, key = get_client(project_root)
+    url, key = get_client(project_root, require_service_role=require_service_role)
     headers = {
         "apikey": key,
         "Authorization": f"Bearer {key}",
@@ -280,13 +326,20 @@ def main() -> None:
     parser.add_argument("--csv", default=None, help="Optional path to imported stock CSV for cross-checking")
     parser.add_argument("--min-rows", type=int, default=1000,
                         help="Minimum expected rows in staging table (default: 1000)")
+    parser.add_argument("--require-service-role", action="store_true", default=False,
+                        help="Strictly require SUPABASE_SERVICE_ROLE_KEY (prohibits anon fallback)")
     parser.add_argument("--report-out", default=None, help="Optional path to write verification JSON report")
     args = parser.parse_args()
 
     project_root = Path(__file__).parent.parent
     csv_path = Path(args.csv) if args.csv else None
 
-    result = verify_staging(project_root, imported_csv=csv_path, min_rows=args.min_rows)
+    result = verify_staging(
+        project_root,
+        imported_csv=csv_path,
+        min_rows=args.min_rows,
+        require_service_role=args.require_service_role,
+    )
     print_verification_report(result)
 
     if args.report_out:

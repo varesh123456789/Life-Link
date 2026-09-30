@@ -391,7 +391,12 @@ def main() -> None:
         print("=" * 68, flush=True)
 
         verify_min = 1 if args.state else 1000
-        ver_result = verify_staging(PROJECT_ROOT, imported_csv=csv_to_validate, min_rows=verify_min)
+        ver_result = verify_staging(
+            PROJECT_ROOT,
+            imported_csv=csv_to_validate,
+            min_rows=verify_min,
+            require_service_role=True,
+        )
         print_verification_report(ver_result)
         run_record["post_import_verification"] = ver_result.to_dict()
 
