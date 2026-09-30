@@ -198,7 +198,7 @@ def make_bank_id(state: str, name: str, address: str) -> str:
 
 def canonical_blood_group(raw: str) -> str:
     key = raw.strip().lower().replace("\u2212", "-").replace("\u2013", "-").replace(" ", "")
-    return BLOOD_GROUP_CANONICAL.get(key, raw.strip())
+    return BLOOD_GROUP_CANONICAL.get(key, "")
 
 
 def canonical_component(raw: str) -> str:
