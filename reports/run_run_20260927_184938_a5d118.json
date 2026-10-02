@@ -1,0 +1,39 @@
+{
+  "run_id": "run_20260927_184938_a5d118",
+  "started_at": "2026-09-27T18:49:38.416240+00:00",
+  "finished_at": "2026-09-27T18:49:38.672213+00:00",
+  "duration_seconds": 0.255973,
+  "status": "SUCCESS",
+  "dry_run": true,
+  "connector_version": "de08d6b1f7c516a16ddc8632fa512c14a82cc27a",
+  "environment": "local",
+  "banks_scraped": 14,
+  "stock_rows_scraped": 14,
+  "states_covered": [
+    "Delhi"
+  ],
+  "rows_imported": 14,
+  "validation_result": {
+    "valid": true,
+    "status": "PASSED",
+    "failure_reasons": [],
+    "warnings": [],
+    "metrics": {
+      "total_rows": 14,
+      "unique_banks": 14,
+      "unique_states": 1,
+      "states_list": [
+        "Delhi"
+      ],
+      "invalid_bank_ids_count": 0,
+      "invalid_blood_groups_count": 0,
+      "invalid_components_count": 0,
+      "negative_stock_counts": 0,
+      "duplicate_triples_count": 0,
+      "current_staging_count": -1,
+      "staging_drop_pct": 0.0
+    }
+  },
+  "post_import_verification": null,
+  "failure_reason": null
+}

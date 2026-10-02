@@ -52,15 +52,15 @@ from collections import defaultdict
 from datetime import datetime, timezone
 from pathlib import Path
 
-# ─────────────────────────────────────────────────────────────────────────────
+# -----------------------------------------------------------------------------
 # Paths
-# ─────────────────────────────────────────────────────────────────────────────
+# -----------------------------------------------------------------------------
 ENRICHED_CSV = Path(r"C:\Users\DELL\Downloads\blood_banks_verified_enriched.csv")
 OUTPUT_JSON = Path(r"D:\CEP\CEP\lifelink-app\public\data\blood_banks.json")
 
-# ─────────────────────────────────────────────────────────────────────────────
+# -----------------------------------------------------------------------------
 # Category normalization (new -> legacy values)
-# ─────────────────────────────────────────────────────────────────────────────
+# -----------------------------------------------------------------------------
 CATEGORY_MAP: dict[str, str] = {
     "Government": "Government",
     "Govt.": "Government",
@@ -80,9 +80,9 @@ def normalize_category(raw: str) -> str:
     return CATEGORY_MAP.get(raw.strip(), raw.strip() or "")
 
 
-# ─────────────────────────────────────────────────────────────────────────────
+# -----------------------------------------------------------------------------
 # Helpers
-# ─────────────────────────────────────────────────────────────────────────────
+# -----------------------------------------------------------------------------
 def to_bool(raw: str) -> bool:
     if not raw:
         return False
@@ -165,7 +165,7 @@ def extract_city_district_from_address(address: str, state: str) -> tuple[str, s
 
     district = parts[state_idx - 1].strip()
     # Only trust the city when the address has enough tokens. The typical
-    # shape is "name, street, street, city, district, state" — 6 tokens.
+    # shape is "name, street, street, city, district, state" -- 6 tokens.
     # With only 5 tokens the city is ambiguous (could be the second of
     # two street tokens), so we leave it blank rather than pollute stats.
     if state_idx >= 3:
@@ -221,9 +221,9 @@ def extract_city_district_from_address(address: str, state: str) -> tuple[str, s
     return (city, district)
 
 
-# ─────────────────────────────────────────────────────────────────────────────
+# -----------------------------------------------------------------------------
 # Main builder
-# ─────────────────────────────────────────────────────────────────────────────
+# -----------------------------------------------------------------------------
 def main() -> int:
     if not ENRICHED_CSV.exists():
         print(f"ERROR: missing enriched CSV: {ENRICHED_CSV}", file=sys.stderr)

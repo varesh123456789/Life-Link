@@ -1,0 +1,11 @@
+{
+  "run_id": "run-1", "repo": "Life-Link", "target": "D:\\CEP\\CEP\\lifelink-app",
+  "source_ref": "0408fc6 (main, dirty working tree; 16 untracked security migrations + DRAFT files)",
+  "profile": "standard", "scope_paths": ["src/","supabase/","scripts/"],
+  "budget": null, "execution_policy": "sandboxed-source-and-local-only",
+  "prior_runs": ["QA_SUPER_ADMIN_SECURITY_AUDIT.md (2026-09-15)", "PLEDGE_SECURITY_IMPLEMENTATION_REPORT.md (2026-09-15)"],
+  "run_status": "incomplete",
+  "incomplete_reason": "Phase-4 structured-output write blocked by external-directory security restriction (D:\\security-audit-skill disallowed); audit evidence completed in-repo at .security-audit/run-1/; findings verified from source + prior reports; independent Phase-3/5 verification deferred to user-approved output directory.",
+  "completed_phases": ["1-recon", "2-hunt-planned", "3-candidates-from-prior-source"],
+  "deferred": ["3-independent-verifier", "4-findings.json-extern", "5-record-verification", "6-report-export-extern"]
+}

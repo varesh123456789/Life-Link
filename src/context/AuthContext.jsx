@@ -116,6 +116,10 @@ export const AuthProvider = ({ children }) => {
         throw new Error('Please verify your email before logging in');
       }
 
+      // Confirm session propagated before returning (prevents first-click race)
+      const { data: sessionData } = await supabase.auth.getSession();
+      if (!sessionData.session) throw new Error('Session not established');
+      await fetchUserProfile(data.user.id);
       return { success: true, user: data.user };
     } catch (error) {
       console.error('Login error:', error);

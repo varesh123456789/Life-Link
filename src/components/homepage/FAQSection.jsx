@@ -18,7 +18,7 @@ export const FAQSection = () => {
     },
     {
       q: 'Where do the blood bank records come from?',
-      a: 'Our dataset contains over 4,600+ catalogued blood centers, Red Cross chapters, charitable institutions, and authorized hospital transfusion centers across 35 Indian states and Union Territories.',
+      a: 'Our dataset contains over 4,600+ catalogued blood centers, Red Cross chapters, charitable institutions, and authorized hospital transfusion centers across 28 States + 8 Union Territories (36 total).',
     },
     {
       q: 'Is my personal contact information publicly visible?',

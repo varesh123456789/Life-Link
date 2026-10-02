@@ -1,9 +1,10 @@
-// Types
+import { createClient } from 'jsr:@supabase/supabase-js@2';
+
+// Secure request interface - client provides ONLY certificate number and validation token
+// Email and name come from server validation, NOT from client
 interface PledgeEmailRequest {
-  pledgeId: string;
-  email: string;
-  fullName: string;
   certificateNumber: string;
+  emailToken: string;
 }
 
 interface EmailResponse {
@@ -15,13 +16,21 @@ interface EmailResponse {
 /**
  * Supabase Edge Function: send-pledge-certificate
  *
- * Sends a pledge certificate email to the user via Resend.
- * This function:
- * 1. Validates the request
- * 2. Constructs the certificate URL
- * 3. Sends email via Resend
+ * SECURITY: Token-validated email sending
  *
- * Triggered by: Direct invocation after pledge creation
+ * This function:
+ * 1. Validates the one-time emailToken with the database
+ * 2. Obtains email/fullName from SERVER (never trusts client input)
+ * 3. Sends certificate email via Resend
+ *
+ * Attack Prevention:
+ * - Cannot send emails to arbitrary addresses (token must match pledge)
+ * - Cannot spoof recipient name (comes from DB after token validation)
+ * - Token is one-time use (consumed after validation)
+ * - Token expires after 5 minutes
+ * - CORS: * is safe because token validation prevents abuse
+ *
+ * Triggered by: Frontend after create_pledge returns emailToken
  */
 
 Deno.serve(async (req: Request): Promise<Response> => {
@@ -31,7 +40,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
       status: 204,
       headers: {
         "Access-Control-Allow-Origin": "*",
-        "Access-Control-Allow-Methods": "GET, POST, PUT, DELETE, OPTIONS",
+        "Access-Control-Allow-Methods": "POST, OPTIONS",
         "Access-Control-Allow-Headers": "Content-Type, Authorization",
       },
     });
@@ -56,11 +65,11 @@ Deno.serve(async (req: Request): Promise<Response> => {
     const body = (await req.json()) as PledgeEmailRequest;
 
     // Validate required fields
-    if (!body.pledgeId || !body.email || !body.fullName || !body.certificateNumber) {
+    if (!body.certificateNumber || !body.emailToken) {
       return new Response(
         JSON.stringify({
           success: false,
-          error: "Missing required fields: pledgeId, email, fullName, certificateNumber",
+          error: "Missing required fields: certificateNumber, emailToken",
         }),
         {
           status: 400,
@@ -73,9 +82,28 @@ Deno.serve(async (req: Request): Promise<Response> => {
     }
 
     // Get environment variables
+    const supabaseUrl = Deno.env.get("SUPABASE_URL");
+    const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
     const resendApiKey = Deno.env.get("LifeLink");
     const appUrl = Deno.env.get("PUBLIC_APP_URL");
     const emailFrom = Deno.env.get("EMAIL_FROM") || "onboarding@resend.dev";
+
+    if (!supabaseUrl || !supabaseServiceKey) {
+      console.error("Supabase credentials not configured");
+      return new Response(
+        JSON.stringify({
+          success: false,
+          error: "Server configuration error",
+        }),
+        {
+          status: 500,
+          headers: {
+            "Content-Type": "application/json",
+            "Access-Control-Allow-Origin": "*",
+          },
+        }
+      );
+    }
 
     if (!resendApiKey) {
       console.error("LifeLink secret not configured");
@@ -111,8 +139,67 @@ Deno.serve(async (req: Request): Promise<Response> => {
       );
     }
 
+    // Initialize Supabase client with service role key
+    const supabase = createClient(supabaseUrl, supabaseServiceKey);
+
+    // CRITICAL SECURITY: Validate token and get pledge data from SERVER
+    // This prevents arbitrary email sending - token must be valid, unexpired, and unused
+    console.log('[PLEDGE_EMAIL] Validating token for certificate:', body.certificateNumber);
+
+    const { data: validationResult, error: validationError } = await supabase
+      .rpc('validate_email_token', {
+        p_certificate_number: body.certificateNumber,
+        p_email_token: body.emailToken,
+      });
+
+    if (validationError) {
+      console.error('[PLEDGE_EMAIL] Token validation RPC error:', validationError);
+      return new Response(
+        JSON.stringify({
+          success: false,
+          error: "Token validation failed",
+        }),
+        {
+          status: 500,
+          headers: {
+            "Content-Type": "application/json",
+            "Access-Control-Allow-Origin": "*",
+          },
+        }
+      );
+    }
+
+    // Check if validation succeeded
+    if (!validationResult || validationResult.length === 0 || !validationResult[0]?.valid) {
+      console.warn('[PLEDGE_EMAIL] Invalid, expired, or already-used token');
+      return new Response(
+        JSON.stringify({
+          success: false,
+          error: "Invalid or expired token",
+        }),
+        {
+          status: 401,
+          headers: {
+            "Content-Type": "application/json",
+            "Access-Control-Allow-Origin": "*",
+          },
+        }
+      );
+    }
+
+    // Extract SERVER-VALIDATED data (never trust client input for email/name)
+    const pledgeData = validationResult[0];
+    const recipientEmail = pledgeData.email;
+    const recipientName = pledgeData.full_name;
+    const certificateNumber = pledgeData.certificate_number;
+
+    console.log('[PLEDGE_EMAIL] Token validated successfully');
+    console.log('[PLEDGE_EMAIL] Sending to:', recipientEmail);
+    console.log('[PLEDGE_EMAIL] Recipient:', recipientName);
+    console.log('[PLEDGE_EMAIL] Certificate:', certificateNumber);
+
     // Construct certificate URL
-    const certificateUrl = `${appUrl}/pledge/certificate/${body.certificateNumber}`;
+    const certificateUrl = `${appUrl}/pledge/certificate/${certificateNumber}`;
 
     // Prepare email content
     const emailHtml = `
@@ -222,13 +309,13 @@ Deno.serve(async (req: Request): Promise<Response> => {
       </div>
 
       <div class="content">
-        <p class="greeting">Hi ${body.fullName},</p>
+        <p class="greeting">Hi ${recipientName},</p>
 
         <p>Thank you for making a voluntary commitment to donate blood. Your LifeLink Blood Donation Pledge Certificate is ready.</p>
 
         <div class="certificate-section">
           <div class="cert-label">Certificate Number</div>
-          <div class="cert-number">${body.certificateNumber}</div>
+          <div class="cert-number">${certificateNumber}</div>
         </div>
 
         <p style="text-align: center;">
@@ -251,11 +338,11 @@ Deno.serve(async (req: Request): Promise<Response> => {
     `.trim();
 
     const emailText = `
-Hi ${body.fullName},
+Hi ${recipientName},
 
 Thank you for making a voluntary commitment to donate blood. Your LifeLink Blood Donation Pledge Certificate is ready.
 
-Certificate Number: ${body.certificateNumber}
+Certificate Number: ${certificateNumber}
 
 View your certificate: ${certificateUrl}
 
@@ -265,11 +352,10 @@ Every Blood Has a Destination.
 — LifeLink
     `.trim();
 
-    // Send email via Resend
-    console.log(`[PLEDGE_EMAIL] Sending email to: ${body.email}`);
+    // Send email via Resend (using SERVER-VALIDATED email address)
+    console.log(`[PLEDGE_EMAIL] Sending email via Resend`);
     console.log(`[PLEDGE_EMAIL] From: ${emailFrom}`);
     console.log(`[PLEDGE_EMAIL] Certificate URL: ${certificateUrl}`);
-    console.log(`[PLEDGE_EMAIL] Certificate Number: ${body.certificateNumber}`);
 
     const resendResponse = await fetch("https://api.resend.com/emails", {
       method: "POST",
@@ -279,7 +365,7 @@ Every Blood Has a Destination.
       },
       body: JSON.stringify({
         from: emailFrom,
-        to: body.email,
+        to: recipientEmail,
         subject: `Your LifeLink Blood Donation Pledge Certificate ❤️`,
         html: emailHtml,
         text: emailText,

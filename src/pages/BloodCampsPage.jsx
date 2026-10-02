@@ -25,7 +25,7 @@ export const BloodCampsPage = () => {
   useEffect(() => { fetchCamps(); }, []);
 
   useEffect(() => {
-    if (userProfile?.id && userProfile?.role === 'donor') fetchUserRegistrations();
+    if (userProfile?.id) fetchUserRegistrations();
   }, [userProfile]);
 
   const fetchCamps = async () => {
@@ -34,9 +34,18 @@ export const BloodCampsPage = () => {
       const { data, error } = await supabase
         .from('blood_camps')
         .select('id, name, description, organization_name, address, city, date, start_time, end_time, target_units, contact_name, contact_phone, status, verified, created_at')
-        .eq('verified', true).eq('status', 'upcoming').order('date', { ascending: true });
+        .eq('verified', true).order('date', { ascending: true });
       if (error) throw error;
-      setCamps(data || []);
+      const campList = data || [];
+      // Fetch actual registration counts per camp from source of truth
+      const counts = {};
+      try {
+        const { data: regData } = await supabase.from('camp_registrations').select('camp_id');
+        if (regData) {
+          regData.forEach(r => { counts[r.camp_id] = (counts[r.camp_id] || 0) + 1; });
+        }
+      } catch (e) { console.error('Registration count fetch error:', e); }
+      setCamps(campList.map(c => ({ ...c, registrationCount: counts[c.id] || 0 })));
     } catch (err) { console.error('Error fetching camps:', err); }
     finally { setLoading(false); }
   };
@@ -50,7 +59,6 @@ export const BloodCampsPage = () => {
   };
 
   const [upcomingOnly, setUpcomingOnly] = useState(true);
-  const [clearFilters, setClearFilters] = useState(false);
 
   const filteredCamps = useMemo(() => {
     const todayStr = new Date().toISOString().split('T')[0];
@@ -68,7 +76,7 @@ export const BloodCampsPage = () => {
     try {
       const { count } = await supabase.from('camp_registrations').select('id', { count: 'exact', head: true }).eq('camp_id', camp.id);
       setCampDetail({ ...camp, registrationCount: count || 0 });
-      if (userProfile?.role === 'donor') {
+      if (userProfile?.id) {
         const { data } = await supabase.from('camp_registrations').select('id, attendance_status, registered_at').eq('camp_id', camp.id).eq('donor_id', userProfile.id).maybeSingle();
         if (data) setRegistrations([data]);
       }
@@ -76,8 +84,16 @@ export const BloodCampsPage = () => {
     finally { setDetailLoading(false); }
   };
 
+  const canRegister = (profile) => {
+    if (!profile) return false;
+    // Donor and requester are eligible participants; organizer/admin keep management rights
+    const eligible = ['donor', 'requester'].includes(profile.role);
+    return eligible;
+  };
+
   const handleRegister = async () => {
     if (!selectedCamp || !userProfile) return;
+    if (!canRegister(userProfile)) { alert('Only donors and requesters can register for camps.'); return; }
     setRegistering(true);
     try {
       const { error } = await supabase.from('camp_registrations').insert({ camp_id: selectedCamp.id, donor_id: userProfile.id, attendance_status: 'registered' });
@@ -87,7 +103,12 @@ export const BloodCampsPage = () => {
       } else {
         setRegistrations([{ id: 'new', camp_id: selectedCamp.id, donor_id: userProfile.id, attendance_status: 'registered', registered_at: new Date().toISOString() }]);
         setRegisteredCampIds(prev => new Set([...prev, selectedCamp.id]));
-        setCampDetail(prev => ({ ...prev, registrationCount: (prev.registrationCount || 0) + 1 }));
+        // Re-fetch count from source of truth instead of blind increment
+        const { count } = await supabase.from('camp_registrations').select('id', { count: 'exact', head: true }).eq('camp_id', selectedCamp.id);
+        const liveCount = count || 0;
+        setCampDetail(prev => ({ ...prev, registrationCount: liveCount }));
+        // Also refresh card list so the grid reflects the real count
+        setCamps(prev => prev.map(c => c.id === selectedCamp.id ? { ...c, registrationCount: liveCount } : c));
       }
     } catch (err) { console.error('Registration error:', err); alert('Failed to register. Please try again.'); }
     finally { setRegistering(false); }
@@ -97,96 +118,128 @@ export const BloodCampsPage = () => {
   const formatTime = (t) => { const [h, m] = t.split(':'); const hr = parseInt(h); return `${hr % 12 || 12}:${m} ${hr >= 12 ? 'PM' : 'AM'}`; };
 
   return (
-    <div className="min-h-screen bg-[var(--bg-canvas)] text-[var(--text-primary)]">
+    <div className="min-h-screen bg-[#f8f6f3] dark:bg-[#0c0c12] text-[#1a1a1a] dark:text-[#f0ede8]">
       <Navbar />
-      <section className="relative overflow-hidden bg-gradient-to-br from-[#0a0a0a] to-[#1a1a2e] border-b border-[var(--border-subtle)]">
-        <div className="absolute inset-0 opacity-30">
-          <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-[var(--color-primary)] rounded-full mix-blend-multiply blur-[128px] opacity-20"></div>
-          <div className="absolute bottom-1/4 right-1/4 w-64 h-64 bg-blue-500 rounded-full mix-blend-multiply blur-[128px] opacity-10"></div>
+      {/* Hero — compact, connected */}
+      <section className="relative overflow-hidden bg-gradient-to-br from-[#0a0a0a] to-[#1a1a2e] border-b border-[rgba(255,255,255,0.08)]">
+        <div className="absolute inset-0 opacity-30 pointer-events-none">
+          <div className="absolute top-[-20%] left-[-10%] w-[28rem] h-[28rem] bg-[var(--color-primary)] rounded-full blur-[120px] opacity-20 mix-blend-multiply"></div>
+          <div className="absolute bottom-[-20%] right-[-10%] w-64 h-64 bg-blue-400 rounded-full blur-[100px] opacity-10 mix-blend-multiply"></div>
         </div>
-        <div className="relative max-w-6xl mx-auto px-4 sm:px-6 py-16 sm:py-24 text-center">
-          <h1 className="text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-tight mb-4">
-            <span className="text-[var(--color-primary)]">Donate Together.</span> <span className="text-[var(--text-primary)]">Save Together.</span>
+        <div className="relative max-w-6xl mx-auto px-4 sm:px-6 py-14 sm:py-16 text-center">
+          <h1 className="text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-tight leading-[1.1] mb-3">
+            <span className="text-[var(--color-primary)]">Donate Together.</span> <span className="text-[#f0ede8]">Save Together.</span>
           </h1>
-          <p className="text-[var(--text-muted)] text-sm sm:text-base max-w-xl mx-auto">Find blood donation camps near you and register to make a difference.</p>
+          <p className="text-[#b8b4ab] text-sm sm:text-base max-w-lg mx-auto">Find verified blood donation camps near you and register to make a life-saving difference.</p>
         </div>
       </section>
-      <main className="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
-        <div className="flex flex-col sm:flex-row gap-3 mb-8 items-stretch">
-          <div className="flex-1"><Input type="text" placeholder="Search camps, org, or city..." value={search} onChange={(e) => setSearch(e.target.value)} /></div>
-          <div className="w-full sm:w-48"><Select value={cityFilter} onChange={(e) => setCityFilter(e.target.value)} options={CITIES.map(c => ({ value: c, label: c }))} /></div>
-          <div className="w-full sm:w-48"><Input type="date" value={dateFilter} onChange={(e) => setDateFilter(e.target.value)} placeholder="Filter date" /></div>
-          <button onClick={() => { setUpcomingOnly(o => !o); }} className={`w-full sm:w-auto px-3 py-2.5 rounded-xl text-xs font-bold border transition-all cursor-pointer ${upcomingOnly ? 'bg-[var(--color-primary)] text-white border-[var(--color-primary)]' : 'bg-[var(--bg-surface)] text-[var(--text-secondary)] border-[var(--border-subtle)] hover:text-[var(--text-primary)]'}`}>
-            {upcomingOnly ? 'Upcoming Only' : 'All Dates'}
-          </button>
-          {(search || cityFilter !== 'All Cities' || dateFilter || !upcomingOnly) && (
-            <button onClick={() => { setSearch(''); setCityFilter('All Cities'); setDateFilter(''); setUpcomingOnly(true); }} className="text-xs font-bold text-[var(--color-primary)] hover:underline whitespace-nowrap cursor-pointer">Clear filters ✕</button>
-          )}
+
+      <main className="max-w-6xl mx-auto px-4 sm:px-6 py-10 sm:py-14">
+        {/* Filter / Search — cohesive control area */}
+        <div className="bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-2xl p-4 sm:p-5 shadow-sm dark:shadow-none mb-10">
+          <div className="flex flex-col lg:flex-row gap-3 items-stretch">
+            <div className="flex-1 min-w-0">
+              <label htmlFor="camp-search" className="block text-[10px] font-extrabold uppercase tracking-wider text-[var(--text-muted)] mb-1.5">Search</label>
+              <Input id="camp-search" type="text" placeholder="Camp, organization, or city…" value={search} onChange={(e) => setSearch(e.target.value)} className="w-full h-11" />
+            </div>
+            <div className="w-full lg:w-48">
+              <label htmlFor="camp-city" className="block text-[10px] font-extrabold uppercase tracking-wider text-[var(--text-muted)] mb-1.5">City</label>
+              <Select id="camp-city" value={cityFilter} onChange={(e) => setCityFilter(e.target.value)} options={CITIES.map(c => ({ value: c, label: c }))} className="w-full h-11" />
+            </div>
+            <div className="w-full lg:w-48">
+              <label htmlFor="camp-date" className="block text-[10px] font-extrabold uppercase tracking-wider text-[var(--text-muted)] mb-1.5">Date</label>
+              <Input id="camp-date" type="date" value={dateFilter} onChange={(e) => setDateFilter(e.target.value)} className="w-full h-11" />
+            </div>
+            <div className="flex items-end gap-2">
+              <button onClick={() => setUpcomingOnly(o => !o)} className={`h-11 px-4 rounded-xl text-xs font-extrabold border transition-all cursor-pointer whitespace-nowrap ${upcomingOnly ? 'bg-[var(--color-primary)] text-white border-[var(--color-primary)] shadow-md' : 'bg-transparent text-[var(--text-secondary)] border-[var(--border-subtle)] hover:text-[var(--text-primary)]'}`} aria-pressed={upcomingOnly}>
+                {upcomingOnly ? 'Upcoming Only' : 'All Dates'}
+              </button>
+              {(search || cityFilter !== 'All Cities' || dateFilter || !upcomingOnly) && (
+                <button onClick={() => { setSearch(''); setCityFilter('All Cities'); setDateFilter(''); setUpcomingOnly(true); }} className="h-11 px-3 rounded-xl text-xs font-bold text-[var(--color-primary)] hover:underline whitespace-nowrap cursor-pointer transition-colors" aria-label="Clear filters">Clear ✕</button>
+              )}
+            </div>
+          </div>
+          <div className="flex flex-wrap gap-2 mt-4 pt-3 border-t border-[var(--border-subtle)] text-[11px] font-bold text-[var(--text-muted)]">
+            <span>Active:</span>
+            {search && <span className="inline-flex items-center gap-1 bg-[var(--bg-surface-secondary)] border border-[var(--border-subtle)] rounded-full px-2 py-0.5 text-[10px]">{search}</span>}
+            {cityFilter !== 'All Cities' && <span className="inline-flex items-center gap-1 bg-[var(--bg-surface-secondary)] border border-[var(--border-subtle)] rounded-full px-2 py-0.5 text-[10px]">{cityFilter}</span>}
+            {dateFilter && <span className="inline-flex items-center gap-1 bg-[var(--bg-surface-secondary)] border border-[var(--border-subtle)] rounded-full px-2 py-0.5 text-[10px]">{dateFilter}</span>}
+            {!upcomingOnly && <span className="inline-flex items-center gap-1 bg-[var(--bg-surface-secondary)] border border-[var(--border-subtle)] rounded-full px-2 py-0.5 text-[10px]">All dates</span>}
+          </div>
         </div>
+
         {loading ? (
           <div className="flex justify-center py-16"><Spinner size="md" /></div>
         ) : filteredCamps.length === 0 ? (
-          <div className="text-center py-16">
-            <h3 className="text-xl font-bold text-[var(--text-primary)] mb-2">{camps.length === 0 ? 'Nothing scheduled yet.' : 'No camps found.'}</h3>
+          <div className="text-center py-16 bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-2xl">
+            <h3 className="text-xl font-extrabold text-[var(--text-primary)] mb-2">{camps.length === 0 ? 'Nothing scheduled yet.' : 'No camps found.'}</h3>
             <p className="text-[var(--text-muted)] text-sm">{camps.length === 0 ? 'New blood donation camps will appear here when they are announced.' : 'Try another city or date.'}</p>
           </div>
         ) : (
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
             {filteredCamps.map((camp, i) => {
               const day = new Date(camp.date + 'T00:00:00').getDate();
               const monthAbbr = new Date(camp.date + 'T00:00:00').toLocaleDateString('en-IN', { month: 'short' }).toUpperCase();
+              const regCount = camp.registrationCount || 0;
+              const progress = camp.target_units ? Math.min(100, (regCount / camp.target_units) * 100) : 0;
               return (
-                <div key={camp.id} className="bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-2xl p-5 hover:border-[var(--color-primary)] hover:shadow-xl transition-all duration-200 cursor-pointer group flex flex-col" style={{ animationDelay: `${i * 60}ms` }} onClick={() => openDetail(camp)}>
-                  <div className="flex gap-4 mb-4">
-                    <div className="shrink-0 w-14 h-14 flex flex-col items-center justify-center rounded-xl bg-gradient-to-br from-[var(--color-primary)] to-red-800 text-white shadow-lg">
-                      <span className="text-lg font-extrabold leading-none">{day}</span>
-                      <span className="text-[10px] font-bold uppercase tracking-widest">{monthAbbr}</span>
+                <article key={camp.id} className="group bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-2xl p-6 shadow-[0_2px_8px_rgba(0,0,0,0.04)] dark:shadow-none hover:shadow-xl hover:border-[var(--color-primary)] hover:-translate-y-0.5 transition-all duration-200 cursor-pointer flex flex-col" onClick={() => openDetail(camp)} aria-label={`${camp.name}, ${camp.city}, ${formatDate(camp.date)}`}>
+                  <div className="flex gap-4 mb-4 items-start">
+                    <div className="shrink-0 w-16 h-16 flex flex-col items-center justify-center rounded-xl bg-gradient-to-br from-[var(--color-primary)] to-[#8b1e1e] text-white shadow-lg" aria-label={`${day} ${monthAbbr}`}>
+                      <span className="text-2xl font-extrabold leading-none">{day}</span>
+                      <span className="text-[10px] font-extrabold uppercase tracking-[0.15em] mt-0.5">{monthAbbr}</span>
                     </div>
                     <div className="flex-1 min-w-0">
-                      <h3 className="text-base font-extrabold text-[var(--text-primary)] group-hover:text-[var(--color-primary)] transition-colors truncate leading-tight">{camp.name}</h3>
-                      <p className="text-xs text-[var(--text-muted)] mt-0.5 truncate">{camp.organization_name}</p>
-                      <div className="flex items-center gap-2 text-xs text-[var(--text-secondary)] mt-1 truncate">
-                        <span className="font-medium text-[var(--text-primary)]">{camp.city}</span>
-                        <span>·</span>
-                        <span>{camp.address || camp.city}</span>
+                      <h3 className="text-lg font-extrabold text-[var(--text-primary)] group-hover:text-[var(--color-primary)] transition-colors truncate leading-snug">{camp.name}</h3>
+                      <p className="text-xs text-[var(--text-secondary)] mt-0.5 truncate font-medium">{camp.organization_name}</p>
+                      <div className="flex items-center gap-2 text-xs text-[var(--text-muted)] mt-1.5 truncate">
+                        <span className="font-bold text-[var(--text-primary)]">{camp.city}</span>
+                        <span className="opacity-60">·</span>
+                        <span className="truncate">{camp.address || camp.city}</span>
                       </div>
-                      <div className="text-[10px] text-[var(--text-muted)] mt-0.5">{formatTime(camp.start_time)} — {formatTime(camp.end_time)}</div>
+                      <div className="text-xs text-[var(--text-secondary)] mt-1">{formatTime(camp.start_time)} — {formatTime(camp.end_time)}</div>
                     </div>
-                    {camp.verified && <span className="shrink-0 text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 self-start">Verified</span>}
+                    {camp.verified && <span className="shrink-0 text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 self-start">Verified</span>}
                   </div>
+
                   {camp.target_units && (
                     <div className="mb-4">
-                      <div className="flex justify-between text-[10px] mb-1"><span className="text-[var(--text-muted)]">Target: {camp.target_units} units</span></div>
-                      <div className="h-2 bg-[var(--bg-surface-secondary)] rounded-full overflow-hidden border border-[var(--border-subtle)]"><div className="h-full bg-gradient-to-r from-[var(--color-primary)] to-red-700 rounded-full transition-all duration-500" style={{ width: `${Math.min(100, ((camp.registrationCount || 0) / camp.target_units * 100))}%` }}></div></div>
+                      <div className="flex justify-between text-[11px] font-bold mb-1.5">
+                        <span className="text-[var(--text-muted)]">Target: <span className="text-[var(--text-primary)]">{camp.target_units}</span> units</span>
+                        <span className="text-[var(--text-secondary)]">{regCount} registered</span>
+                      </div>
+                      <div className="h-2 bg-[var(--bg-surface-secondary)] rounded-full overflow-hidden border border-[var(--border-subtle)]" aria-label={`Registration progress ${Math.round(progress)}%`}>
+                        <div className="h-full bg-gradient-to-r from-[var(--color-primary)] to-[#9a2222] rounded-full transition-all duration-700" style={{ width: `${progress}%` }}></div>
+                      </div>
                     </div>
                   )}
-                  <div className="mt-auto pt-3 border-t border-[var(--border-subtle)] flex items-center justify-between gap-3">
-                    <span className="text-xs font-bold text-[var(--text-muted)]">Registered</span>
-                    <span className="text-xs font-bold text-[var(--text-primary)]">{camp.registrationCount || 0} / {camp.target_units || '—'}</span>
+
+                  <div className="mt-auto pt-4 border-t border-[var(--border-subtle)]">
+                    <button className={`w-full py-3 rounded-xl text-sm font-extrabold transition-all duration-200 shadow-sm ${registeredCampIds.has(camp.id) ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 cursor-default' : 'bg-[var(--color-primary)] hover:bg-[#8b1e1e] text-white hover:shadow-lg hover:-translate-y-0.5'}`} disabled={registeredCampIds.has(camp.id)} aria-label={registeredCampIds.has(camp.id) ? 'Already registered' : `Register for ${camp.name}`}>
+                      {registeredCampIds.has(camp.id) ? 'Registered ✓' : 'Register →'}
+                    </button>
                   </div>
-                  <button className={`w-full py-2.5 rounded-xl text-sm font-bold transition-all duration-200 mt-3 ${registeredCampIds.has(camp.id) ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 cursor-default' : 'bg-[var(--color-primary)] hover:bg-[var(--color-primary-dark)] text-white shadow-md hover:shadow-lg'}`} disabled={registeredCampIds.has(camp.id)}>
-                    {registeredCampIds.has(camp.id) ? 'Registered ✓' : 'Register →'}
-                  </button>
-                </div>
+                </article>
               );
             })}
           </div>
         )}
       </main>
 
+      {/* Detail Modal */}
       {selectedCamp && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm" onClick={(e) => { if (e.target === e.currentTarget) setSelectedCamp(null); }}>
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#0a0a10]/70 backdrop-blur-md" onClick={(e) => { if (e.target === e.currentTarget) setSelectedCamp(null); }} role="dialog" aria-modal="true" aria-label={`Camp details for ${selectedCamp.name}`}>
           <div className="bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto shadow-2xl">
             {detailLoading ? <div className="flex justify-center py-16"><Spinner size="md" /></div> : campDetail && (
               <>
                 <div className="p-6 border-b border-[var(--border-subtle)]">
-                  <div className="flex justify-between items-start">
+                  <div className="flex justify-between items-start gap-3">
                     <div className="flex-1 min-w-0">
-                      <h2 className="text-xl font-extrabold text-[var(--text-primary)]">{campDetail.name}</h2>
+                      <h2 className="text-xl font-extrabold text-[var(--text-primary)] leading-snug">{campDetail.name}</h2>
                       <p className="text-sm text-[var(--text-muted)] mt-1">{campDetail.organization_name}</p>
                     </div>
-                    <button onClick={() => setSelectedCamp(null)} className="text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors shrink-0 ml-4">
-                      <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2"><path d="M6 18L18 6M6 6l12 12" /></svg>
+                    <button onClick={() => setSelectedCamp(null)} className="text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors shrink-0" aria-label="Close camp details">
+                      <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2"><path d="M6 18L18 6M6 6l12 12" /></svg>
                     </button>
                   </div>
                 </div>
@@ -194,54 +247,54 @@ export const BloodCampsPage = () => {
                   {campDetail.description && <p className="text-sm text-[var(--text-secondary)] leading-relaxed">{campDetail.description}</p>}
                   <div className="grid grid-cols-2 gap-3">
                     <div className="bg-[var(--bg-surface-secondary)] p-3 rounded-xl border border-[var(--border-subtle)]">
-                      <p className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)] mb-1">Date</p>
-                      <p className="text-sm font-bold text-[var(--text-primary)]">{formatDate(campDetail.date)}</p>
+                      <p className="text-[10px] font-extrabold uppercase tracking-wider text-[var(--text-muted)] mb-1">Date</p>
+                      <p className="text-sm font-extrabold text-[var(--text-primary)]">{formatDate(campDetail.date)}</p>
                     </div>
                     <div className="bg-[var(--bg-surface-secondary)] p-3 rounded-xl border border-[var(--border-subtle)]">
-                      <p className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)] mb-1">Time</p>
-                      <p className="text-sm font-bold text-[var(--text-primary)]">{formatTime(campDetail.start_time)} — {formatTime(campDetail.end_time)}</p>
+                      <p className="text-[10px] font-extrabold uppercase tracking-wider text-[var(--text-muted)] mb-1">Time</p>
+                      <p className="text-sm font-extrabold text-[var(--text-primary)]">{formatTime(campDetail.start_time)} — {formatTime(campDetail.end_time)}</p>
                     </div>
                     <div className="bg-[var(--bg-surface-secondary)] p-3 rounded-xl border border-[var(--border-subtle)]">
-                      <p className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)] mb-1">Location</p>
+                      <p className="text-[10px] font-extrabold uppercase tracking-wider text-[var(--text-muted)] mb-1">Location</p>
                       <p className="text-sm font-bold text-[var(--text-primary)]">{campDetail.address}, {campDetail.city}</p>
                     </div>
                     {campDetail.target_units && (
                       <div className="bg-[var(--bg-surface-secondary)] p-3 rounded-xl border border-[var(--border-subtle)]">
-                        <p className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)] mb-1">Target</p>
+                        <p className="text-[10px] font-extrabold uppercase tracking-wider text-[var(--text-muted)] mb-1">Target</p>
                         <p className="text-sm font-bold text-[var(--text-primary)]">{campDetail.target_units} units</p>
                       </div>
                     )}
                   </div>
                   {(campDetail.contact_name || campDetail.contact_phone) && (
                     <div className="bg-[var(--bg-surface-secondary)] p-3 rounded-xl border border-[var(--border-subtle)]">
-                      <p className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)] mb-1">Contact</p>
-                      <p className="text-sm text-[var(--text-primary)]">
+                      <p className="text-[10px] font-extrabold uppercase tracking-wider text-[var(--text-muted)] mb-1">Contact</p>
+                      <p className="text-sm text-[var(--text-primary)] font-medium">
                         {campDetail.contact_name && <span>{campDetail.contact_name}</span>}
                         {campDetail.contact_name && campDetail.contact_phone && <span> · </span>}
-                        {campDetail.contact_phone && <span className="font-mono">{campDetail.contact_phone}</span>}
+                        {campDetail.contact_phone && <span className="font-mono text-xs">{campDetail.contact_phone}</span>}
                       </p>
                     </div>
                   )}
                   {campDetail.registrationCount !== undefined && (
-                    <div className="flex items-center justify-between text-sm">
-                      <span className="text-[var(--text-muted)]">Registered</span>
-                      <span className="font-bold text-[var(--text-primary)]">{campDetail.registrationCount}{campDetail.target_units ? ` / ${campDetail.target_units}` : ''}</span>
+                    <div className="flex items-center justify-between text-sm bg-[var(--bg-surface-secondary)] rounded-xl p-3 border border-[var(--border-subtle)]">
+                      <span className="text-[var(--text-muted)] font-medium">Registered</span>
+                      <span className="font-extrabold text-[var(--text-primary)]">{campDetail.registrationCount}{campDetail.target_units ? ` / ${campDetail.target_units}` : ''}</span>
                     </div>
                   )}
                 </div>
                 <div className="p-6 border-t border-[var(--border-subtle)]">
                   {!userProfile ? (
-                    <p className="text-center text-xs text-[var(--text-muted)]">Sign in as a donor to register.</p>
-                  ) : userProfile.role !== 'donor' ? (
-                    <p className="text-center text-xs text-[var(--text-muted)]">Only donors can register for camps.</p>
+                    <p className="text-center text-xs text-[var(--text-muted)]">Sign in to register for this camp.</p>
+                  ) : !canRegister(userProfile) ? (
+                    <p className="text-center text-xs text-[var(--text-muted)]">Only donors and requesters can register for camps.</p>
                   ) : registrations.length > 0 ? (
                     <div className="bg-emerald-500/10 border border-emerald-500/20 rounded-xl p-4 text-center">
-                      <p className="text-emerald-400 font-bold text-sm">You are registered for this camp</p>
+                      <p className="text-emerald-600 dark:text-emerald-400 font-extrabold text-sm">You are registered for this camp</p>
                       <p className="text-[var(--text-muted)] text-xs mt-1">Registered {new Date(registrations[0].registered_at).toLocaleDateString('en-IN')}</p>
                     </div>
                   ) : (
-                    <button onClick={handleRegister} disabled={registering} className="w-full bg-[var(--color-primary)] hover:bg-[var(--color-primary-dark)] disabled:opacity-50 text-white py-3 rounded-xl font-bold text-sm transition-all duration-200">
-                      {registering ? 'Registering...' : 'Register for Camp'}
+                    <button onClick={handleRegister} disabled={registering} className="w-full bg-[var(--color-primary)] hover:bg-[#8b1e1e] disabled:opacity-50 text-white py-3.5 rounded-xl font-extrabold text-sm transition-all duration-200 shadow-md hover:shadow-xl" aria-label="Register for this camp">
+                      {registering ? 'Registering…' : 'Register for Camp'}
                     </button>
                   )}
                 </div>
@@ -251,7 +304,7 @@ export const BloodCampsPage = () => {
         </div>
       )}
 
-      <footer className="py-8 text-center text-xs text-[var(--text-muted)] border-t border-[var(--border-subtle)]">
+      <footer className="py-8 text-center text-xs text-[var(--text-muted)] border-t border-[var(--border-subtle)] bg-[var(--bg-canvas)]">
         {new Date().getFullYear()} LifeLink. National Emergency Blood Donation Network.
       </footer>
     </div>

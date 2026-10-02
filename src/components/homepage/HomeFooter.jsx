@@ -104,7 +104,7 @@ export const HomeFooter = () => {
               </li>
               <li>
                 <Link to="/login" className="text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors">
-                  Center Admin Login
+                  Staff / Admin Login
                 </Link>
               </li>
             </ul>
@@ -157,9 +157,17 @@ export const HomeFooter = () => {
         {/* Footer Bottom Bar */}
         <div className="pt-8 flex flex-col sm:flex-row items-center justify-between text-xs text-[var(--text-muted)] gap-4 text-center sm:text-left">
           <p>© 2026 LifeLink. Community Engineering Project (CEP). All rights reserved.</p>
-          <p className="text-[11px] text-[var(--text-muted)]">
-            Strictly voluntary & non-commercial public health initiative.
-          </p>
+          <div className="flex flex-wrap items-center justify-center sm:justify-end gap-x-4 gap-y-1 text-[11px] text-[var(--text-muted)]">
+            <span>Strictly voluntary &amp; non-commercial public health initiative.</span>
+            <span className="hidden sm:inline text-[var(--border-subtle)]">·</span>
+            <Link to="/privacy" className="hover:text-[var(--text-primary)] transition-colors whitespace-nowrap">
+              Privacy Policy
+            </Link>
+            <span className="text-[var(--border-subtle)]">·</span>
+            <Link to="/terms" className="hover:text-[var(--text-primary)] transition-colors whitespace-nowrap">
+              Terms &amp; Conditions
+            </Link>
+          </div>
         </div>
 
       </div>

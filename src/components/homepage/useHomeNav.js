@@ -68,13 +68,18 @@ export const useHomeNav = () => {
     }
   };
 
+  const handleDirectoryClick = () => navigate('/directory');
+  const handlePledgeClick = () => navigate('/pledge');
+
   const handleBloodCamps = () => {
     if (!user) {
       navigate('/login');
-    } else if (userProfile?.role === 'donor') {
+    } else if (userProfile?.role === 'donor' || userProfile?.role === 'requester') {
       navigate('/blood-camps');
-    } else {
+    } else if (userProfile?.role === 'organizer' || userProfile?.role === 'super_admin') {
       navigate('/dashboard/organizer');
+    } else {
+      navigate('/blood-camps');
     }
   };
 
@@ -111,6 +116,8 @@ export const useHomeNav = () => {
     handleBecomeDonor,
     handleJoin,
     handleTakePledge,
+    handleDirectoryClick,
+    handlePledgeClick,
     handleBloodCamps,
     handleCreateCamp,
   };

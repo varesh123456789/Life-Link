@@ -43,15 +43,15 @@ import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
 
-# ─────────────────────────────────────────────────────────────────────────────
+# -----------------------------------------------------------------------------
 # Paths
-# ─────────────────────────────────────────────────────────────────────────────
+# -----------------------------------------------------------------------------
 ENRICHED_CSV = Path(r"C:\Users\DELL\Downloads\blood_banks_verified_enriched.csv")
 CACHE_JSON = Path(__file__).parent / "cache" / "pincode_cache.json"
 
-# ─────────────────────────────────────────────────────────────────────────────
+# -----------------------------------------------------------------------------
 # State aliases (must match enrich_blood_banks.py)
-# ─────────────────────────────────────────────────────────────────────────────
+# -----------------------------------------------------------------------------
 STATE_ALIASES: dict[str, str] = {
     "andaman and nicobar islands": "andaman and nicobar islands",
     "andaman and nicobar": "andaman and nicobar islands",
@@ -71,15 +71,15 @@ def normalize_state(s: str) -> str:
     return STATE_ALIASES.get(s.strip().lower(), s.strip().lower())
 
 
-# ─────────────────────────────────────────────────────────────────────────────
+# -----------------------------------------------------------------------------
 # Address parsing helpers
-# ─────────────────────────────────────────────────────────────────────────────
+# -----------------------------------------------------------------------------
 PINCODE_RE = re.compile(r"(?<!\d)\d{6}(?!\d)")
 # The e-Raktosh address format is:
 #   "[details], City, District, State"  (with optional "India" and pincode)
 # The city is the second-to-last comma-separated token before the state.
 # Strategy: split on commas, walk from the end, skip pincode + India, take
-# the token at position -2 (city) and -1 (state) — but state is already in
+# the token at position -2 (city) and -1 (state) -- but state is already in
 # State/UT so we just need city.
 def extract_city_from_address(addr: str) -> str:
     if not addr:
@@ -164,9 +164,9 @@ def extract_city_from_address(addr: str, state_norm: str = "") -> str:
     return ""
 
 
-# ─────────────────────────────────────────────────────────────────────────────
+# -----------------------------------------------------------------------------
 # Cache
-# ─────────────────────────────────────────────────────────────────────────────
+# -----------------------------------------------------------------------------
 def load_cache() -> dict[str, dict | None]:
     if CACHE_JSON.exists():
         try:
@@ -183,9 +183,9 @@ def save_cache(cache: dict) -> None:
         json.dump(cache, f, ensure_ascii=False, indent=2, sort_keys=True)
 
 
-# ─────────────────────────────────────────────────────────────────────────────
+# -----------------------------------------------------------------------------
 # Nominatim client
-# ─────────────────────────────────────────────────────────────────────────────
+# -----------------------------------------------------------------------------
 NOMINATIM_URL = "https://nominatim.openstreetmap.org/search"
 HEADERS = {
     # Nominatim asks for a meaningful User-Agent. The browser-style UA below
@@ -228,9 +228,9 @@ def nominatim_search(query: str) -> dict | None:
     return None
 
 
-# ─────────────────────────────────────────────────────────────────────────────
+# -----------------------------------------------------------------------------
 # Geocoding driver
-# ─────────────────────────────────────────────────────────────────────────────
+# -----------------------------------------------------------------------------
 def build_query(row: dict) -> str:
     """Choose the best Nominatim query for a record. Empty string = skip."""
     pin = (row.get("pincode") or "").strip()
@@ -266,9 +266,9 @@ def make_jitter(record_id: int, base_jitter: float) -> tuple[float, float]:
     )
 
 
-# ─────────────────────────────────────────────────────────────────────────────
+# -----------------------------------------------------------------------------
 # Main
-# ─────────────────────────────────────────────────────────────────────────────
+# -----------------------------------------------------------------------------
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--yes", action="store_true",
@@ -350,7 +350,7 @@ def main() -> int:
 
     # Apply geocoded coords + jitter to each record
     print()
-    print("applying coordinates with deterministic jitter…")
+    print("applying coordinates with deterministic jitter...")
     by_query: dict[str, int] = {}  # for ordering jitter within a query group
     geocoded = 0
     still_missing = 0
@@ -397,7 +397,7 @@ def main() -> int:
 
     # Re-run the JSON generator so the app picks up the new coords
     print()
-    print("regenerating public/data/blood_banks.json…")
+    print("regenerating public/data/blood_banks.json...")
     import subprocess
     result = subprocess.run(
         [sys.executable, str(Path(__file__).parent / "build-blood-banks-json.py")],

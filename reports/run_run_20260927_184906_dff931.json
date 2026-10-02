@@ -1,0 +1,17 @@
+{
+  "run_id": "run_20260927_184906_dff931",
+  "started_at": "2026-09-27T18:49:06.592529+00:00",
+  "finished_at": "2026-09-27T18:49:06.632706+00:00",
+  "duration_seconds": 0.040177,
+  "status": "FAILED_MISSING_CSV",
+  "dry_run": true,
+  "connector_version": "de08d6b1f7c516a16ddc8632fa512c14a82cc27a",
+  "environment": "local",
+  "banks_scraped": 0,
+  "stock_rows_scraped": 0,
+  "states_covered": [],
+  "rows_imported": 0,
+  "validation_result": null,
+  "post_import_verification": null,
+  "failure_reason": "Target CSV not found: tests\\fixtures\\valid_delhi_stock.csv"
+}

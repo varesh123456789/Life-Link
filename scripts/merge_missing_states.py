@@ -33,16 +33,16 @@ import sys
 from pathlib import Path
 from datetime import datetime, timezone
 
-# ─────────────────────────────────────────────────────────────────────────────
+# -----------------------------------------------------------------------------
 # Paths
-# ─────────────────────────────────────────────────────────────────────────────
+# -----------------------------------------------------------------------------
 NEW_CSV = Path(r"D:\CEP\results_missing_states_polished.csv")
 CURRENT_CSV = Path(r"D:\CEP\CEP\lifelink-app\data\raw\blood_banks_cleaned-Blood Banks.csv")
 SOURCE_CSV = Path(r"D:\CEP\CEP\lifelink-app\data\raw\blood_banks_cleaned-Source Data.csv")
 
-# ─────────────────────────────────────────────────────────────────────────────
+# -----------------------------------------------------------------------------
 # Parsing helpers
-# ─────────────────────────────────────────────────────────────────────────────
+# -----------------------------------------------------------------------------
 PHONE_RE = re.compile(r"phone\s*[:\s]+([^,\n]+?)(?=,\s*fax|,\s*email|,\s*-\s*$|\n|$)", re.I)
 FAX_RE = re.compile(r"fax\s*[:\s]+([^,\n]+?)(?=,\s*email|,\s*-\s*$|\n|$)", re.I)
 EMAIL_RE = re.compile(r"email\s*[:\s]+([A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,})", re.I)
@@ -169,7 +169,7 @@ def parse_blob(state: str, blob: str) -> dict[str, str]:
             break
 
     if state_idx == -1:
-        # State not found — use last token as fallback state placeholder, treat
+        # State not found -- use last token as fallback state placeholder, treat
         # second-to-last as district, third-to-last as city.
         if len(parts) >= 3:
             city = parts[-3]
@@ -184,7 +184,7 @@ def parse_blob(state: str, blob: str) -> dict[str, str]:
             addr_parts = parts
     else:
         if state_idx == 0:
-            # state is the first token — pathological, just treat whole thing as name
+            # state is the first token -- pathological, just treat whole thing as name
             return {
                 "name": addr_blob, "address": addr_blob, "city": "", "district": "",
                 "phone": phone, "fax": fax, "email": email,
@@ -223,7 +223,7 @@ def parse_blob(state: str, blob: str) -> dict[str, str]:
     # If the name token ends with the city name (city glued in), strip it.
     # Example: "Dhanwantani Voluntary Blood Bank Rajahmundry" + city="Rajahmundry"
     if name and city and name.lower().endswith(city.lower()):
-        # Don't strip — the city is genuinely part of the name in some cases.
+        # Don't strip -- the city is genuinely part of the name in some cases.
         # Leave the name as-is; the geocoder will use the Full Address which
         # still has the city appended.
         pass
@@ -252,9 +252,9 @@ def parse_blob(state: str, blob: str) -> dict[str, str]:
     }
 
 
-# ─────────────────────────────────────────────────────────────────────────────
+# -----------------------------------------------------------------------------
 # Main
-# ─────────────────────────────────────────────────────────────────────────────
+# -----------------------------------------------------------------------------
 def main() -> int:
     if not NEW_CSV.exists():
         print(f"ERROR: missing new CSV: {NEW_CSV}", file=sys.stderr)

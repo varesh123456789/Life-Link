@@ -1,0 +1,67 @@
+-- FINAL MAPPING CTE — INSPECTION ONLY (no INSERT, no TRUNCATE, no blood_banks/blood_stock change)
+-- Columns: staging.bank_name, bb.name (verified per instruction)
+-- Uniqueness via window COUNT(*) OVER (PARTITION BY bank_id); keep cnt = 1; never MIN(uuid)
+-- Mutual exclusion: name fallback only when zero phone unique candidates
+
+WITH
+source_has_phone AS (
+  SELECT DISTINCT s.bank_id
+  FROM public.blood_stock_import_staging s
+  WHERE s.phone IS NOT NULL AND trim(s.phone) <> ''
+),
+phone_candidates AS (
+  SELECT s.bank_id, bb.id AS blood_bank_id
+  FROM public.blood_stock_import_staging s
+  JOIN public.blood_banks bb
+    ON lower(regexp_replace(s.phone,'[^0-9]','','g')) = lower(regexp_replace(bb.phone,'[^0-9]','','g'))
+    AND s.state = bb.state
+  WHERE s.phone IS NOT NULL AND trim(s.phone) <> ''
+),
+phone_unique AS (
+  SELECT bank_id, blood_bank_id
+  FROM (
+    SELECT bank_id, blood_bank_id,
+           count(*) OVER (PARTITION BY bank_id) AS cnt
+    FROM phone_candidates
+  ) t
+  WHERE cnt = 1
+),
+source_phone_matched AS (SELECT bank_id FROM phone_unique),
+source_phone_ambiguous AS (
+  SELECT DISTINCT s.bank_id FROM public.blood_stock_import_staging s
+  WHERE s.phone IS NOT NULL AND trim(s.phone) <> ''
+  EXCEPT SELECT bank_id FROM source_phone_matched
+),
+source_needs_name AS (
+  SELECT bank_id FROM source_phone_ambiguous  -- zero unique phone candidates (ambiguous OR none)
+  UNION
+  SELECT s.bank_id FROM public.blood_stock_import_staging s
+  WHERE (s.phone IS NULL OR trim(s.phone) = '')
+),
+name_candidates AS (
+  SELECT s.bank_id, bb.id AS blood_bank_id
+  FROM public.blood_stock_import_staging s
+  JOIN public.blood_banks bb
+    ON lower(trim(s.bank_name)) = lower(trim(bb.name))
+    AND s.state = bb.state
+  WHERE s.bank_id IN (SELECT bank_id FROM source_needs_name)
+),
+name_unique AS (
+  SELECT bank_id, blood_bank_id
+  FROM (
+    SELECT bank_id, blood_bank_id,
+           count(*) OVER (PARTITION BY bank_id) AS cnt
+    FROM name_candidates
+  ) t
+  WHERE cnt = 1
+),
+final_mapping AS (
+  SELECT bank_id AS source_bank_id, blood_bank_id,
+         'phone_state_unique' AS match_method, 'high' AS match_confidence
+  FROM phone_unique
+  UNION ALL
+  SELECT bank_id AS source_bank_id, blood_bank_id,
+         'name_state_unique' AS match_method, 'high_fallback' AS match_confidence
+  FROM name_unique
+)
+SELECT * FROM final_mapping ORDER BY match_method DESC, source_bank_id;

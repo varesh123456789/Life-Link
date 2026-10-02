@@ -13,7 +13,7 @@ export const IconButton = ({
 }) => {
   const sizes = {
     sm: 'w-8 h-8',
-    md: 'w-10 h-10',
+    md: 'w-11 h-11 p-2',
     lg: 'w-12 h-12',
   };
 

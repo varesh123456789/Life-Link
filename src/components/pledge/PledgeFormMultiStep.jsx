@@ -172,47 +172,49 @@ export const PledgeFormMultiStep = ({ onSuccess }) => {
       }
 
       console.log('[PLEDGE] Pledge created successfully');
-      console.log('[PLEDGE] Pledge ID:', pledgeResult.id);
       console.log('[PLEDGE] Certificate Number:', pledgeResult.certificate_number);
 
-      // Success - now send email via Edge Function
+      // Success - now send email via Edge Function with token validation
       try {
-        const appUrl = import.meta.env.VITE_APP_URL || window.location.origin;
         const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
-        const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
 
-        console.log('[PLEDGE] Calling Edge Function to send email');
-        console.log('[PLEDGE] Certificate Number:', pledgeResult.certificate_number);
-        console.log('[PLEDGE] Email:', data.email);
-        console.log('[PLEDGE] Full Name:', data.fullName);
-        console.log('[PLEDGE] Pledge ID:', pledgeResult.id);
-        console.log('[PLEDGE] Supabase URL:', supabaseUrl);
+        // Extract email token from server response (one-time use, 5-minute expiry)
+        const emailToken = pledgeResult.email_token;
 
-        const emailResponse = await fetch(
-          `${supabaseUrl}/functions/v1/send-pledge-certificate`,
-          {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-            },
-            body: JSON.stringify({
-              pledgeId: pledgeResult.id || '',
-              email: data.email,
-              fullName: data.fullName,
-              certificateNumber: pledgeResult.certificate_number,
-            }),
-          }
-        );
-
-        console.log('[PLEDGE] Edge Function response status:', emailResponse.status);
-
-        if (!emailResponse.ok) {
-          const errorData = await emailResponse.json();
-          console.error('[PLEDGE] Email function returned error:', emailResponse.status, errorData);
-          console.warn('[PLEDGE] Email sending failed, but pledge was created successfully');
+        if (!emailToken) {
+          // No token means this is a duplicate submission - email already sent
+          console.log('[PLEDGE] No email token (duplicate submission or existing pledge)');
+          console.log('[PLEDGE] Skipping email send - certificate may have been emailed previously');
         } else {
-          const successData = await emailResponse.json();
-          console.log('[PLEDGE] Email function succeeded:', successData);
+          console.log('[PLEDGE] Calling Edge Function with validation token');
+          console.log('[PLEDGE] Certificate Number:', pledgeResult.certificate_number);
+
+          // Send only certificateNumber and emailToken
+          // Email and fullName come from server validation, NOT from client
+          const emailResponse = await fetch(
+            `${supabaseUrl}/functions/v1/send-pledge-certificate`,
+            {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+              },
+              body: JSON.stringify({
+                certificateNumber: pledgeResult.certificate_number,
+                emailToken: emailToken,
+              }),
+            }
+          );
+
+          console.log('[PLEDGE] Edge Function response status:', emailResponse.status);
+
+          if (!emailResponse.ok) {
+            const errorData = await emailResponse.json();
+            console.error('[PLEDGE] Email function returned error:', emailResponse.status, errorData);
+            console.warn('[PLEDGE] Email sending failed, but pledge was created successfully');
+          } else {
+            const successData = await emailResponse.json();
+            console.log('[PLEDGE] Email function succeeded:', successData);
+          }
         }
       } catch (emailError) {
         console.error('[PLEDGE] Error calling email function:', emailError);
@@ -224,10 +226,10 @@ export const PledgeFormMultiStep = ({ onSuccess }) => {
       reset();
       setCurrentStep(4); // Move to success screen
 
+      // Pass only server-validated certificate number
+      // Parent component can fetch full certificate data via get_certificate_by_number RPC if needed
       onSuccess({
         certificateNumber: pledgeResult.certificate_number,
-        fullName: data.fullName,
-        email: data.email,
         pledgedAt: pledgeResult.pledged_at,
       });
     } catch (err) {

@@ -1,0 +1,26 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "bounce-easing",
+        "value": "cubic-bezier(0, -0.02, 0.4, 1.25)",
+        "files": [
+          "src/components/common/ThemeToggle.jsx"
+        ],
+        "createdAt": "2026-10-02T06:15:19.891Z",
+        "reason": "Sky Toggle demo component — intentional spring easing per user integration brief (original source)"
+      },
+      {
+        "rule": "bounce-easing",
+        "value": "cubic-bezier(0, -0.02, 0.35, 1.17)",
+        "files": [
+          "src/components/common/ThemeToggle.jsx"
+        ],
+        "createdAt": "2026-10-02T06:15:35.734Z",
+        "reason": "Sky Toggle demo component — intentional spring easing per user integration brief (original source)"
+      }
+    ]
+  }
+}

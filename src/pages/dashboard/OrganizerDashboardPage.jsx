@@ -277,76 +277,99 @@ export const OrganizerDashboardPage = () => {
         {/* Create Camp Modal */}
         {showCreateModal && (
           <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm" onClick={(e) => { if (e.target === e.currentTarget) setShowCreateModal(false); }}>
-            <div className="bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto shadow-2xl camp-modal-in">
-              <div className="p-6 border-b border-[var(--border-subtle)]">
-                <div className="flex justify-between items-start">
+            <div className="bg-[#f8f6f3] dark:bg-[#12121a] border border-[rgba(0,0,0,0.08)] dark:border-[rgba(255,255,255,0.08)] rounded-2xl w-full max-w-2xl max-h-[92vh] overflow-y-auto shadow-2xl">
+              <div className="p-6 border-b border-[rgba(0,0,0,0.08)] dark:border-[rgba(255,255,255,0.08)]">
+                <div className="flex justify-between items-start gap-3">
                   <div>
-                    <h2 className="text-xl font-extrabold text-[var(--text-primary)]">Create Blood Camp</h2>
-                    <p className="text-sm text-[var(--text-muted)] mt-1">Fill in the details below to schedule a new donation camp.</p>
+                    <h2 className="text-2xl font-extrabold text-[#1a1a1a] dark:text-[#f0ede8] tracking-tight">Create Blood Camp</h2>
+                    <p className="text-sm text-[#6a665d] dark:text-[#928e85] mt-1">Schedule a new donation event. All fields are required unless marked optional.</p>
                   </div>
-                  <button onClick={() => setShowCreateModal(false)} className="text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors shrink-0 ml-4">
-                    <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2"><path d="M6 18L18 6M6 6l12 12" /></svg>
+                  <button onClick={() => setShowCreateModal(false)} className="text-[#6a665d] dark:text-[#928e85] hover:text-[#1a1a1a] dark:hover:text-[#f0ede8] transition-colors shrink-0" aria-label="Close">
+                    <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2"><path d="M6 18L18 6M6 6l12 12" /></svg>
                   </button>
                 </div>
               </div>
-              <form onSubmit={handleCreateCamp} className="p-6 space-y-5">
+              <form onSubmit={handleCreateCamp} className="p-6 space-y-6" noValidate>
                 {createError && (
-                  <div className="bg-red-500/10 border border-red-500/20 text-red-400 rounded-xl p-4 text-sm">
-                    {createError}
-                  </div>
+                  <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-700/40 text-red-700 dark:text-red-300 rounded-xl p-4 text-sm font-medium">{createError}</div>
                 )}
 
-                <div className="grid sm:grid-cols-2 gap-4">
-                  <div className="sm:col-span-2">
-                    <label className="block text-xs font-bold text-[var(--text-muted)] uppercase tracking-wider mb-1.5">Camp Name *</label>
-                    <Input type="text" name="name" value={formData.name} onChange={handleChange} placeholder="e.g., Summer Blood Drive 2025" required />
+                {/* Basic Information */}
+                <section aria-labelledby="camp-basic-heading">
+                  <h3 id="camp-basic-heading" className="text-xs font-extrabold uppercase tracking-[0.12em] text-[var(--color-primary)] mb-4">Basic Information</h3>
+                  <div className="grid sm:grid-cols-2 gap-4">
+                    <div className="sm:col-span-2">
+                      <label htmlFor="camp-name" className="block text-[11px] font-extrabold text-[var(--text-muted)] uppercase tracking-wider mb-1.5">Camp Name *</label>
+                      <Input id="camp-name" type="text" name="name" value={formData.name} onChange={handleChange} placeholder="e.g., Summer Blood Drive 2025" required />
+                    </div>
+                    <div className="sm:col-span-2">
+                      <label htmlFor="camp-org" className="block text-[11px] font-extrabold text-[var(--text-muted)] uppercase tracking-wider mb-1.5">Organization Name *</label>
+                      <Input id="camp-org" type="text" name="organization_name" value={formData.organization_name} onChange={handleChange} placeholder="e.g., Rotary Club of Pune" required />
+                    </div>
                   </div>
-                  <div className="sm:col-span-2">
-                    <label className="block text-xs font-bold text-[var(--text-muted)] uppercase tracking-wider mb-1.5">Organization Name *</label>
-                    <Input type="text" name="organization_name" value={formData.organization_name} onChange={handleChange} placeholder="e.g., Rotary Club of Pune" required />
+                </section>
+
+                {/* When & Where */}
+                <section aria-labelledby="camp-when-heading">
+                  <h3 id="camp-when-heading" className="text-xs font-extrabold uppercase tracking-[0.12em] text-[var(--color-primary)] mb-4">When & Where</h3>
+                  <div className="grid sm:grid-cols-2 gap-4">
+                    <div>
+                      <label htmlFor="camp-address" className="block text-[11px] font-extrabold text-[var(--text-muted)] uppercase tracking-wider mb-1.5">Address *</label>
+                      <Input id="camp-address" type="text" name="address" value={formData.address} onChange={handleChange} placeholder="Full venue address" required />
+                    </div>
+                    <div>
+                      <label htmlFor="camp-city" className="block text-[11px] font-extrabold text-[var(--text-muted)] uppercase tracking-wider mb-1.5">City *</label>
+                      <Input id="camp-city" type="text" name="city" value={formData.city} onChange={handleChange} placeholder="e.g., Pune" required />
+                    </div>
+                    <div>
+                      <label htmlFor="camp-date" className="block text-[11px] font-extrabold text-[var(--text-muted)] uppercase tracking-wider mb-1.5">Date *</label>
+                      <Input id="camp-date" type="date" name="date" value={formData.date} onChange={handleChange} required min={new Date().toISOString().split('T')[0]} />
+                    </div>
+                    <div>
+                      <label htmlFor="camp-start" className="block text-[11px] font-extrabold text-[var(--text-muted)] uppercase tracking-wider mb-1.5">Start Time *</label>
+                      <Input id="camp-start" type="time" name="start_time" value={formData.start_time} onChange={handleChange} required />
+                    </div>
+                    <div>
+                      <label htmlFor="camp-end" className="block text-[11px] font-extrabold text-[var(--text-muted)] uppercase tracking-wider mb-1.5">End Time *</label>
+                      <Input id="camp-end" type="time" name="end_time" value={formData.end_time} onChange={handleChange} required />
+                    </div>
                   </div>
-                  <div className="sm:col-span-2">
-                    <label className="block text-xs font-bold text-[var(--text-muted)] uppercase tracking-wider mb-1.5">Description</label>
-                    <textarea name="description" value={formData.description} onChange={handleChange} placeholder="Optional: Brief description of the camp, special notes, etc." className="w-full h-24 px-3 py-2 bg-[var(--bg-surface-secondary)] border border-[var(--border-subtle)] rounded-xl text-sm text-[var(--text-primary)] placeholder-[var(--text-muted)] focus:ring-2 focus:ring-[var(--color-primary)]/20 focus:border-[var(--color-primary)] outline-none resize-none" />
+                </section>
+
+                {/* Donation Goal */}
+                <section aria-labelledby="camp-goal-heading">
+                  <h3 id="camp-goal-heading" className="text-xs font-extrabold uppercase tracking-[0.12em] text-[var(--color-primary)] mb-4">Donation Goal</h3>
+                  <div className="grid sm:grid-cols-2 gap-4">
+                    <div>
+                      <label htmlFor="camp-target" className="block text-[11px] font-extrabold text-[var(--text-muted)] uppercase tracking-wider mb-1.5">Target Units *</label>
+                      <Input id="camp-target" type="number" name="target_units" value={formData.target_units} onChange={handleChange} placeholder="50" min="1" required />
+                    </div>
+                    <div>
+                      <label htmlFor="camp-contact-name" className="block text-[11px] font-extrabold text-[var(--text-muted)] uppercase tracking-wider mb-1.5">Contact Name *</label>
+                      <Input id="camp-contact-name" type="text" name="contact_name" value={formData.contact_name} onChange={handleChange} placeholder="e.g., Dr. Rajesh Kumar" required />
+                    </div>
                   </div>
-                  <div className="sm:col-span-2">
-                    <label className="block text-xs font-bold text-[var(--text-muted)] uppercase tracking-wider mb-1.5">Address *</label>
-                    <Input type="text" name="address" value={formData.address} onChange={handleChange} placeholder="Full venue address" required />
+                </section>
+
+                {/* Details */}
+                <section aria-labelledby="camp-details-heading">
+                  <h3 id="camp-details-heading" className="text-xs font-extrabold uppercase tracking-[0.12em] text-[var(--color-primary)] mb-4">Details</h3>
+                  <div className="grid sm:grid-cols-2 gap-4">
+                    <div className="sm:col-span-2">
+                      <label htmlFor="camp-desc" className="block text-[11px] font-extrabold text-[var(--text-muted)] uppercase tracking-wider mb-1.5">Description</label>
+                      <textarea id="camp-desc" name="description" value={formData.description} onChange={handleChange} placeholder="Optional: Brief description of the camp, special notes, etc." className="w-full h-24 px-3 py-2.5 bg-[var(--bg-surface-secondary)] border border-[var(--border-subtle)] rounded-xl text-sm text-[var(--text-primary)] placeholder-[var(--text-muted)] focus:ring-2 focus:ring-[var(--color-primary)]/20 focus:border-[var(--color-primary)] outline-none resize-none transition-all" />
+                    </div>
+                    <div>
+                      <label htmlFor="camp-phone" className="block text-[11px] font-extrabold text-[var(--text-muted)] uppercase tracking-wider mb-1.5">Contact Phone *</label>
+                      <Input id="camp-phone" type="tel" name="contact_phone" value={formData.contact_phone} onChange={handleChange} placeholder="e.g., +91 98765 43210" required />
+                    </div>
                   </div>
-                  <div>
-                    <label className="block text-xs font-bold text-[var(--text-muted)] uppercase tracking-wider mb-1.5">City *</label>
-                    <Input type="text" name="city" value={formData.city} onChange={handleChange} placeholder="e.g., Pune" required />
-                  </div>
-                  <div>
-                    <label className="block text-xs font-bold text-[var(--text-muted)] uppercase tracking-wider mb-1.5">Date *</label>
-                    <Input type="date" name="date" value={formData.date} onChange={handleChange} required min={new Date().toISOString().split('T')[0]} />
-                  </div>
-                  <div>
-                    <label className="block text-xs font-bold text-[var(--text-muted)] uppercase tracking-wider mb-1.5">Start Time *</label>
-                    <Input type="time" name="start_time" value={formData.start_time} onChange={handleChange} required />
-                  </div>
-                  <div>
-                    <label className="block text-xs font-bold text-[var(--text-muted)] uppercase tracking-wider mb-1.5">End Time *</label>
-                    <Input type="time" name="end_time" value={formData.end_time} onChange={handleChange} required />
-                  </div>
-                  <div>
-                    <label className="block text-xs font-bold text-[var(--text-muted)] uppercase tracking-wider mb-1.5">Target Units *</label>
-                    <Input type="number" name="target_units" value={formData.target_units} onChange={handleChange} placeholder="50" min="1" required />
-                  </div>
-                  <div>
-                    <label className="block text-xs font-bold text-[var(--text-muted)] uppercase tracking-wider mb-1.5">Contact Name *</label>
-                    <Input type="text" name="contact_name" value={formData.contact_name} onChange={handleChange} placeholder="e.g., Dr. Rajesh Kumar" required />
-                  </div>
-                  <div>
-                    <label className="block text-xs font-bold text-[var(--text-muted)] uppercase tracking-wider mb-1.5">Contact Phone *</label>
-                    <Input type="tel" name="contact_phone" value={formData.contact_phone} onChange={handleChange} placeholder="e.g., +91 98765 43210" required />
-                  </div>
-                </div>
+                </section>
 
                 <div className="flex justify-end gap-3 pt-4 border-t border-[var(--border-subtle)]">
                   <Button type="button" variant="secondary" onClick={() => setShowCreateModal(false)} disabled={creating}>Cancel</Button>
                   <Button type="submit" variant="primary" disabled={creating} loading={creating}>
-                    Create Camp
+                    {creating ? 'Creating…' : 'Create Camp'}
                   </Button>
                 </div>
               </form>

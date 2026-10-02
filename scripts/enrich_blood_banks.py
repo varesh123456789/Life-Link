@@ -38,16 +38,16 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-# ─────────────────────────────────────────────────────────────────────────────
+# -----------------------------------------------------------------------------
 # Paths
-# ─────────────────────────────────────────────────────────────────────────────
+# -----------------------------------------------------------------------------
 CURRENT_CSV = Path(r"D:\CEP\CEP\lifelink-app\data\raw\blood_banks_cleaned-Blood Banks.csv")
 LEGACY_CSV = Path(r"C:\Users\DELL\Downloads\blood-banks.csv")
 OUTPUT_CSV = Path(r"C:\Users\DELL\Downloads\blood_banks_verified_enriched.csv")
 
-# ─────────────────────────────────────────────────────────────────────────────
+# -----------------------------------------------------------------------------
 # State normalization
-# ─────────────────────────────────────────────────────────────────────────────
+# -----------------------------------------------------------------------------
 # Current CSV has 32 states, legacy has 36 (Dadra/Nagar Haveli and Daman/Diu are
 # separate in legacy but combined in current). This map collapses both sides to a
 # single canonical form so the per-state index lookup is reliable.
@@ -78,9 +78,9 @@ def normalize_state(s: str) -> str:
     return STATE_ALIASES.get(k, k)
 
 
-# ─────────────────────────────────────────────────────────────────────────────
+# -----------------------------------------------------------------------------
 # Normalization helpers
-# ─────────────────────────────────────────────────────────────────────────────
+# -----------------------------------------------------------------------------
 _NON_ALNUM = re.compile(r"[^a-z0-9]+")
 _DIGITS = re.compile(r"\d+")
 
@@ -116,9 +116,9 @@ def norm_address_tokens(raw: str | None) -> set[str]:
     return {t for t in toks if len(t) >= 3 and not t.isdigit()}
 
 
-# ─────────────────────────────────────────────────────────────────────────────
+# -----------------------------------------------------------------------------
 # Jaro-Winkler similarity
-# ─────────────────────────────────────────────────────────────────────────────
+# -----------------------------------------------------------------------------
 def jaro(s1: str, s2: str) -> float:
     if s1 == s2:
         return 1.0
@@ -168,9 +168,9 @@ def jaro_winkler(s1: str, s2: str, p: float = 0.1) -> float:
     return j + prefix * p * (1 - j)
 
 
-# ─────────────────────────────────────────────────────────────────────────────
+# -----------------------------------------------------------------------------
 # Yes/No normalization
-# ─────────────────────────────────────────────────────────────────────────────
+# -----------------------------------------------------------------------------
 def to_bool_yes(value: str | None) -> bool:
     if not value:
         return False
@@ -188,9 +188,9 @@ def to_category(value: str | None) -> str:
     return str(value).strip()
 
 
-# ─────────────────────────────────────────────────────────────────────────────
+# -----------------------------------------------------------------------------
 # Match thresholds & weights
-# ─────────────────────────────────────────────────────────────────────────────
+# -----------------------------------------------------------------------------
 PHONE_WEIGHT = 60
 EMAIL_WEIGHT = 60
 NAME_WEIGHT = 25
@@ -208,9 +208,9 @@ THRESHOLD_ADDRESS_HIGH = 0.45
 THRESHOLD_NAME_UNIQUE = 0.95
 
 
-# ─────────────────────────────────────────────────────────────────────────────
+# -----------------------------------------------------------------------------
 # Legacy record builder
-# ─────────────────────────────────────────────────────────────────────────────
+# -----------------------------------------------------------------------------
 def _clean_coord(raw: str) -> str:
     """Strip whitespace, return '' if missing or obviously a placeholder (0, 0.0)."""
     if not raw:
@@ -281,9 +281,9 @@ def build_state_index(records: list[dict[str, Any]]) -> dict[str, list[dict[str,
     return idx
 
 
-# ─────────────────────────────────────────────────────────────────────────────
+# -----------------------------------------------------------------------------
 # Current record builder
-# ─────────────────────────────────────────────────────────────────────────────
+# -----------------------------------------------------------------------------
 def build_current_records(path: Path) -> list[dict[str, str]]:
     records: list[dict[str, str]] = []
     with path.open("r", encoding="utf-8", errors="replace", newline="") as f:
@@ -293,9 +293,9 @@ def build_current_records(path: Path) -> list[dict[str, str]]:
     return records
 
 
-# ─────────────────────────────────────────────────────────────────────────────
+# -----------------------------------------------------------------------------
 # Scoring
-# ─────────────────────────────────────────────────────────────────────────────
+# -----------------------------------------------------------------------------
 def score_pair(cur: dict[str, Any], leg: dict[str, Any]) -> dict[str, Any]:
     """Score a current/legacy pair and return detail dict."""
     cur_name = norm_text(cur.get("name") or "")
@@ -336,9 +336,9 @@ def score_pair(cur: dict[str, Any], leg: dict[str, Any]) -> dict[str, Any]:
     }
 
 
-# ─────────────────────────────────────────────────────────────────────────────
+# -----------------------------------------------------------------------------
 # Match decision
-# ─────────────────────────────────────────────────────────────────────────────
+# -----------------------------------------------------------------------------
 def decide_status(
     detail: dict[str, Any],
     is_unique_high_name: bool,
@@ -371,9 +371,9 @@ def decide_status(
     return "possible-match-not-applied", score, name_sim
 
 
-# ─────────────────────────────────────────────────────────────────────────────
+# -----------------------------------------------------------------------------
 # Main pipeline
-# ─────────────────────────────────────────────────────────────────────────────
+# -----------------------------------------------------------------------------
 def main() -> int:
     if not CURRENT_CSV.exists():
         print(f"ERROR: missing current CSV: {CURRENT_CSV}", file=sys.stderr)
@@ -382,12 +382,12 @@ def main() -> int:
         print(f"ERROR: missing legacy CSV: {LEGACY_CSV}", file=sys.stderr)
         return 2
 
-    print(f"[{datetime.now(tz=timezone.utc).isoformat(timespec='seconds')}] loading legacy…")
+    print(f"[{datetime.now(tz=timezone.utc).isoformat(timespec='seconds')}] loading legacy...")
     legacy = build_legacy_records(LEGACY_CSV)
     legacy_by_state = build_state_index(legacy)
     print(f"  legacy rows: {len(legacy):,} across {len(legacy_by_state)} states")
 
-    print("loading current…")
+    print("loading current...")
     current = build_current_records(CURRENT_CSV)
     print(f"  current rows: {len(current):,}")
 
@@ -460,7 +460,7 @@ def main() -> int:
                 is_unique = high_name_count == 1 and detail["name_sim"] >= THRESHOLD_NAME_UNIQUE
                 status, score, name_sim = decide_status(detail, is_unique)
                 if status.startswith("verified"):
-                    # verified match — accept immediately; pick highest score among verified
+                    # verified match -- accept immediately; pick highest score among verified
                     if score > best_score or best_status == "no-safe-match":
                         best_score = score
                         best_name_sim = name_sim

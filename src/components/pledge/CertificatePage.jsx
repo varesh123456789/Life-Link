@@ -26,23 +26,24 @@ export const CertificatePage = () => {
       }
 
       try {
-        // Query pledges table for this certificate
-        // Only select safe fields (no email, no internal IDs)
+        // Call secure RPC that returns only safe public fields
+        // This prevents direct table access and enforces 4-field boundary at DB level
         const { data, error: queryError } = await supabase
-          .from('pledges')
-          .select('full_name, city, pledged_at, certificate_number')
-          .eq('certificate_number', certificateNumber)
-          .single();
+          .rpc('get_certificate_by_number', {
+            cert_number: certificateNumber
+          });
 
         if (queryError) {
-          if (queryError.code === 'PGRST116') {
-            // No rows returned
-            setError('Certificate not found');
-          } else {
-            throw queryError;
-          }
-        } else if (data) {
-          setCertificate(data);
+          console.error('RPC error:', queryError);
+          throw queryError;
+        }
+
+        if (!data || data.length === 0) {
+          // No certificate found
+          setError('Certificate not found');
+        } else {
+          // RPC returns array, take first result
+          setCertificate(data[0] || data);
         }
       } catch (err) {
         console.error('Error fetching certificate:', err);
@@ -149,7 +150,7 @@ export const CertificatePage = () => {
 
           {/* Certificate Container - Horizontal/Landscape */}
           <div className="flex justify-center print:justify-start print:w-full">
-            <div className="w-full max-w-5xl print:max-w-none">
+            <div className="w-full max-w-full sm:max-w-5xl print:max-w-none px-2 sm:px-0">
               {/* Horizontal Landscape Certificate */}
               <div
                 className="relative bg-white text-[#1a1a1a] rounded-2xl border-2 border-[var(--color-primary)] shadow-2xl print:shadow-none print:border-2 print:rounded-none print:m-0"
@@ -158,7 +159,9 @@ export const CertificatePage = () => {
                   display: 'flex',
                   flexDirection: 'column',
                   justifyContent: 'space-between',
-                  padding: '3rem 4rem',
+                  padding: '2rem 1.5rem',
+                  maxWidth: '100%',
+                  width: '100%',
                 }}
               >
                 {/* Decorative corners */}

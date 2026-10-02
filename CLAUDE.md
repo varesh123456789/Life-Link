@@ -1,10 +1,10 @@
-﻿# LifeLink — Claude Code Project Context
+# LifeLink — Claude Code Project Context
 
 ## About This Project
 LifeLink is a blood donation platform built with **React + Vite + Tailwind CSS**, backed by **Supabase** (PostgreSQL + Auth + Edge Functions). It connects blood donors, requesters, blood camp organizers, and a super-admin.
 
 ## Architecture Overview
-See **BLOODBANK_ARCHITECTURE.md** (project root) for the full system design.
+See **README.md** (System Architecture section) for the full system design.
 
 Stack:
 - **Frontend**: React 18, Vite, Tailwind CSS
@@ -84,9 +84,27 @@ Stack:
 - graphify-out/ is gitignored — local only
 - Re-run after significant structural changes
 
-## Important: Separate Files
-- BLOODBANK_ARCHITECTURE.md — kept separate intentionally, do NOT merge into README
+## Documentation
+- **README.md** — comprehensive documentation (architecture, security, QA, development)
+- Architecture details previously in BLOODBANK_ARCHITECTURE.md are now consolidated in README.md
 
 ## .env Variables (do NOT print values)
 - VITE_SUPABASE_URL
 - VITE_SUPABASE_ANON_KEY
+
+## UI & Frontend Design System (Taste Skill Suite)
+- **Permanent Requirement**: Always use the installed Taste Skill suite (`.claude/skills/` and global `~/.claude/skills/`) for any frontend, UI, or design work.
+- **Skills**:
+  - `design-taste-frontend`: Anti-slop frontend engineering, layout archetypes, responsive balance, strict pre-flight checks.
+  - `high-end-visual-design`: Double-bezel surfaces, typography scales, tactile feedback, haptic micro-interactions.
+  - `minimalist-ui`: Editorial restraint, balanced whitespace, clean typographic contrasts without generic AI empty voids.
+  - `redesign-existing-projects`: Audit-first upgrades, anti-pattern removal, preserving core function while elevating visual quality.
+- **Core Guidelines**:
+  - Never use generic AI tropes: no fake terminal windows, no colored window dots, no excessive badges (e.g. "VERIFIED"), no marketing prose inside telemetry cards.
+  - Avoid generic 2x2 dashboard boxes and unmotivated 1-number dominant layouts.
+  - Keep all data dynamic and preserve interactive features (e.g., carousels, pledges).
+
+## Git Commit Guidelines
+- NEVER add "Co-Authored-By: Claude Code <noreply@anthropic.com>" or any AI/Anthropic attribution trailers to commits.
+- All commits must be authored and committed exclusively by the repository owner.
+

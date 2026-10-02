@@ -12,10 +12,13 @@ import { BackToTop } from './components/common/BackToTop';
 import { PrivacyNotice } from './components/common/PrivacyNotice';
 
 // Pages
+import { BloodBankDirectoryPage } from './pages/BloodBankDirectoryPage';
 import { HomePage } from './pages/HomePage';
 import { LoginPage } from './pages/LoginPage';
 import { RegisterPage } from './pages/RegisterPage';
 import { PledgePage } from './pages/PledgePage';
+import { PrivacyPage } from './pages/PrivacyPage';
+import { TermsPage } from './pages/TermsPage';
 import { DonorDashboardPage } from './pages/dashboard/DonorDashboardPage';
 import { RequesterDashboardPage } from './pages/dashboard/RequesterDashboardPage';
 import { SuperAdminDashboardPage } from './pages/dashboard/SuperAdminDashboardPage';
@@ -37,6 +40,8 @@ function App() {
               <Route path="/register" element={<RegisterPage />} />
               <Route path="/pledge" element={<PledgePage />} />
               <Route path="/pledge/certificate/:certificateNumber" element={<CertificatePage />} />
+              <Route path="/privacy" element={<PrivacyPage />} />
+              <Route path="/terms" element={<TermsPage />} />
 
               {/* Protected Routes - Donor */}
               <Route
@@ -69,6 +74,7 @@ function App() {
               />
 
               {/* Developer route - design system reference (auth-gated) */}
+              <Route path="/directory" element={<BloodBankDirectoryPage />} />
               <Route path="/blood-camps" element={<BloodCampsPage />} />
               <Route path="/style-guide" element={<StyleGuide />} />
 
