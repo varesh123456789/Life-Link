@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { supabase } from '../../lib/supabaseClient';
 import { INDIAN_CITIES } from '../../utils/cities';
 import { BLOOD_GROUPS } from '../../utils/bloodGroups';
@@ -15,9 +15,23 @@ export const ProfileEditModal = ({
   const [city, setCity] = useState(userProfile?.city || '');
   const [bloodGroup, setBloodGroup] = useState(donorProfile?.blood_group || '');
   const [availability, setAvailability] = useState(donorProfile?.availability ?? true);
+  const [availabilityModified, setAvailabilityModified] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const [successMsg, setSuccessMsg] = useState('');
+
+  // Synchronize state whenever the modal opens or input props update
+  useEffect(() => {
+    if (isOpen) {
+      setPhone(userProfile?.phone || '');
+      setCity(userProfile?.city || '');
+      setBloodGroup(donorProfile?.blood_group || '');
+      setAvailability(donorProfile?.availability ?? true);
+      setAvailabilityModified(false);
+      setError('');
+      setSuccessMsg('');
+    }
+  }, [isOpen, userProfile, donorProfile]);
 
   if (!isOpen) return null;
 
@@ -56,12 +70,17 @@ export const ProfileEditModal = ({
 
       // 2. If donor, update public.donor_profiles
       if (isDonor) {
+        const donorUpdates = {
+          blood_group: bloodGroup,
+        };
+        // Preserve newer availability settings unless explicitly toggled in this session
+        if (availabilityModified) {
+          donorUpdates.availability = availability;
+        }
+
         const { error: donorError } = await supabase
           .from('donor_profiles')
-          .update({
-            blood_group: bloodGroup,
-            availability: availability,
-          })
+          .update(donorUpdates)
           .eq('user_id', userProfile.id);
 
         if (donorError) throw donorError;
@@ -202,7 +221,10 @@ export const ProfileEditModal = ({
                 </div>
                 <button
                   type="button"
-                  onClick={() => setAvailability(!availability)}
+                  onClick={() => {
+                    setAvailability(!availability);
+                    setAvailabilityModified(true);
+                  }}
                   className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none cursor-pointer ${
                     availability ? 'bg-[var(--color-success)]' : 'bg-[var(--border-medium)]'
                   }`}
