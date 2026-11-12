@@ -1,6 +1,6 @@
 """
-e-RaktKosh Post-Import Staging Verifier
-=======================================
+National Blood Registry Post-Import Staging Verifier
+====================================================
 Verifies that the Supabase blood_stock_import_staging table contains valid,
 consistent, and populated stock data following an import.
 

@@ -11,7 +11,7 @@ Stack:
 - **PWA**: `public/manifest.json`, `public/sw.js`, `public/icons/`, `src/hooks/usePwaInstall.js`, `src/registerServiceWorker.js`
 - **Backend**: Supabase (PostgreSQL + RLS + `SECURITY DEFINER` RPCs + Auth)
 - **Edge Functions**: Deno/TypeScript in `supabase/functions/` (`karishma-gateway`, `send-pledge-certificate`)
-- **Data & Ingestion**: National blood bank directory (`public/data/blood_banks.json`, `data/raw/`) + automated daily e-RaktKosh connector (`.github/workflows/daily-stock-refresh.yml`, `scripts/`)
+- **Data & Ingestion**: National blood bank directory (`public/data/blood_banks.json`, `data/raw/`) + automated daily National Blood Registry connector (`.github/workflows/daily-stock-refresh.yml`, `scripts/`)
 
 ## Key Directories
 | Path | Purpose |
@@ -25,7 +25,7 @@ Stack:
 | `supabase/migrations/` | `35` SQL migrations (core schema, RLS hardening, stock staging, Karishma RAG & cooldowns) |
 | `supabase/functions/` | Deno Edge Functions (`karishma-gateway/`, `send-pledge-certificate/`) |
 | `public/` | PWA `manifest.json`, `sw.js`, `icons/`, and `data/blood_banks.json` (`4,615` records) |
-| `scripts/` | Python e-RaktKosh ETL/connector, `seed/`, RAG ingestion (`ingest-rag-knowledge.mjs`), and PWA scripts |
+| `scripts/` | Python National Blood Registry ETL/connector, `seed/`, RAG ingestion (`ingest-rag-knowledge.mjs`), and PWA scripts |
 | `tests/` | `e2e/`, `security/`, `karishma-advanced/`, and Python connector unit tests |
 | `docs/` | Knowledge Dossier, connector spec, snapshots, and `ai-chatbot/` design docs |
 
@@ -57,7 +57,7 @@ Stack:
 ## Key Workflows
 - **Karishma AI (`karishma-gateway`):** Orchestrates Gemini chat responses, RAG retrieval (`ai_sources`, `ai_knowledge_chunks`), provider cooldown tracking (`ai_provider_cooldowns`), live blood-bank/camp/stock tool queries, and validated route links.
 - **Pledge / Certificate Flow:** `PledgeFormMultiStep.jsx` → `create_pledge` RPC → one-time token validation → `supabase/functions/send-pledge-certificate/index.ts` → `CertificatePage.jsx`.
-- **Daily e-RaktKosh Sync:** `.github/workflows/daily-stock-refresh.yml` runs `scrape_eraktkosh.py` → `validate_stock.py` → `import_staging.py` → `verify_staging.py` into `blood_stock_import_staging` and `stock_bank_mapping`.
+- **Daily National Blood Registry Sync:** `.github/workflows/daily-stock-refresh.yml` runs `scrape_national_stock.py` → `validate_stock.py` → `import_staging.py` → `verify_staging.py` into `blood_stock_import_staging` and `stock_bank_mapping`.
 
 ## .env Variables (do NOT print values)
 - Frontend: `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`

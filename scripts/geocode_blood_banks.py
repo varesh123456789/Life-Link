@@ -75,7 +75,7 @@ def normalize_state(s: str) -> str:
 # Address parsing helpers
 # -----------------------------------------------------------------------------
 PINCODE_RE = re.compile(r"(?<!\d)\d{6}(?!\d)")
-# The e-Raktosh address format is:
+# The National Blood Registry address format is:
 #   "[details], City, District, State"  (with optional "India" and pincode)
 # The city is the second-to-last comma-separated token before the state.
 # Strategy: split on commas, walk from the end, skip pincode + India, take
@@ -114,7 +114,7 @@ def extract_pincode(addr: str) -> str:
 def extract_city_from_address(addr: str, state_norm: str = "") -> str:
     """Best-effort city extraction from a '..., City, District, State' address.
 
-    The e-Raktosh format is comma-separated with optional trailing pincode and
+    The National Blood Registry format is comma-separated with optional trailing pincode and
     'India'. Strategy: split on commas, strip pincode/India tokens, then look
     for a state-like token at the end. If we find one matching `state_norm`,
     the city is the token immediately before the *district* (one more step

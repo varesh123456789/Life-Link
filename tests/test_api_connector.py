@@ -1,5 +1,5 @@
 """
-Test Suite for e-RaktKosh REST API Connector
+Test Suite for National Blood Registry REST API Connector
 =============================================
 Tests all 10 critical connector units for API migration:
   1. Complete 36 state-code mapping coverage.
@@ -112,7 +112,7 @@ def make_bank_id(state: str, name: str, address: str) -> str:
     return f"bank_{hashlib.sha256(raw.encode()).hexdigest()[:16]}"
 
 
-class TestEraktkoshApiConnector(unittest.TestCase):
+class TestNationalBloodRegistryApiConnector(unittest.TestCase):
 
     def test_01_state_code_mapping_coverage(self):
         """All 36 states and Union Territories must map to non-empty codes."""

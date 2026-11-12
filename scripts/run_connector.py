@@ -2,7 +2,7 @@
 Blood Stock Connector -- Orchestrator & Safety Pipeline
 ========================================================
 Runs the end-to-end production pipeline:
-  1. Scrape e-RaktKosh -> blood_stock_scraped.csv
+  1. Scrape National Blood Registry -> blood_stock_scraped.csv
   2. Validate dataset -> enforce production safety thresholds (DO NOT IMPORT IF INVALID)
   3. Import CSV -> blood_stock_import_staging (delete-and-reinsert per bank)
   4. Post-Import Verification -> verify staging data via Supabase REST API
@@ -137,7 +137,7 @@ def publish_github_step_summary(run_data: dict) -> None:
     failure_reason = run_data.get("failure_reason") or "None"
     dry_run = run_data.get("dry_run", False)
 
-    md = f"""## {icon} e-RaktKosh Stock Refresh: {status}
+    md = f"""## {icon} National Blood Stock Refresh: {status}
 
 | Metric | Value |
 | :--- | :--- |
@@ -261,27 +261,27 @@ def main() -> None:
     scraped_csv = Path(args.csv) if args.csv else Path(args.out)
 
     # -------------------------------------------------------------------------
-    # STEP 1: Scrape e-RaktKosh (if not --import-only)
+    # STEP 1: Scrape National Blood Registry (if not --import-only)
     # -------------------------------------------------------------------------
     if not args.import_only:
-        scrape_cmd = [sys.executable, str(SCRIPTS_DIR / "scrape_eraktkosh.py"), "--out", str(scraped_csv)]
+        scrape_cmd = [sys.executable, str(SCRIPTS_DIR / "scrape_national_stock.py"), "--out", str(scraped_csv)]
         if args.state:
             for s in args.state:
                 scrape_cmd += ["--state", s]
         if args.no_headless:
             scrape_cmd.append("--no-headless")
 
-        rc = run_step(scrape_cmd, "e-RaktKosh Scraper")
+        rc = run_step(scrape_cmd, "National Blood Registry Scraper")
         if rc != 0 or not scraped_csv.exists():
             finish_time = datetime.now(timezone.utc)
             run_record["finished_at"] = finish_time.isoformat()
             run_record["duration_seconds"] = (finish_time - start_time).total_seconds()
 
-            # Exit code 3 = pre-flight e-RaktKosh connectivity failure after all retries
+            # Exit code 3 = pre-flight National Blood Registry connectivity failure after all retries
             if rc == 3:
                 run_record["status"] = "FAILED_SCRAPE_NETWORK"
                 run_record["failure_reason"] = (
-                    "e-RaktKosh pre-flight connectivity check failed after 3 retries "
+                    "National Blood Registry pre-flight connectivity check failed after 3 retries "
                     "(exponential backoff). Upstream site unreachable — scraper aborted "
                     "before entering the 37-state loop."
                 )

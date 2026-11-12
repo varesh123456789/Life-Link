@@ -9,8 +9,8 @@
 --   during prior cleanup). This migration creates the table
 --   with the exact schema recovered from the live Supabase
 --   database snapshot (docs/SNAPSHOT_blood_stock_import_staging_2026-09-27.md),
---   matching the e-RaktKosh connector schema (scripts/run_connector.py,
---   scripts/import_staging.py, scripts/scrape_eraktkosh.py).
+--   matching the National Blood Registry connector schema (scripts/run_connector.py,
+--   scripts/import_staging.py, scripts/scrape_national_stock.py).
 --
 --   This is a pure schema prerequisite — no connector logic,
 --   scraper code, or production data is modified.
@@ -22,7 +22,7 @@
 
 -- Create the staging table matching the live production schema.
 -- Verified against the 2026-09-27 snapshot and the connector
--- source files (import_staging.py, scrape_eraktkosh.py).
+-- source files (import_staging.py, scrape_national_stock.py).
 CREATE TABLE IF NOT EXISTS public.blood_stock_import_staging (
     bank_id text,
     state text,

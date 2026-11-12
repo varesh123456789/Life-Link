@@ -1,7 +1,7 @@
 """
 Unit Tests: Post-Import Verifier Bug Reproduction & Verified Fix
 ================================================================
-Tests the exact post-import verification behavior under e-RaktKosh data profiles:
+Tests the exact post-import verification behavior under National Blood Registry data profiles:
   1. Reproduces the production bug: 10 sampled banks with 80 rows each causes
      the legacy verifier (with limit=100) to only see rows for the first 2 banks
      and report the other 8 as missing.

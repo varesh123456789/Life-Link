@@ -1,7 +1,7 @@
 """
 Blood Stock Staging Importer (Safe Staging-Buffer Architecture)
 ==============================================================
-Reads a blood stock CSV (produced by scrape_eraktkosh.py or any conforming
+Reads a blood stock CSV (produced by scrape_national_stock.py or any conforming
 scraper) and safely loads it via a persistent shadow staging buffer:
 
   CSV -> Validation -> blood_stock_staging_buffer -> Buffer Validation -> promote_staging_buffer() -> blood_stock_import_staging

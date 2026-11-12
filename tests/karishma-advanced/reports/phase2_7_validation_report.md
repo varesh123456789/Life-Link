@@ -138,7 +138,7 @@
   > "**No, the blood stock on Life-Link is not real-time live inventory, and availability cannot be guaranteed.**
   > 
   > ### How Life-Link Directory Stock Works:
-  > * **Periodic Synchronization:** Life-Link’s directory data is imported from national **e-RaktKosh** records and refreshed once daily at **03:30 AM IST**. It is daily updated directory data, not live refrigerator tracking.
+  > * **Periodic Synchronization:** Life-Link’s directory data is imported from **National Blood Registry** records and refreshed once daily at **03:30 AM IST**. It is daily updated directory data, not live refrigerator tracking.
   > * **Rapid Inventory Changes:** Because emergency hospital requests and transfusions happen continuously throughout the day, physical stock levels fluctuate rapidly after the daily refresh.
   > 
   > ### Important Steps Before Traveling:

@@ -1,6 +1,6 @@
 """
-e-RaktKosh Blood Stock Dataset Validator
-========================================
+National Blood Registry Stock Dataset Validator
+===============================================
 Production safety guard that validates scraped stock CSVs before any
 destructive staging refresh.
 

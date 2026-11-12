@@ -1,10 +1,10 @@
-name: Daily e-RaktKosh Stock Refresh
+name: Daily National Blood Stock Refresh
 
 on:
   schedule:
     # 03:30 AM IST daily = 22:00 UTC previous day
     # Cron format: min hour day month day-of-week
-    # e-RaktKosh daily blood bank stock updates settle overnight between 00:00 and 02:30 IST.
+    # National blood bank registry daily stock updates settle overnight between 00:00 and 02:30 IST.
     # 03:30 AM IST ensures complete daily figures during minimum server load.
     - cron: '0 22 * * *'
 
@@ -28,12 +28,12 @@ on:
 
 # Prevent overlapping runs so two refreshes never clash
 concurrency:
-  group: eraktkosh-stock-refresh
+  group: national-stock-refresh
   cancel-in-progress: false
 
 jobs:
   stock-refresh:
-    name: e-RaktKosh Scrape, Validate & Refresh
+    name: National Blood Stock Scrape, Validate & Refresh
     runs-on: ubuntu-latest
     timeout-minutes: 90
 
@@ -82,7 +82,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: eraktkosh-refresh-artifacts-${{ github.run_id }}-${{ github.run_attempt }}
+          name: national-stock-refresh-artifacts-${{ github.run_id }}-${{ github.run_attempt }}
           path: |
             blood_stock_scraped.csv
             reports/

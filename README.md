@@ -12,7 +12,7 @@
 
 LifeLink addresses the coordination gap in emergency blood discovery and donor matching across India through a **two-tier model**:
 
-1. **Directory-first discovery** — search and filter `4,615` national blood-bank facilities by state, city, district, category, and component capability, alongside daily-synchronized e-RaktKosh blood-stock records.
+1. **Directory-first discovery** — search and filter `4,615` national blood-bank facilities by state, city, district, category, and component capability, alongside daily-synchronized National Blood Registry blood-stock records.
 2. **Structured escalation to donor matching** — when facility lookup alone does not resolve an urgent need, requesters can submit blood requisitions to match compatible donors by blood group, location, and reliability score.
 
 The platform also provides **Karishma** (an AI coordination assistant grounded via RAG and live directory/camp/stock tool queries), public **pledge certificates** (no authentication required), **blood-camp discovery and organizer management**, **installable PWA support**, and **role-protected dashboards**.
@@ -39,7 +39,7 @@ The platform also provides **Karishma** (an AI coordination assistant grounded v
 
 ### Blood Bank Directory & Daily Stock Sync (`/directory`)
 - **Facility directory:** `4,615` blood-bank records served from `public/data/blood_banks.json` with filters by state, city, district, category, component capability, and search.
-- **Daily e-RaktKosh stock connector:** Automated scraping, validation, staging import, and mapping (`blood_stock_import_staging`, `stock_bank_mapping`) via `.github/workflows/daily-stock-refresh.yml` and `scripts/`, powering facility stock views and Karishma stock answers.
+- **Daily National Blood Registry stock connector:** Automated scraping, validation, staging import, and mapping (`blood_stock_import_staging`, `stock_bank_mapping`) via `.github/workflows/daily-stock-refresh.yml` and `scripts/`, powering facility stock views and Karishma stock answers.
 
 ### Blood Requests, Matching & Dashboards
 - **Donor Dashboard (`/dashboard/donor`):** Availability toggle, 90-day donation cooldown calculation, match notifications, accept/decline responses, donation history, and reliability score tracking (`utils/reliability.js`).
@@ -112,7 +112,7 @@ Core PostgreSQL tables and migrations (`35` SQL files in `supabase/migrations/`)
 ```
 .
 ├── .github/workflows/
-│   └── daily-stock-refresh.yml           # Scheduled daily e-RaktKosh stock sync (03:30 AM IST)
+│   └── daily-stock-refresh.yml           # Scheduled daily National Blood Registry stock sync (03:30 AM IST)
 ├── src/
 │   ├── main.jsx                          # React entry + service worker registration
 │   ├── App.jsx                           # Router, providers, global utilities & Karishma button
@@ -142,9 +142,9 @@ Core PostgreSQL tables and migrations (`35` SQL files in `supabase/migrations/`)
 │   └── functions/
 │       ├── karishma-gateway/             # Karishma AI Edge Function (adapters, orchestrator, tools, routes, tests)
 │       └── send-pledge-certificate/      # Pledge certificate email Edge Function + unit tests
-├── scripts/                              # e-RaktKosh Python ETL, seed/, RAG ingestion, PWA icon/check scripts
+├── scripts/                              # National Blood Registry Python ETL, seed/, RAG ingestion, PWA icon/check scripts
 ├── tests/                                # e2e/, security/, karishma-advanced/, Python pipeline tests
-├── data/raw/                             # Cleaned e-RaktKosh source CSVs
+├── data/raw/                             # Cleaned National Blood Registry source CSVs
 ├── docs/                                 # Project Knowledge Dossier, connector spec, snapshots, ai-chatbot/ specs
 ├── index.html                            # Vite HTML entry + PWA manifest/meta links
 ├── package.json                          # Dependencies & Vite scripts
@@ -209,9 +209,9 @@ npm run preview # Preview production build locally
 
 ---
 
-## e-RaktKosh Daily Stock Connector & Testing
+## National Blood Registry Daily Stock Connector & Testing
 
-- **Daily Ingestion Pipeline:** Scheduled via `.github/workflows/daily-stock-refresh.yml` (`scrape_eraktkosh.py` → `validate_stock.py` safety guard → `import_staging.py` → `verify_staging.py`). Destructive staging swaps abort automatically if row/state/bank thresholds fail. See [docs/ERAKTKOSH_STOCK_CONNECTOR.md](docs/ERAKTKOSH_STOCK_CONNECTOR.md).
+- **Daily Ingestion Pipeline:** Scheduled via `.github/workflows/daily-stock-refresh.yml` (`scrape_national_stock.py` → `validate_stock.py` safety guard → `import_staging.py` → `verify_staging.py`). Destructive staging swaps abort automatically if row/state/bank thresholds fail. See [docs/NATIONAL_STOCK_CONNECTOR.md](docs/NATIONAL_STOCK_CONNECTOR.md).
 - **RAG Ingestion:** `scripts/ingest-rag-knowledge.mjs` ingests grounded knowledge (such as `docs/LifeLink_Project_Knowledge_Dossier.md`) into `ai_sources` and `ai_knowledge_chunks`.
 - **PWA Helpers:** `scripts/generate-pwa-icons.cjs` and `scripts/test-pwa.cjs`.
 - **Test Suites (`tests/` & Edge Function tests):**
@@ -225,7 +225,7 @@ npm run preview # Preview production build locally
 
 ## Known Limitations & Disclosures
 
-- **Stock sync cadence vs real-time sensors:** Inventory records come from daily e-RaktKosh scrapes (with safety validation) plus static directory metadata (`public/data/blood_banks.json`); physical stock changes constantly, so direct phone verification with the blood bank is always necessary.
+- **Stock sync cadence vs real-time sensors:** Inventory records come from daily National Blood Registry scrapes (with safety validation) plus static directory metadata (`public/data/blood_banks.json`); physical stock changes constantly, so direct phone verification with the blood bank is always necessary.
 - **No external SMS push pipeline:** Donor-requester coordination happens inside platform dashboards; email delivery is handled for pledge certificates.
 - **No public CAPTCHA / WAF / analytics / hosting manifest:** Not currently configured in the repository (no `vercel.json`, `netlify.toml`, `robots.txt`, or analytics SDK).
 

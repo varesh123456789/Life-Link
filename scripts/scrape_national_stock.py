@@ -1,9 +1,8 @@
 """
-e-RaktKosh Blood Stock Connector
-=================================
+National Blood Registry Stock Connector
+======================================
 Fetches blood stock availability from the official Ministry of Health and
-Family Welfare (MoHFW) e-RaktKosh portal API:
-https://eraktkosh.mohfw.gov.in/eraktkoshPortal/eraktkosh/blood-availability
+Family Welfare (MoHFW) National Blood Registry portal API.
 
 Outputs a CSV matching the blood_stock_import_staging schema.
 
@@ -18,12 +17,12 @@ Bank IDs are deterministic SHA-256 hashes: bank_<hex16> derived from
   joins remain stable.
 
 Usage:
-  python scripts/scrape_eraktkosh.py [--out PATH] [--state "State Name"] [--no-headless]
+  python scripts/scrape_national_stock.py [--out PATH] [--state "State Name"] [--no-headless]
 
 Exit Codes:
   0: Success (all or acceptable partial scrape completed, CSV written)
   1: Unexpected or system failure
-  3: Upstream e-RaktKosh network / connectivity failure (NetworkFailure)
+  3: Upstream National Blood Registry network / connectivity failure (NetworkFailure)
 """
 
 from __future__ import annotations
@@ -151,14 +150,14 @@ DEFAULT_USER_AGENT = (
 # --- Network Failure Exception -------------------------------------------------
 
 class NetworkFailure(Exception):
-    """Raised when e-RaktKosh API is unreachable after all pre-flight retry attempts."""
+    """Raised when National Blood Registry API is unreachable after all pre-flight retry attempts."""
     pass
 
 
 # --- Helpers -------------------------------------------------------------------
 
 def check_connectivity(max_retries: int = 3, base_delay: int = 5) -> bool:
-    """Pre-flight check: can we reach the e-RaktKosh portal / blood availability API?
+    """Pre-flight check: can we reach the National Blood Registry portal / blood availability API?
 
     Retries with exponential backoff (5s, 10s, 20s).
     Returns True on first successful response, False after all retries.
@@ -172,7 +171,7 @@ def check_connectivity(max_retries: int = 3, base_delay: int = 5) -> bool:
             )
             with urllib.request.urlopen(req, timeout=15) as resp:
                 if resp.status == 200:
-                    print(f"  Connectivity check: e-RaktKosh API reachable (attempt {attempt}/{max_retries})", flush=True)
+                    print(f"  Connectivity check: National Blood Registry API reachable (attempt {attempt}/{max_retries})", flush=True)
                     return True
         except Exception as e:
             wait_time = base_delay * (2 ** (attempt - 1))
@@ -359,7 +358,7 @@ def transform_hospital_record(
 
 # --- Core Pipeline -------------------------------------------------------------
 
-def scrape_eraktkosh(
+def scrape_national_stock(
     out_path: Path,
     target_states: list[str] | None = None,
     headless: bool = True,
@@ -369,14 +368,14 @@ def scrape_eraktkosh(
     out_path.parent.mkdir(parents=True, exist_ok=True)
 
     # 1. Pre-flight connectivity check
-    print("Checking e-RaktKosh API connectivity...", flush=True)
+    print("Checking National Blood Registry API connectivity...", flush=True)
     if not check_connectivity():
         print(
-            "CRITICAL: e-RaktKosh pre-flight connectivity check failed "
+            "CRITICAL: National Blood Registry pre-flight connectivity check failed "
             "after 3 retries. Upstream API is unreachable.",
             file=sys.stderr,
         )
-        raise NetworkFailure("e-RaktKosh API unreachable after 3 retries")
+        raise NetworkFailure("National Blood Registry API unreachable after 3 retries")
 
     # 2. Determine target jurisdictions
     states_to_process: list[tuple[str, str]] = []
@@ -437,7 +436,7 @@ def scrape_eraktkosh(
 # --- CLI -----------------------------------------------------------------------
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Scrape e-RaktKosh blood stock data from MoHFW REST API")
+    parser = argparse.ArgumentParser(description="Scrape National Blood Registry stock data from MoHFW REST API")
     parser.add_argument("--out", default="blood_stock_scraped.csv",
                         help="Output CSV path (default: blood_stock_scraped.csv)")
     parser.add_argument("--state", default=None, action="append",
@@ -447,7 +446,7 @@ def main() -> None:
     args = parser.parse_args()
 
     try:
-        n = scrape_eraktkosh(Path(args.out), target_states=args.state, headless=args.headless)
+        n = scrape_national_stock(Path(args.out), target_states=args.state, headless=args.headless)
     except NetworkFailure:
         sys.exit(3)
     except Exception as e:

@@ -16,7 +16,7 @@ metadata:
 > - REST `/rest/v1/blood_stock_import_staging?limit=1` returned 206 live rows (count endpoint confirmed `206`).
 > - All 15 columns from `import_staging.py` (`REQUIRED_COLS` + `OPTIONAL_COLS`) are present.
 > - Zero `.sql` migrations in `supabase/migrations/` reference this table (subagent a4d67f... confirmed 28 .sql files, none mention staging/stock).
-> - Connector `run_connector.py` / `import_staging.py` and scraper `scrape_eraktkosh.py` define the schema implicitly.
+> - Connector `run_connector.py` / `import_staging.py` and scraper `scrape_national_stock.py` define the schema implicitly.
 >
 > **No SQL executed. No DB modified. No RLS, mapping, or connector code changed.**
 
@@ -34,7 +34,7 @@ metadata:
    "blood_group":"A-Ve","blood_group_canonical":"A-","stock_count":0,
    "last_updated":"2026-09-25T23:20:38+00:00","scraped_at":"2026-09-26T10:46:41+00:00"}
   ```
-- **bank_id format:** `bank_` + 16-char hex SHA-256 (matches connector docstring + `scrape_eraktkosh.py` line 113-121)
+- **bank_id format:** `bank_` + 16-char hex SHA-256 (matches connector docstring + `scrape_national_stock.py` line 113-121)
 - **No unique key / primary key** (delete-then-insert behavior in connector confirmed; no `ON CONFLICT` possible)
 - **No RLS policies** visible on this table (anon SELECT succeeds)
 
@@ -42,7 +42,7 @@ metadata:
 
 Because the exact DDL is lost, this is a **reconstruction** based on:
 1. `scripts/import_staging.py` lines 51-59 (REQUIRED_COLS / OPTIONAL_COLS)
-2. `scripts/scrape_eraktkosh.py` lines 106-108 (CSV column list)
+2. `scripts/scrape_national_stock.py` lines 106-108 (CSV column list)
 3. `scripts/run_connector.py` line 48 (`STAGING_TABLE = "blood_stock_import_staging"`)
 4. Live REST response column order + types
 

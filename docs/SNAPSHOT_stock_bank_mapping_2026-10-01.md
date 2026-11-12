@@ -20,7 +20,7 @@ metadata:
 - **Table:** `public.stock_bank_mapping`
 - **Total records:** 4005
 - **Columns:**
-  - `source_bank_id` (text): SHA-256 hash identifying e-RaktKosh scraped bank
+  - `source_bank_id` (text): SHA-256 hash identifying National Blood Registry scraped bank
   - `blood_bank_id` (uuid): Foreign key referencing `public.blood_banks.id`
   - `match_method` (text): Mapping classification (e.g. `phone_state_unique`, `name_state_unique`)
   - `match_confidence` (text): Confidence level (`high`, `high_fallback`)

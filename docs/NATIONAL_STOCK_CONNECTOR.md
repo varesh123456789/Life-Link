@@ -1,6 +1,6 @@
-# e-RaktKosh Blood Stock Connector & Daily Refresh System
+# National Blood Stock Connector & Daily Refresh System
 
-> **Automated, production-safe daily stock ingestion pipeline connecting national e-RaktKosh stock figures to Supabase `blood_stock_import_staging`.**
+> **Automated, production-safe daily stock ingestion pipeline connecting National Blood Registry stock figures to Supabase `blood_stock_import_staging`.**
 
 ---
 
@@ -10,8 +10,8 @@ The connector runs an automated, multi-gate pipeline where destructive operation
 
 ```text
 ┌─────────────────────────────────────────────────────────────┐
-│ 1. SCRAPE (scrape_eraktkosh.py)                             │
-│    - Headless Chromium browser navigates e-RaktKosh portal  │
+│ 1. SCRAPE (scrape_national_stock.py)                        │
+│    - Fetches data from National Blood Registry API          │
 │    - Scrapes all 36 Indian states / UTs                     │
 │    - Generates blood_stock_scraped.csv                      │
 └──────────────────────────────┬──────────────────────────────┘
@@ -64,7 +64,7 @@ The connector runs an automated, multi-gate pipeline where destructive operation
 * **Cron Schedule:** `0 22 * * *` (22:00 UTC daily)
 * **India Standard Time (IST):** **03:30 AM IST** daily
 * **Rationale:**
-  * e-RaktKosh daily hospital transactions typically finish reporting between 00:00 and 02:30 AM IST.
+  * National blood bank registry daily hospital transactions typically finish reporting between 00:00 and 02:30 AM IST.
   * Running at 03:30 AM IST ensures complete daily figures during minimum server load and zero user interference.
 
 ---
@@ -115,7 +115,7 @@ When any validation or network gate fails:
 ## 6. Operations & Troubleshooting Guide
 
 ### How to Manually Trigger a Run
-1. Go to **GitHub → Actions → Daily e-RaktKosh Stock Refresh**.
+1. Go to **GitHub → Actions → Daily National Blood Stock Refresh**.
 2. Click **Run workflow**.
 3. Options:
    * **Simulate without modifying Supabase staging (Dry Run):** Check to test scraping and validation safely.
@@ -127,12 +127,12 @@ When any validation or network gate fails:
 2. Review the **Summary** tab to read the generated status table answering:
    * *Was today's stock data actually accepted into production?*
    * *What happened during today's stock refresh?*
-3. Download the workflow artifact (`eraktkosh-refresh-artifacts-...`) to inspect:
+3. Download the workflow artifact (`national-stock-refresh-artifacts-...`) to inspect:
    * `reports/latest_run.json` (contains structured `failure_reasons` array)
    * `blood_stock_scraped.csv` (inspect the raw data scraped before failure)
 
 ### How to Safely Rerun a Scrape
-If a run failed due to a transient e-RaktKosh portal outage:
+If a run failed due to a transient National Blood Registry portal outage:
 ```bash
 # 1. Test in dry-run mode first:
 python scripts/run_connector.py --dry-run

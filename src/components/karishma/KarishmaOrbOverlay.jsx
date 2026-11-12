@@ -633,7 +633,7 @@ export default function KarishmaOrbOverlay({ open, onClose }) {
         {
           id: "m-1-2",
           role: "assistant",
-          content: `Here are the latest daily-synchronized stock details for **B+ blood** in **Delhi** from our database records (synchronized daily at 03:30 AM IST via e-Raktkosh).
+          content: `Here are the latest daily-synchronized stock details for **B+ blood** in **Delhi** from our database records (synchronized daily at 03:30 AM IST from national blood bank registry records).
 
 ---
 

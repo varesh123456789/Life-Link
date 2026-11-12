@@ -392,7 +392,7 @@ def main() -> int:
         "validCoordinatesCount": valid_coords,
         "unplottableCoordinatesCount": unplottable,
         "verifiedMatches": verified_count,
-        "sourceDataset": "e-Raktosh 2026-09 (current) + e-Raktosh 2025 (legacy enrichment)",
+        "sourceDataset": "National Blood Registry 2026-09 (current) + 2025 (legacy enrichment)",
     }
 
     payload = {

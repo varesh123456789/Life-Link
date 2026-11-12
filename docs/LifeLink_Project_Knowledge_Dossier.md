@@ -71,14 +71,14 @@ Stock Matrix Modal:
 Clicking "View Stock" on any facility card opens a comprehensive inventory matrix displaying reported units available across all eight blood groups and major blood components.
 
 Data Freshness & Operating Disclaimer:
-Stock counts displayed in the directory are synchronized daily at 03:30 AM IST (22:00 UTC) from e-RaktKosh national records. Stock figures represent recently synchronized directory records rather than guaranteed real-time refrigerator telemetry. Because hospital emergencies and walk-in issues continuously alter on-shelf units, users must always telephone the blood bank facility directly using the phone number displayed on the card to confirm actual physical stock before traveling.
+Stock counts displayed in the directory are synchronized daily at 03:30 AM IST (22:00 UTC) from National Blood Registry records. Stock figures represent recently synchronized directory records rather than guaranteed real-time refrigerator telemetry. Because hospital emergencies and walk-in issues continuously alter on-shelf units, users must always telephone the blood bank facility directly using the phone number displayed on the card to confirm actual physical stock before traveling.
 
 ## SECTION 5 — BLOOD STOCK SYNCHRONIZATION PIPELINE
 
 To provide accurate nationwide inventory visibility, LifeLink operates an automated stock synchronization pipeline executed daily at 03:30 AM IST (22:00 UTC) via scheduled Edge Functions.
 
 Pipeline Architecture & Execution Flow:
-1. Extraction: The connector script fetches structured inventory datasets from national e-RaktKosh data feeds.
+1. Extraction: The connector script fetches structured inventory datasets from National Blood Registry data feeds.
 2. Ingestion to Staging: Extracted stock counts are loaded directly into the blood_bank_stock_staging table, isolating raw external data from active user queries.
 3. Facility Identification: Staged records are matched against internal facility IDs using the blood_bank_mapping table, which currently maintains 4,332 verified mappings between external registry IDs and LifeLink facility records.
 4. Atomic Promotion: Once staging validation confirms complete data arrival, the pipeline invokes the promote_staging_stock() stored procedure. This RPC atomically replaces existing rows in blood_bank_stock inside a single transaction, preventing partial updates, read contention, or empty inventory states.
@@ -261,7 +261,7 @@ Twelve Operational Tables (Counted Individually):
 7. camp_registrations: Signups & attendance (camp_id, user_id, registered_at, attendance_status).
 8. blood_banks: Verified directory (name, address, city, state, phone, category).
 9. blood_bank_stock: Inventory counts by blood group & component (units, last_updated).
-10. blood_bank_stock_staging: Staging buffer for daily e-RaktKosh synchronization.
+10. blood_bank_stock_staging: Staging buffer for daily National Blood Registry synchronization.
 11. blood_bank_mapping: External registry cross-reference mapping (4,332 facilities).
 12. pledges: Citizen donor pledges and verifiable certificates.
 AI RAG Tables: 13. ai_sources (source manifest) & 14. ai_knowledge_chunks (vector store).
@@ -295,7 +295,7 @@ Critical state transitions (accepting matches, marking outcomes, promoting stock
 To ensure user safety and prevent operational misunderstandings, Karishma and LifeLink explicitly acknowledge platform boundaries and operational limits:
 
 1. Stock Synchronization Latency:
-Blood bank inventory numbers are updated once per day at 03:30 AM IST (22:00 UTC) from e-RaktKosh national records. They reflect recently synchronized counts rather than real-time telemetry. Users must call the facility before traveling.
+Blood bank inventory numbers are updated once per day at 03:30 AM IST (22:00 UTC) from National Blood Registry records. They reflect recently synchronized counts rather than real-time telemetry. Users must call the facility before traveling.
 
 2. No Requester Cancellation Action:
 The requester console does not provide a cancellation button. Requisitions remain active until fulfilled or closed by an administrator.
@@ -346,7 +346,7 @@ Q1: How do I find verified blood banks with units in stock?
 A: Visit the Blood Bank Directory (/directory), filter by state, district, and blood group, and review facility cards. Click "View Stock" on any card to view available units by blood group and component.
 
 Q2: Is the blood stock shown in the directory updated in real time?
-A: No. Stock records are synchronized once daily at 03:30 AM IST (22:00 UTC) from e-RaktKosh national records. Because blood bank inventory changes continuously with emergency issues, always telephone the facility using the phone number on their card to confirm physical availability before traveling.
+A: No. Stock records are synchronized once daily at 03:30 AM IST (22:00 UTC) from National Blood Registry records. Because blood bank inventory changes continuously with emergency issues, always telephone the facility using the phone number on their card to confirm physical availability before traveling.
 
 Q3: How do I sign up to donate at a blood donation camp?
 A: Visit /blood-camps to browse verified upcoming drives. When you find a convenient camp, click "Register to Attend". If logged in, your registration is confirmed immediately with a "Registered" badge, and event details appear in your dashboard.
@@ -381,7 +381,7 @@ Key technical and clinical terms used throughout the LifeLink platform:
 - Universal Red Cell Donor: O-negative (O-) red blood cells lack A, B, and Rh (D) surface antigens. While considered the universal red cell donor in extreme life-threatening emergencies when blood typing cannot be completed in time, general compatibility rules never replace patient-specific laboratory crossmatching or formal clinical authorization by certified medical personnel.
 - Universal Plasma Donor: AB plasma (both AB+ and AB-) is the universal ABO plasma donor because it lacks anti-A and anti-B antibodies, making it safe for recipients of any blood group.
 - Cooldown Period: The mandatory 90-day recovery interval between whole blood donations to safeguard donor health and hemoglobin levels.
-- e-RaktKosh: The centralized digital blood banking portal managed by the Ministry of Health and Family Welfare, Government of India.
+- National Blood Registry: The centralized digital blood banking portal managed by the Ministry of Health and Family Welfare, Government of India.
 - Row Level Security (RLS): PostgreSQL security mechanism that restricts row access based on the authenticated user's JWT claims and roles.
 - Security Definer: A PostgreSQL function executing with the permissions of the database owner rather than the calling user, used for controlled state transitions.
 - Crossmatching: Serological or molecular compatibility testing performed in a certified laboratory prior to transfusion to ensure recipient serum does not react with donor red cells.

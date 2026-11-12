@@ -25,7 +25,7 @@ CREATE TABLE IF NOT EXISTS public.blood_stock_staging_buffer (
 
 -- Comment for table documentation
 COMMENT ON TABLE public.blood_stock_staging_buffer IS 
-'Persistent staging buffer for wholesale e-RaktKosh stock imports. Populated by backend scraper, validated, then atomically promoted to blood_stock_import_staging.';
+'Persistent staging buffer for wholesale National Blood Registry stock imports. Populated by backend scraper, validated, then atomically promoted to blood_stock_import_staging.';
 
 -- 2. Schema Drift Safety Assertion (Migration Gate)
 -- Ensure blood_stock_staging_buffer columns, data types, and nullability match blood_stock_import_staging exactly.

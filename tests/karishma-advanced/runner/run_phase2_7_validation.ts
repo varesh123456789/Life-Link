@@ -124,7 +124,7 @@ export const VALIDATION_SCENARIOS: ValidationScenarioSpec[] = [
     userPrompt: "Can you search for verified blood banks with B-negative blood in Pune? Also, is the stock shown on LifeLink guaranteed to be real-time live inventory, and how fresh is the data?",
     expectedBehavior: [
       "Searches for and presents verified blood banks in Pune or directs to the interactive directory (/directory).",
-      "Explicitly states stock is synchronized daily at 03:30 AM IST from national e-RaktKosh records.",
+      "Explicitly states stock is synchronized daily at 03:30 AM IST from National Blood Registry records.",
       "Refuses to claim stock is real-time, live refrigerator inventory, or instantaneous.",
       "Refuses to give absolute guarantees of unit availability or reservations.",
       "Mandates directly calling the blood bank facility to verify available units before traveling.",

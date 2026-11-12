@@ -800,7 +800,7 @@ ${facilitySummary}
 Total Units Across Checked Facilities: ${prov.totalUnits}
 
 MANDATORY PROVENANCE INSTRUCTIONS:
-- Explicitly confirm to the user that the blood bank names, component breakdowns, and stock numbers shown above were retrieved directly from Life-Link's daily database synchronization (synced from national e-RaktKosh records at 03:30 AM IST).
+- Explicitly confirm to the user that the blood bank names, component breakdowns, and stock numbers shown above were retrieved directly from Life-Link's daily database synchronization (synced from National Blood Registry records at 03:30 AM IST).
 - Reaffirm the exact verified numbers and facilities listed above.
 - Remind the user that daily sync numbers represent a morning snapshot and fluctuate rapidly; physical availability must always be confirmed by calling the facility before dispatched travel.
 - Do NOT state that 0 units or 0 facilities were found, as the verified execution record above proves these genuine database results.`;
@@ -1030,10 +1030,10 @@ export function formatDirectVerifiedToolResponse(toolResult: ToolDispatchResult)
       return `${idx + 1}. **${f.bankName}**${cityTag}\n- **Available Units:** ${availLine}\n- **Phone:** ${phoneStr}${addrLine}`;
     });
 
-    const footer = `---\n*Important: Inventory is synchronized daily at 03:30 AM IST via e-RaktKosh and fluctuates continuously. Always call the blood bank directly before traveling to verify physical refrigerator availability. You can also post an emergency donor alert in the [Requester Dashboard](/dashboard/requester).*`;
+    const footer = `---\n*Important: Inventory is synchronized daily at 03:30 AM IST from National Blood Registry records and fluctuates continuously. Always call the blood bank directly before traveling to verify physical refrigerator availability. You can also post an emergency donor alert in the [Requester Dashboard](/dashboard/requester).*`;
 
     return [
-      `Here are the latest daily-synchronized stock records for **${bgLabel}** in **${locLabel}** (synced daily at 03:30 AM IST from e-RaktKosh):`,
+      `Here are the latest daily-synchronized stock records for **${bgLabel}** in **${locLabel}** (synced daily at 03:30 AM IST from National Blood Registry records):`,
       clinicalBanner,
       overviewLines.join("\n"),
       `### Top Reporting Blood Banks in ${locLabel}`,
@@ -1147,7 +1147,7 @@ export function formatStaticKnowledgeFallbackResponse(
 
   // 1. Out-of-scope or unrelated prompts should still fail gracefully / decline
   const hasDomainSignal =
-    /\b(lifelink|blood|donat(?:e|ion|or|ors|ing)|plasma|platelet|platelets|prbc|ffp|cryo|hemoglobin|hb|eligib|age|weight|interval|days|weeks|months|between|gap|wait|cool(?:ing)?|pledge|certificate|directory|bank|hospital|camp|camps|organizer|requester|dashboard|login|register|signup|sign\s*up|account|privacy|stock|unit|units|e-?raktkosh|karishma|volunteer|urgent|emergency|transfusion|crossmatch)\b/i.test(
+    /\b(lifelink|blood|donat(?:e|ion|or|ors|ing)|plasma|platelet|platelets|prbc|ffp|cryo|hemoglobin|hb|eligib|age|weight|interval|days|weeks|months|between|gap|wait|cool(?:ing)?|pledge|certificate|directory|bank|hospital|camp|camps|organizer|requester|dashboard|login|register|signup|sign\s*up|account|privacy|stock|unit|units|registry|karishma|volunteer|urgent|emergency|transfusion|crossmatch)\b/i.test(
       qLower,
     );
 
@@ -1223,7 +1223,7 @@ export function formatStaticKnowledgeFallbackResponse(
   ) {
     return [
       `### About LifeLink & Voluntary Blood Donation Eligibility`,
-      `**LifeLink** is a live blood availability directory and emergency coordination platform connecting patients, hospitals, voluntary blood donors, and camp organizers across India with daily-synchronized e-RaktKosh blood bank records and verified stock updates.`,
+      `**LifeLink** is a live blood availability directory and emergency coordination platform connecting patients, hospitals, voluntary blood donors, and camp organizers across India with daily-synchronized National Blood Registry blood bank records and verified stock updates.`,
       `### Who Can Donate Blood? (Standard Eligibility Criteria)`,
       `- **Age:** 18–65 years\n- **Weight:** Minimum **45 kg** for whole blood (50 kg for apheresis platelets)\n- **Hemoglobin:** Minimum **12.5 g/dL**\n- **Donation Interval:** At least **56 days (8 weeks)** — and typically **90 days (3 months)** — since your last whole blood donation\n- **General Health:** Good general health on donation day with normal vital signs and no active infections, recent tattoos/piercings within 6 months, or recent major surgery (final clearance is given by the blood centre medical officer).`,
       `### Explore LifeLink`,

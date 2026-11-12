@@ -2,7 +2,7 @@
 Merge the 3 missing-state scrape into the current blood-bank dataset.
 
 Reads:
-  D:\\CEP\\results_missing_states_polished.csv     (3-state e-Raktosh scrape)
+  D:\\CEP\\results_missing_states_polished.csv     (3-state National Blood Registry scrape)
 
 Appends to:
   D:\\CEP\\CEP\\lifelink-app\\data\\raw\\blood_banks_cleaned-Blood Banks.csv
