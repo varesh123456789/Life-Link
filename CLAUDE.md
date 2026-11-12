@@ -1,110 +1,72 @@
-# LifeLink — Claude Code Project Context
+# LifeLink — Project Context
 
 ## About This Project
-LifeLink is a blood donation platform built with **React + Vite + Tailwind CSS**, backed by **Supabase** (PostgreSQL + Auth + Edge Functions). It connects blood donors, requesters, blood camp organizers, and a super-admin.
+LifeLink is a national blood donation coordination platform built with **React 18 + Vite + Tailwind CSS**, backed by **Supabase** (PostgreSQL, Auth, RLS, RPCs, and Deno Edge Functions). It connects voluntary blood donors, emergency requesters, blood-camp organizers, and super-admins, and includes the **Karishma** AI coordination assistant and installable **PWA** support.
 
 ## Architecture Overview
-See **README.md** (System Architecture section) for the full system design.
+See **README.md** for the full system overview, security boundary details, and pipeline documentation.
 
 Stack:
-- **Frontend**: React 18, Vite, Tailwind CSS
-- **Backend**: Supabase (hosted PostgreSQL, Auth, Realtime, Storage)
-- **Edge Functions**: Deno/TypeScript (in supabase/functions/)
-- **Data**: Blood bank directory dataset (data/)
+- **Frontend**: React 18, Vite (dev port `3000`), React Router DOM v6, React Hook Form + Zod, Tailwind CSS
+- **PWA**: `public/manifest.json`, `public/sw.js`, `public/icons/`, `src/hooks/usePwaInstall.js`, `src/registerServiceWorker.js`
+- **Backend**: Supabase (PostgreSQL + RLS + `SECURITY DEFINER` RPCs + Auth)
+- **Edge Functions**: Deno/TypeScript in `supabase/functions/` (`karishma-gateway`, `send-pledge-certificate`)
+- **Data & Ingestion**: National blood bank directory (`public/data/blood_banks.json`, `data/raw/`) + automated daily e-RaktKosh connector (`.github/workflows/daily-stock-refresh.yml`, `scripts/`)
 
 ## Key Directories
 | Path | Purpose |
 |------|---------|
-| src/pages/ | Route-level page components |
-| src/components/ | Reusable UI components |
-| src/context/ | React Context providers (Auth, Theme, Toast) |
-| src/lib/ | Supabase client initialization |
-| src/utils/ | Pure utility functions |
-| supabase/migrations/ | SQL migrations (RLS policies, tables, RPCs) |
-| supabase/functions/ | Edge Functions (Deno) |
-| data/ | Blood bank directory dataset |
-| scripts/ | Seed scripts |
-| public/ | Static assets |
+| `src/pages/` | Public pages (`HomePage`, `BloodBankDirectoryPage`, `BloodCampsPage`, `PledgePage`, etc.) and `dashboard/` role pages |
+| `src/components/` | `auth/`, `common/`, `homepage/`, `karishma/`, and `pledge/` UI modules |
+| `src/context/` | React Context providers (`AuthContext`, `ThemeContext`, `ToastContext`) |
+| `src/hooks/` | Custom React hooks (`usePwaInstall`) |
+| `src/lib/` | `supabaseClient.js` initialization |
+| `src/utils/` | `ageCalculator`, `bloodGroups`, `cities`, `indianStatesDistricts`, `reliability` |
+| `supabase/migrations/` | `35` SQL migrations (core schema, RLS hardening, stock staging, Karishma RAG & cooldowns) |
+| `supabase/functions/` | Deno Edge Functions (`karishma-gateway/`, `send-pledge-certificate/`) |
+| `public/` | PWA `manifest.json`, `sw.js`, `icons/`, and `data/blood_banks.json` (`4,615` records) |
+| `scripts/` | Python e-RaktKosh ETL/connector, `seed/`, RAG ingestion (`ingest-rag-knowledge.mjs`), and PWA scripts |
+| `tests/` | `e2e/`, `security/`, `karishma-advanced/`, and Python connector unit tests |
+| `docs/` | Knowledge Dossier, connector spec, snapshots, and `ai-chatbot/` design docs |
 
 ## User Roles
-- **donor** — registers/logs in, views dashboard, makes pledges
-- **requester** — registers/logs in, views dashboard, requests blood
-- **organizer** — manages blood camps
-- **super_admin** — full platform oversight
+- **`donor`** — manages availability, 90-day cooldown, match responses, and donation history (`/dashboard/donor`)
+- **`requester`** — inspects regional stock, submits blood requisitions, and records donation outcomes (`/dashboard/requester`)
+- **`organizer`** — creates and manages blood donation camps (`/dashboard/organizer`)
+- **`super_admin`** — platform oversight, directory stats, and camp verification (`/dashboard/super-admin`)
 
-## Frontend Routes (src/App.jsx)
-- / → HomePage
-- /login → LoginPage
-- /register → RegisterPage (donor or requester)
-- /pledge → PledgePage (multi-step pledge form)
-- /pledge/certificate → CertificatePage (PDF/share)
-- /camps → BloodCampsPage
-- /dashboard/donor → DonorDashboardPage
-- /dashboard/requester → RequesterDashboardPage
-- /dashboard/organizer → OrganizerDashboardPage
-- /dashboard/admin → SuperAdminDashboardPage
+## Frontend Routes (`src/App.jsx`)
+- `/` → `HomePage`
+- `/login` → `LoginPage`
+- `/register` → `RegisterPage`
+- `/pledge` → `PledgePage`
+- `/pledge/certificate/:certificateNumber` → `CertificatePage`
+- `/privacy` → `PrivacyPage`
+- `/terms` → `TermsPage`
+- `/directory` → `BloodBankDirectoryPage`
+- `/blood-camps` → `BloodCampsPage`
+- `/style-guide` → `StyleGuide`
+- `/dashboard/donor` → `DonorDashboardPage` (`role="donor"`)
+- `/dashboard/requester` → `RequesterDashboardPage` (`role="requester"`)
+- `/dashboard/organizer` → `OrganizerDashboardPage` (any authenticated user)
+- `/dashboard/super-admin` → `SuperAdminDashboardPage` (`role="super_admin"`)
+- `*` → Redirect to `/`
 
-## Blood Camps
-- Page: src/pages/BloodCampsPage.jsx
-- Lists upcoming and past blood donation camps
-- Organizer role creates and manages camps via OrganizerDashboardPage
-- Data stored in Supabase (camps table with RLS)
+*(Karishma AI assistant is mounted globally in `App.jsx` via `KarishmaFloatingButton` -> `KarishmaOrbOverlay`; `src/pages/ChatPage.jsx` is also present as a standalone page.)*
 
-## Pledge / Certificate Flow
-- Multi-step form: src/components/pledge/PledgeFormMultiStep.jsx
-- Stored via RPC: supabase/migrations/create_pledge_rpc.sql
-- Schema: supabase/migrations/create_pledges_table.sql + extend_pledges_table.sql
-- Certificate delivery: supabase/functions/send-pledge-certificate/index.ts (Deno Edge Function)
-- Certificate UI: src/components/pledge/CertificatePage.jsx
-
-## Supabase Migrations
-| File | Purpose |
-|------|---------|
-| supabase/migrations/create_pledges_table.sql | Pledges table schema + RLS |
-| supabase/migrations/create_pledge_rpc.sql | RPC for atomic pledge insert |
-| supabase/migrations/extend_pledges_table.sql | Schema extensions |
-
-## Auth
-- Provider: Supabase Auth (email/password)
-- Context: src/context/AuthContext.jsx
-- Route guard: src/components/auth/ProtectedRoute.jsx
-- Registration forms split by role: DonorRegistrationForm.jsx / RequesterRegistrationForm.jsx
-
-## Supabase Client
-- src/lib/supabaseClient.js — initialized from env vars (VITE_SUPABASE_URL, VITE_SUPABASE_ANON_KEY)
-
-## Blood-Bank Dataset
-- Directory: data/
-- Raw CSVs: data/raw/ (blood center directory)
-- Seeded into Supabase via scripts/seed/
-
-## Graphify Knowledge Graph
-- Run /graphify . inside Claude Code to regenerate
-- Output: graphify-out/ (graph.json, graph.html, GRAPH_REPORT.md)
-- graphify-out/ is gitignored — local only
-- Re-run after significant structural changes
-
-## Documentation
-- **README.md** — comprehensive documentation (architecture, security, QA, development)
-- Architecture details previously in BLOODBANK_ARCHITECTURE.md are now consolidated in README.md
+## Key Workflows
+- **Karishma AI (`karishma-gateway`):** Orchestrates Gemini chat responses, RAG retrieval (`ai_sources`, `ai_knowledge_chunks`), provider cooldown tracking (`ai_provider_cooldowns`), live blood-bank/camp/stock tool queries, and validated route links.
+- **Pledge / Certificate Flow:** `PledgeFormMultiStep.jsx` → `create_pledge` RPC → one-time token validation → `supabase/functions/send-pledge-certificate/index.ts` → `CertificatePage.jsx`.
+- **Daily e-RaktKosh Sync:** `.github/workflows/daily-stock-refresh.yml` runs `scrape_eraktkosh.py` → `validate_stock.py` → `import_staging.py` → `verify_staging.py` into `blood_stock_import_staging` and `stock_bank_mapping`.
 
 ## .env Variables (do NOT print values)
-- VITE_SUPABASE_URL
-- VITE_SUPABASE_ANON_KEY
+- Frontend: `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`
+- Server / Scripts only: `SUPABASE_SERVICE_ROLE_KEY`, `GEMINI_API_KEY`
 
-## UI & Frontend Design System (Taste Skill Suite)
-- **Permanent Requirement**: Always use the installed Taste Skill suite (`.claude/skills/` and global `~/.claude/skills/`) for any frontend, UI, or design work.
-- **Skills**:
-  - `design-taste-frontend`: Anti-slop frontend engineering, layout archetypes, responsive balance, strict pre-flight checks.
-  - `high-end-visual-design`: Double-bezel surfaces, typography scales, tactile feedback, haptic micro-interactions.
-  - `minimalist-ui`: Editorial restraint, balanced whitespace, clean typographic contrasts without generic AI empty voids.
-  - `redesign-existing-projects`: Audit-first upgrades, anti-pattern removal, preserving core function while elevating visual quality.
-- **Core Guidelines**:
-  - Never use generic AI tropes: no fake terminal windows, no colored window dots, no excessive badges (e.g. "VERIFIED"), no marketing prose inside telemetry cards.
-  - Avoid generic 2x2 dashboard boxes and unmotivated 1-number dominant layouts.
-  - Keep all data dynamic and preserve interactive features (e.g., carousels, pledges).
+## UI & Frontend Design System
+- Follow the workspace frontend/UI skills in `.agents/skills/` (`design-taste-frontend`, `high-end-visual-design`, `minimalist-ui`, `redesign-existing-projects`) for UI changes.
+- Preserve LifeLink's medical editorial visual identity, accessible contrast, and reduced-motion support without generic AI tropes or layout bloat.
 
 ## Git Commit Guidelines
 - NEVER add "Co-Authored-By: Claude Code <noreply@anthropic.com>" or any AI/Anthropic attribution trailers to commits.
 - All commits must be authored and committed exclusively by the repository owner.
-
