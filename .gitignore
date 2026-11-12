@@ -39,4 +39,9 @@ __pycache__/
 .serena/graphify-out/ 
 .graphify-cache/ 
  
-graphify-out/ 
+graphify-out/
+.ua/
+
+# Supabase local runtime temp & branches (may contain local start-secrets)
+supabase/.temp/
+supabase/.branches/
