@@ -5,6 +5,13 @@ export default {
     "./src/**/*.{js,ts,jsx,tsx}",
   ],
   theme: {
+    screens: {
+      sm: '640px',
+      md: '768px',
+      lg: '960px', // Adjusted to 960px so mobile browser "Desktop Mode" (standard 980px viewport) activates full desktop layout
+      xl: '1280px',
+      '2xl': '1536px',
+    },
     extend: {
       colors: {
         // Legacy red scale (kept for backward compatibility)

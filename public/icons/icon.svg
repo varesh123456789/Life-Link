@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="lifelink-bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#E11D48" />
+      <stop offset="45%" stop-color="#B91C1C" />
+      <stop offset="100%" stop-color="#7F1D1D" />
+    </linearGradient>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="120%">
+      <feDropShadow dx="0" dy="16" stdDeviation="24" flood-color="#E11D48" flood-opacity="0.4" />
+    </filter>
+  </defs>
+  <rect width="430" height="430" x="41" y="41" rx="100" fill="url(#lifelink-bg)" filter="url(#shadow)" />
+  <g transform="translate(136, 136) scale(10)" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <path d="M12 2C6.5 7.5 4 11.5 4 15a8 8 0 0 0 16 0c0-3.5-2.5-7.5-8-13z" fill="white" fill-opacity="0.25" />
+    <path d="M12 2C6.5 7.5 4 11.5 4 15a8 8 0 0 0 16 0c0-3.5-2.5-7.5-8-13z" />
+    <path d="M12 9v6m-3-3h6" stroke="white" stroke-width="2.4" stroke-linecap="round" />
+  </g>
+</svg>

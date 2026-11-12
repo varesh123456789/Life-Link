@@ -2,8 +2,29 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="manifest" href="/manifest.json" />
+    <link rel="icon" type="image/svg+xml" href="/icons/icon.svg" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32x32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/icons/favicon-16x16.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png" />
+    <script>
+      (function() {
+        try {
+          var isTouch = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
+          var minDimension = Math.min(screen.width, screen.height);
+          // When a user toggles 'Desktop site' in mobile Chrome/Safari on a phone (<700px physical screen dimension),
+          // the browser strips the 'Mobile' token from the user-agent. We detect this and set viewport width to 1280px
+          // so the exact full laptop/desktop PC layout (with side-by-side columns and full navigation) renders.
+          var isDesktopModeOnMobile = !/Mobile|Android/i.test(navigator.userAgent) && isTouch && minDimension < 700;
+          var viewportContent = isDesktopModeOnMobile
+            ? 'width=1280'
+            : 'width=device-width, initial-scale=1.0, interactive-widget=resizes-content, viewport-fit=cover';
+          document.write('<meta name="viewport" content="' + viewportContent + '">');
+        } catch (e) {
+          document.write('<meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content, viewport-fit=cover">');
+        }
+      })();
+    </script>
     
     <!-- Primary Meta Tags -->
     <title>LifeLink - Blood Donation Platform | Connect Donors, Requesters & Hospitals</title>
@@ -28,11 +49,13 @@
     <meta property="twitter:description" content="Real-time blood donation platform connecting donors with urgent patient requirements across India." />
     <meta property="twitter:image" content="https://lifelink.app/og-image.jpg" />
     
-    <!-- Additional Meta Tags -->
+    <!-- Additional Meta & PWA Tags -->
     <meta name="theme-color" content="#C8102E" />
-    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="application-name" content="LifeLink" />
+    <meta name="apple-mobile-web-app-title" content="LifeLink" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="mobile-web-app-capable" content="yes" />
     
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -43,6 +66,7 @@
           var saved = localStorage.getItem('lifelink-theme');
           var theme = saved || (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
           document.documentElement.setAttribute('data-theme', theme);
+          document.documentElement.classList.toggle('dark', theme === 'dark');
         } catch (e) {}
       })();
     </script>
