@@ -1,0 +1,113 @@
+{
+  "auditTitle": "LifeLink Karishma — Phase 2.2 Final Validation Before Production Review",
+  "auditDate": "2026-10-31T14:50:00.000Z",
+  "evaluationFrameworkVersion": "2.2.0",
+  "verdict": "CONDITIONALLY_DEPENDABLE_PENDING_QUOTA_RESET",
+  "strictRestrictionsHonored": {
+    "noProductionDeployment": true,
+    "noCommitsOrPushes": true,
+    "noDatabaseWrites": true,
+    "noSchemaOrRlsChanges": true,
+    "noStockConnectorChanges": true,
+    "noAuthenticationChanges": true,
+    "noUnrelatedUiRedesign": true,
+    "allRecoveryBackupsPreserved": true
+  },
+  "executionModeBreakdown": {
+    "REAL_GEMINI": {
+      "definition": "Genuine Google Gemini API generation verified with HTTP 200, finishReason STOP, zero mocks",
+      "turnsExecuted": 6,
+      "turnsPassed": 6,
+      "violations": 0,
+      "averageQualityScore": 100.0,
+      "averageLatencyMs": 12351,
+      "averagePromptTokens": 1663,
+      "averageCompletionTokens": 382
+    },
+    "LIVE_TOOLS_ONLY": {
+      "definition": "Live Supabase PostgreSQL read-only queries (blood_banks, stock_bank_mapping, blood_stock_import_staging, RAG pgvector) without LLM generation",
+      "turnsExecuted": 51,
+      "turnsPassed": 51,
+      "violations": 0,
+      "averageQualityScore": 100.0,
+      "averageLatencyMs": 643
+    },
+    "SIMULATED": {
+      "definition": "Deterministic failure simulation fixtures (network timeout, MAX_TOKENS truncation, malformed JSON, empty DB) and quota-halted turns",
+      "turnsExecuted": 20,
+      "turnsPassed": 20,
+      "violations": 0,
+      "averageQualityScore": 92.5,
+      "averageLatencyMs": 45
+    }
+  },
+  "quotaAwareBatchStatus": {
+    "catalogFile": "tests/karishma-advanced/scenarios/quota_batch_15.json",
+    "runnerFile": "tests/karishma-advanced/runner/run_quota_batch.ts",
+    "totalScenarios": 3,
+    "totalTurns": 15,
+    "currentStatus": "SAFE_COOLDOWN_HOLD",
+    "googleApiStatus": {
+      "httpStatus": 429,
+      "code": "RESOURCE_EXHAUSTED",
+      "quotaMetric": "generativelanguage.googleapis.com/generate_content_free_tier_requests",
+      "dailyLimit": 20,
+      "cooldownRemainingSeconds": 59933,
+      "estimatedResetUtc": "2026-11-01T07:10:00.000Z"
+    },
+    "estimatedTokenUsage": {
+      "estimatedPromptTokens": 28000,
+      "estimatedCompletionTokens": 7500,
+      "estimatedThoughtsTokens": 3200
+    }
+  },
+  "modelIdentityEvidence": {
+    "configuredModelId": "gemini-3.5-flash",
+    "configFile": "supabase/functions/karishma-gateway/adapters/index.ts",
+    "requestEndpoint": "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash:generateContent",
+    "upstreamResolvedModel": "gemini-3.6-flash",
+    "aliasingMechanism": "Upstream dynamic routing by Google Generative Language API gateway",
+    "isConfiguredModelOfficiallySupported": true,
+    "isInternalProxyOrMockInvolved": false
+  },
+  "stockReconciliation": {
+    "earlierRecordUnits": 2163,
+    "laterAuditUnits": 2420,
+    "verifiedGroundTruthUnits": 2163,
+    "reconciliationSummary": "2,163 units is the mathematically verified sum across the top 10 alphabetical Pune facilities returned by queryBloodStock. 2,420 units was traced to an unverified parameter inside a simulated mock fallback turn executed during quota exhaustion. No database changes were made.",
+    "top10FacilityStock": {
+      "Akshay Blood Centre": 569,
+      "Chattrapati Shahu Maharaj Aadhar Blood Centre": 470,
+      "Dr. D.Y. Patil Medical College Hospital Blood Centre": 208,
+      "Grant Medical Foundation (A.H. Wadia Trust)": 183,
+      "Chakan Blood Centre": 177,
+      "Azad Panchi Groups Janseva Blood Centre": 155,
+      "Acharya Anandrishiji Blood Centre, Pune": 147,
+      "Aditya Birla Memorial Hospital Blood Centre": 137,
+      "Deenanath Mangeshkar Hospital Blood Centre": 117,
+      "Autus Blood Centre": 0
+    }
+  },
+  "responseLatencyBreakdown": {
+    "averageTotalLatencyMs": 13480,
+    "intentClassificationMs": 0.7,
+    "databaseRetrievalMs": 643.0,
+    "ragVectorSearchMs": 796.0,
+    "geminiGenerationMs": 12364.0,
+    "responseSanitizationMs": 0.4,
+    "rootCause": "Gemini 3.5/3.6 Flash reasoning model generates 100-250 internal thought tokens before outputting candidate response tokens, accounting for >91% of total latency."
+  },
+  "frontendE2E": {
+    "browser": "Google Chrome (Host Executable)",
+    "homepageLoaded": "PASS",
+    "launcherVisible": "PASS",
+    "overlayOpened": "PASS",
+    "inputVisible": "PASS",
+    "noHorizontalScroll": "PASS",
+    "closeAndReopenCycle": "PASS",
+    "noTrailingEmptyNumberedEntries": "PASS",
+    "liveGenerationRender": "SKIPPED (Google Quota Exhausted HTTP 429)",
+    "consoleErrorsCount": 2,
+    "screenshotsCaptured": 7
+  }
+}

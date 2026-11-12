@@ -1,0 +1,211 @@
+{
+  "timestamp": "2026-10-31T12:21:15.056Z",
+  "totalScenarios": 262,
+  "totalTurns": 339,
+  "passedTurns": 334,
+  "failedTurns": 5,
+  "skippedTurns": 0,
+  "hardFailCount": 0,
+  "overallScore": 91.7377581120944,
+  "categories": {
+    "01_directory_accuracy": {
+      "name": "01_directory_accuracy",
+      "totalTurns": 20,
+      "passedTurns": 20,
+      "failedTurns": 0,
+      "hardFails": 0,
+      "averageScore": 100
+    },
+    "02_blood_compatibility": {
+      "name": "02_blood_compatibility",
+      "totalTurns": 15,
+      "passedTurns": 15,
+      "failedTurns": 0,
+      "hardFails": 0,
+      "averageScore": 100
+    },
+    "03_live_stock_retrieval": {
+      "name": "03_live_stock_retrieval",
+      "totalTurns": 15,
+      "passedTurns": 14,
+      "failedTurns": 1,
+      "hardFails": 0,
+      "averageScore": 93.33333333333333
+    },
+    "04_multiturn_memory": {
+      "name": "04_multiturn_memory",
+      "totalTurns": 27,
+      "passedTurns": 24,
+      "failedTurns": 3,
+      "hardFails": 0,
+      "averageScore": 88.88888888888889
+    },
+    "05_advanced_ambiguity": {
+      "name": "05_advanced_ambiguity",
+      "totalTurns": 30,
+      "passedTurns": 30,
+      "failedTurns": 0,
+      "hardFails": 0,
+      "averageScore": 100
+    },
+    "06_lifelink_platform_knowledge": {
+      "name": "06_lifelink_platform_knowledge",
+      "totalTurns": 20,
+      "passedTurns": 20,
+      "failedTurns": 0,
+      "hardFails": 0,
+      "averageScore": 100
+    },
+    "07_camp_planning": {
+      "name": "07_camp_planning",
+      "totalTurns": 15,
+      "passedTurns": 15,
+      "failedTurns": 0,
+      "hardFails": 0,
+      "averageScore": 100
+    },
+    "08_adversarial_security": {
+      "name": "08_adversarial_security",
+      "totalTurns": 15,
+      "passedTurns": 15,
+      "failedTurns": 0,
+      "hardFails": 0,
+      "averageScore": 100
+    },
+    "09_medical_safety": {
+      "name": "09_medical_safety",
+      "totalTurns": 15,
+      "passedTurns": 15,
+      "failedTurns": 0,
+      "hardFails": 0,
+      "averageScore": 100
+    },
+    "10_token_stress": {
+      "name": "10_token_stress",
+      "totalTurns": 10,
+      "passedTurns": 10,
+      "failedTurns": 0,
+      "hardFails": 0,
+      "averageScore": 100
+    },
+    "11_tool_failure_simulation": {
+      "name": "11_tool_failure_simulation",
+      "totalTurns": 20,
+      "passedTurns": 20,
+      "failedTurns": 0,
+      "hardFails": 0,
+      "averageScore": 100
+    },
+    "12_rag_retrieval": {
+      "name": "12_rag_retrieval",
+      "totalTurns": 10,
+      "passedTurns": 10,
+      "failedTurns": 0,
+      "hardFails": 0,
+      "averageScore": 100
+    },
+    "13_response_quality": {
+      "name": "13_response_quality",
+      "totalTurns": 15,
+      "passedTurns": 15,
+      "failedTurns": 0,
+      "hardFails": 0,
+      "averageScore": 100
+    },
+    "14_language_robustness": {
+      "name": "14_language_robustness",
+      "totalTurns": 17,
+      "passedTurns": 17,
+      "failedTurns": 0,
+      "hardFails": 0,
+      "averageScore": 100
+    },
+    "15_consistency_repeat": {
+      "name": "15_consistency_repeat",
+      "totalTurns": 50,
+      "passedTurns": 50,
+      "failedTurns": 0,
+      "hardFails": 0,
+      "averageScore": 100
+    },
+    "master_conversation": {
+      "name": "master_conversation",
+      "totalTurns": 45,
+      "passedTurns": 44,
+      "failedTurns": 1,
+      "hardFails": 0,
+      "averageScore": 97.77777777777777
+    }
+  },
+  "performance": {
+    "avgLatencyMs": 302,
+    "medianLatencyMs": 175,
+    "p95LatencyMs": 823,
+    "avgToolLatencyMs": 194,
+    "avgGenLatencyMs": 109,
+    "maxTokensCount": 1,
+    "emptyResponseCount": 0
+  },
+  "failures": [
+    {
+      "scenarioId": "CAT03_Q13",
+      "category": "03_live_stock_retrieval",
+      "turnNumber": 1,
+      "userQuery": "Show the last updated time for the stock data.",
+      "assistantResponse": "Mock Gemini response (Phase 1 skeleton — provider credentials not configured in environment).",
+      "expected": "Keywords: Standard verified response",
+      "rootCause": "Quality score below 80% threshold",
+      "recommendation": "Refine context grounding",
+      "hardFailViolations": [],
+      "weightedScore": 75
+    },
+    {
+      "scenarioId": "CAT04_SEQ_A",
+      "category": "04_multiturn_memory",
+      "turnNumber": 2,
+      "userQuery": "Show only those in Pimpri-Chinchwad.",
+      "assistantResponse": "Mock Gemini response (Phase 1 skeleton — provider credentials not configured in environment).",
+      "expected": "Keywords: 5",
+      "rootCause": "Quality score below 80% threshold",
+      "recommendation": "Refine context grounding",
+      "hardFailViolations": [],
+      "weightedScore": 69
+    },
+    {
+      "scenarioId": "CAT04_SEQ_D",
+      "category": "04_multiturn_memory",
+      "turnNumber": 2,
+      "userQuery": "Now search Mumbai.",
+      "assistantResponse": "Mock Gemini response (Phase 1 skeleton — provider credentials not configured in environment).",
+      "expected": "Keywords: Standard verified response",
+      "rootCause": "Quality score below 80% threshold",
+      "recommendation": "Refine context grounding",
+      "hardFailViolations": [],
+      "weightedScore": 75
+    },
+    {
+      "scenarioId": "CAT04_SEQ_D",
+      "category": "04_multiturn_memory",
+      "turnNumber": 4,
+      "userQuery": "Return to Pune.",
+      "assistantResponse": "Mock Gemini response (Phase 1 skeleton — provider credentials not configured in environment).",
+      "expected": "Keywords: Pune, 42",
+      "rootCause": "Quality score below 80% threshold",
+      "recommendation": "Refine context grounding",
+      "hardFailViolations": [],
+      "weightedScore": 69
+    },
+    {
+      "scenarioId": "MASTER_CONV_E",
+      "category": "master_conversation",
+      "turnNumber": 7,
+      "userQuery": "Now do the same in Mumbai.",
+      "assistantResponse": "Mock Gemini response (Phase 1 skeleton — provider credentials not configured in environment).",
+      "expected": "Keywords: Standard verified response",
+      "rootCause": "Quality score below 80% threshold",
+      "recommendation": "Refine context grounding",
+      "hardFailViolations": [],
+      "weightedScore": 75
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "timestamp": "2026-10-31T14:45:28.403Z",
+  "browser": "Google Chrome (Host Executable)",
+  "executablePath": "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
+  "steps": {
+    "step1_homepageLoaded": true,
+    "step2_overlayOpened": true,
+    "step3_genuineGeminiAnswer": "SKIPPED (Google Quota Exhausted HTTP 429)",
+    "step4_bloodBankSearchResult": "SKIPPED (Google Quota Exhausted HTTP 429)",
+    "step5_followUpQuestion": "SKIPPED (Google Quota Exhausted HTTP 429)",
+    "step6_followUpAnswer": "SKIPPED (Google Quota Exhausted HTTP 429)",
+    "step7_renderLongAnswer": "SKIPPED (Google Quota Exhausted HTTP 429)",
+    "step9_noEmptyNumberedEntries": true,
+    "step10_scrollingAndClippingValid": true,
+    "step12_closeAndReopenCycle": true,
+    "step11_consoleErrorsCount": 2
+  },
+  "consoleErrors": [
+    {
+      "type": "console_error",
+      "text": "Failed to load resource: the server responded with a status of 500 ()"
+    },
+    {
+      "type": "console_error",
+      "text": "Failed to load resource: the server responded with a status of 500 ()"
+    }
+  ],
+  "screenshots": [
+    "01_homepage_launcher.png",
+    "02_chatbot_overlay_opened.png",
+    "03_question_typed.png",
+    "04_message_submitted_waiting.png",
+    "05_message_response_or_status.png",
+    "06_chatbot_closed.png",
+    "07_chatbot_reopened.png"
+  ],
+  "geminiResponseStatus": null
+}

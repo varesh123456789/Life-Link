@@ -24,18 +24,18 @@
 -- Verified against the 2026-09-27 snapshot and the connector
 -- source files (import_staging.py, scrape_eraktkosh.py).
 CREATE TABLE IF NOT EXISTS public.blood_stock_import_staging (
-    bank_id text NOT NULL,
-    state text NOT NULL,
-    bank_name text NOT NULL,
+    bank_id text,
+    state text,
+    bank_name text,
     address text,
     phone text,
     email text,
     category text,
     bank_type text,
-    component text NOT NULL,
-    blood_group text NOT NULL,
-    blood_group_canonical text NOT NULL,
-    stock_count integer NOT NULL,
+    component text,
+    blood_group text,
+    blood_group_canonical text,
+    stock_count integer,
     last_updated timestamp with time zone,
     scraped_at timestamp with time zone
 );

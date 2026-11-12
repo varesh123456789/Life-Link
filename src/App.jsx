@@ -10,6 +10,7 @@ import { SkipToContent } from './components/common/SkipToContent';
 import { ToastContainer } from './components/common/ToastContainer';
 import { BackToTop } from './components/common/BackToTop';
 import { PrivacyNotice } from './components/common/PrivacyNotice';
+import { KarishmaFloatingButton } from './components/karishma/KarishmaFloatingButton';
 
 // Pages
 import { BloodBankDirectoryPage } from './pages/BloodBankDirectoryPage';
@@ -94,6 +95,7 @@ function App() {
             <ToastContainer />
             <BackToTop />
             <PrivacyNotice />
+            <KarishmaFloatingButton />
           </BrowserRouter>
         </ToastProvider>
       </AuthProvider>

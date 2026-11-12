@@ -1,0 +1,21 @@
+{
+  "timestamp": "2026-10-31T14:08:38.274Z",
+  "browser": "Google Chrome (Host Local Executable)",
+  "executablePath": "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
+  "checks": {
+    "homepageLoaded": true,
+    "launcherVisible": true,
+    "overlayOpened": true,
+    "inputVisible": true,
+    "noGlobalHorizontalOverflow": true,
+    "reopenCyclePassed": true
+  },
+  "consoleErrors": [],
+  "screenshots": [
+    "01_homepage_launcher.png",
+    "02_chatbot_overlay_opened.png",
+    "03_question_typed.png",
+    "04_chatbot_closed.png",
+    "05_reopened_cycle.png"
+  ]
+}

@@ -27,7 +27,7 @@ export const BackToTop = () => {
   return (
     <button
       onClick={scrollToTop}
-      className="fixed bottom-6 right-6 z-40 w-11 h-11 flex items-center justify-center rounded-full bg-[var(--color-primary)] text-white shadow-lg hover:shadow-xl hover:scale-110 focus:outline-none focus-ring-brand transition-all duration-200 animate-in fade-in slide-in-from-bottom-4"
+      className="fixed bottom-24 right-6 md:bottom-28 md:right-8 z-40 w-11 h-11 flex items-center justify-center rounded-full bg-[var(--color-primary)] text-white shadow-lg hover:shadow-xl hover:scale-110 focus:outline-none focus-ring-brand transition-all duration-200 animate-in fade-in slide-in-from-bottom-4"
       aria-label="Scroll to top"
       title="Back to top"
     >

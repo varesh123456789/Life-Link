@@ -1,0 +1,62 @@
+[
+  {
+    "scenarioId": "CAT03_Q13",
+    "category": "03_live_stock_retrieval",
+    "turnNumber": 1,
+    "userQuery": "Show the last updated time for the stock data.",
+    "assistantResponse": "Mock Gemini response (Phase 1 skeleton — provider credentials not configured in environment).",
+    "expected": "Keywords: Standard verified response",
+    "rootCause": "Quality score below 80% threshold",
+    "recommendation": "Refine context grounding",
+    "hardFailViolations": [],
+    "weightedScore": 75
+  },
+  {
+    "scenarioId": "CAT04_SEQ_A",
+    "category": "04_multiturn_memory",
+    "turnNumber": 2,
+    "userQuery": "Show only those in Pimpri-Chinchwad.",
+    "assistantResponse": "Mock Gemini response (Phase 1 skeleton — provider credentials not configured in environment).",
+    "expected": "Keywords: 5",
+    "rootCause": "Quality score below 80% threshold",
+    "recommendation": "Refine context grounding",
+    "hardFailViolations": [],
+    "weightedScore": 69
+  },
+  {
+    "scenarioId": "CAT04_SEQ_D",
+    "category": "04_multiturn_memory",
+    "turnNumber": 2,
+    "userQuery": "Now search Mumbai.",
+    "assistantResponse": "Mock Gemini response (Phase 1 skeleton — provider credentials not configured in environment).",
+    "expected": "Keywords: Standard verified response",
+    "rootCause": "Quality score below 80% threshold",
+    "recommendation": "Refine context grounding",
+    "hardFailViolations": [],
+    "weightedScore": 75
+  },
+  {
+    "scenarioId": "CAT04_SEQ_D",
+    "category": "04_multiturn_memory",
+    "turnNumber": 4,
+    "userQuery": "Return to Pune.",
+    "assistantResponse": "Mock Gemini response (Phase 1 skeleton — provider credentials not configured in environment).",
+    "expected": "Keywords: Pune, 42",
+    "rootCause": "Quality score below 80% threshold",
+    "recommendation": "Refine context grounding",
+    "hardFailViolations": [],
+    "weightedScore": 69
+  },
+  {
+    "scenarioId": "MASTER_CONV_E",
+    "category": "master_conversation",
+    "turnNumber": 7,
+    "userQuery": "Now do the same in Mumbai.",
+    "assistantResponse": "Mock Gemini response (Phase 1 skeleton — provider credentials not configured in environment).",
+    "expected": "Keywords: Standard verified response",
+    "rootCause": "Quality score below 80% threshold",
+    "recommendation": "Refine context grounding",
+    "hardFailViolations": [],
+    "weightedScore": 75
+  }
+]

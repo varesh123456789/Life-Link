@@ -25,10 +25,11 @@ export const ThemeProvider = ({ children }) => {
     return 'dark';
   });
 
-  // Apply data-theme attribute on document root whenever theme changes
+  // Apply data-theme attribute and dark class on document root whenever theme changes
   useEffect(() => {
     const root = document.documentElement;
     root.setAttribute('data-theme', theme);
+    root.classList.toggle('dark', theme === 'dark');
     try {
       localStorage.setItem(THEME_STORAGE_KEY, theme);
     } catch (e) {

@@ -288,19 +288,23 @@ export const HeroMetricsCarousel = ({
           style={{ borderTop: '1px solid var(--border-subtle)' }}
         >
           {/* Indicators */}
-          <div className="flex items-center gap-2" role="tablist" aria-label="Carousel slides">
+          <div className="flex items-center gap-1.5" role="tablist" aria-label="Carousel slides">
             {[0, 1].map((i) => (
               <button
                 key={i}
                 type="button"
                 onClick={() => { goToSlide(i); pause(); }}
-                className={`h-[3px] rounded-full transition-all duration-300 cursor-pointer ${
-                  currentSlide === i ? 'w-6 bg-[var(--color-primary)]' : 'w-2.5 bg-[var(--border-medium)] hover:bg-[var(--text-muted)]'
-                }`}
+                className="py-2.5 px-1 flex items-center justify-center cursor-pointer focus:outline-none focus-visible:ring-1 focus-visible:ring-[var(--color-primary)] rounded"
                 aria-label={`Go to slide ${i + 1}`}
                 aria-selected={currentSlide === i}
                 role="tab"
-              />
+              >
+                <span
+                  className={`h-[3px] rounded-full transition-all duration-300 pointer-events-none ${
+                    currentSlide === i ? 'w-6 bg-[var(--color-primary)]' : 'w-2.5 bg-[var(--border-medium)] hover:bg-[var(--text-muted)]'
+                  }`}
+                />
+              </button>
             ))}
           </div>
 
@@ -309,20 +313,20 @@ export const HeroMetricsCarousel = ({
             <button
               type="button"
               onClick={() => { prevSlide(); pause(); }}
-              className="p-1.5 rounded-md text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-secondary)] transition-colors cursor-pointer"
+              className="w-8 h-8 flex items-center justify-center rounded-md text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-secondary)] transition-colors cursor-pointer focus:outline-none focus-visible:ring-1 focus-visible:ring-[var(--color-primary)]"
               aria-label="Previous slide"
             >
-              <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <path d="m15 18-6-6 6-6" />
               </svg>
             </button>
             <button
               type="button"
               onClick={() => { nextSlide(); pause(); }}
-              className="p-1.5 rounded-md text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-secondary)] transition-colors cursor-pointer"
+              className="w-8 h-8 flex items-center justify-center rounded-md text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-secondary)] transition-colors cursor-pointer focus:outline-none focus-visible:ring-1 focus-visible:ring-[var(--color-primary)]"
               aria-label="Next slide"
             >
-              <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <path d="m9 18 6-6-6-6" />
               </svg>
             </button>

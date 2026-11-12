@@ -1,0 +1,188 @@
+[
+  {
+    "topic": "1. Blood stock synchronization: daily refresh at 03:30 AM IST",
+    "query": "At what time and frequency does LifeLink synchronize its blood stock data with external blood banks?",
+    "error": null,
+    "chunks": [
+      {
+        "id": "75d965df-6a61-4ee0-a23a-3b2485ebc4de",
+        "chunk_index": 12,
+        "similarity": 0.729736785070866,
+        "heading": "SECTION 12 — STOCK BANK MAPPING",
+        "section": "SECTION 12 — STOCK BANK MAPPING",
+        "chunk_text": "## SECTION 12 — STOCK BANK MAPPING\n\nBecause the external source updates their address representations (thus generating new hashed `source_bank_id`s), Life-Link uses an advanced mapping architecture.\n\n- `blood_banks` -> `stock_bank_mapping` -> `blood_stock_import_staging`\n- **Verification Results:** A one-time production repair was successfully performed using a verified dry-run map (migration `20261001_repair_stock_bank_mapping.sql`).\n- **Current Stats (Verified):**\n  - **4,332** deterministic mappings established.\n  - **0** duplicate `source_bank_id`s.\n  - **0** duplicate `blood_bank_id`s.\n  - Safdarjung mapping successfully yields **1,152** live units.\n\n---"
+      },
+      {
+        "id": "e19d5ed2-5621-424b-8821-c174aa57b36f",
+        "chunk_index": 13,
+        "similarity": 0.69811975946362,
+        "heading": "SECTION 13 — BLOOD BANK DIRECTORY",
+        "section": "SECTION 13 — BLOOD BANK DIRECTORY",
+        "chunk_text": "## SECTION 13 — BLOOD BANK DIRECTORY\n\nThe directory page (`/directory`) displays a listing of blood banks.\n- **Metadata:** Fetched from `blood_banks`.\n- **Stock Data:** Joined via `stock_bank_mapping` to `blood_stock_import_staging` (synchronized daily at 03:30 AM IST).\n- **Zero Stock:** Handled gracefully by the UI if no mapped stock data is present for a specific bank.\n- **Directory Stats:** High level stats (total states, total banks) are aggregated locally on the homepage via a static `/data/blood_banks.json` file.\n\n---"
+      },
+      {
+        "id": "4baab274-2cca-4819-b9b1-24ad05fa08a4",
+        "chunk_index": 1,
+        "similarity": 0.69104152807844,
+        "heading": "SECTION 1 — PROJECT OVERVIEW",
+        "section": "SECTION 1 — PROJECT OVERVIEW",
+        "chunk_text": "## SECTION 1 — PROJECT OVERVIEW\n\n**Non-Technical Summary:**  \nLife-Link is a national platform that connects blood donors, blood requesters, and blood banks. It provides a directory of verified blood banks with daily synchronized stock records (updated daily at 03:30 AM IST), enables users to request blood or pledge donations, and helps organizers register and manage blood donation camps.\n\n**Technical Summary:**  \nLife-Link is a single-page React application (SPA) built with Vite and Tailwind CSS. The backend relies on Supabase for PostgreSQL database services, Authentication, and Row Level Security (RLS). Blood stock data is ingested daily from national e-RaktKosh records via an automated connector running at 03:30 AM IST (22:00 UTC), which updates staging tables, maps external IDs to internal entities, and atomically promotes data into views for frontend consumption.\n\n---"
+      }
+    ]
+  },
+  {
+    "topic": "2. Stock availability: not guaranteed to be real-time; direct confirmation with the facility is necessary",
+    "query": "Is the blood stock shown in the directory guaranteed to be real-time live inventory, or is direct facility confirmation required?",
+    "error": null,
+    "chunks": [
+      {
+        "id": "e19d5ed2-5621-424b-8821-c174aa57b36f",
+        "chunk_index": 13,
+        "similarity": 0.710325568447531,
+        "heading": "SECTION 13 — BLOOD BANK DIRECTORY",
+        "section": "SECTION 13 — BLOOD BANK DIRECTORY",
+        "chunk_text": "## SECTION 13 — BLOOD BANK DIRECTORY\n\nThe directory page (`/directory`) displays a listing of blood banks.\n- **Metadata:** Fetched from `blood_banks`.\n- **Stock Data:** Joined via `stock_bank_mapping` to `blood_stock_import_staging` (synchronized daily at 03:30 AM IST).\n- **Zero Stock:** Handled gracefully by the UI if no mapped stock data is present for a specific bank.\n- **Directory Stats:** High level stats (total states, total banks) are aggregated locally on the homepage via a static `/data/blood_banks.json` file.\n\n---"
+      },
+      {
+        "id": "75d965df-6a61-4ee0-a23a-3b2485ebc4de",
+        "chunk_index": 12,
+        "similarity": 0.668402842386468,
+        "heading": "SECTION 12 — STOCK BANK MAPPING",
+        "section": "SECTION 12 — STOCK BANK MAPPING",
+        "chunk_text": "## SECTION 12 — STOCK BANK MAPPING\n\nBecause the external source updates their address representations (thus generating new hashed `source_bank_id`s), Life-Link uses an advanced mapping architecture.\n\n- `blood_banks` -> `stock_bank_mapping` -> `blood_stock_import_staging`\n- **Verification Results:** A one-time production repair was successfully performed using a verified dry-run map (migration `20261001_repair_stock_bank_mapping.sql`).\n- **Current Stats (Verified):**\n  - **4,332** deterministic mappings established.\n  - **0** duplicate `source_bank_id`s.\n  - **0** duplicate `blood_bank_id`s.\n  - Safdarjung mapping successfully yields **1,152** live units.\n\n---"
+      },
+      {
+        "id": "e8939084-e56f-4356-8347-50a36621ce5f",
+        "chunk_index": 25,
+        "similarity": 0.667297955115318,
+        "heading": "SECTION 25 — FUTURE IMPROVEMENTS",
+        "section": "SECTION 25 — FUTURE IMPROVEMENTS",
+        "chunk_text": "## SECTION 25 — FUTURE IMPROVEMENTS\n\n- **Documented/Planned:** Visual redesign of the Homepage Services section using high-end UI skills (Double-Bezel architecture).\n- **Documented/Planned:** Auto-displaying available stock directly on the Blood Bank Directory cards without requiring a \"View Stock\" user interaction.\n\n---"
+      }
+    ]
+  },
+  {
+    "topic": "3. LifeLink requester workflow",
+    "query": "What is the complete blood requester workflow in LifeLink for creating an emergency request and tracking responses?",
+    "error": null,
+    "chunks": [
+      {
+        "id": "de7f4a28-3c09-40a5-be9c-a5b09e97069e",
+        "chunk_index": 3,
+        "similarity": 0.684616812642769,
+        "heading": "SECTION 3 — SOLUTION",
+        "section": "SECTION 3 — SOLUTION",
+        "chunk_text": "## SECTION 3 — SOLUTION\n\nLife-Link addresses these problems through:\n- **Blood Bank Directory & Stock Synchronization:** A unified directory of blood banks integrated with a daily ingestion pipeline (03:30 AM IST) to display recently synchronized unit availability by blood group.\n- **Donor/Requester Workflows:** Role-based dashboards for users to manage their profiles, requests, and matches securely.\n- **Pledging & Certificates:** A public flow for individuals to pledge blood donation and receive a verifiable certificate (e.g., `/pledge/certificate/:certificateNumber`).\n- **Blood Camps:** Workflows for organizers to create camps, get them verified by Super Admins, and list them publicly.\n\n---"
+      },
+      {
+        "id": "4baab274-2cca-4819-b9b1-24ad05fa08a4",
+        "chunk_index": 1,
+        "similarity": 0.668246313650654,
+        "heading": "SECTION 1 — PROJECT OVERVIEW",
+        "section": "SECTION 1 — PROJECT OVERVIEW",
+        "chunk_text": "## SECTION 1 — PROJECT OVERVIEW\n\n**Non-Technical Summary:**  \nLife-Link is a national platform that connects blood donors, blood requesters, and blood banks. It provides a directory of verified blood banks with daily synchronized stock records (updated daily at 03:30 AM IST), enables users to request blood or pledge donations, and helps organizers register and manage blood donation camps.\n\n**Technical Summary:**  \nLife-Link is a single-page React application (SPA) built with Vite and Tailwind CSS. The backend relies on Supabase for PostgreSQL database services, Authentication, and Row Level Security (RLS). Blood stock data is ingested daily from national e-RaktKosh records via an automated connector running at 03:30 AM IST (22:00 UTC), which updates staging tables, maps external IDs to internal entities, and atomically promotes data into views for frontend consumption.\n\n---"
+      },
+      {
+        "id": "d34c796f-e99b-4839-aa22-d62559f1893f",
+        "chunk_index": 26,
+        "similarity": 0.643798844889949,
+        "heading": "SECTION 25A — FUTURE PRODUCT ROADMAP / PLANNED FEATURES (Part 1)",
+        "section": "SECTION 25A — FUTURE PRODUCT ROADMAP / PLANNED FEATURES",
+        "chunk_text": "## SECTION 25A — FUTURE PRODUCT ROADMAP / PLANNED FEATURES (Part 1)\n\n**IMPORTANT:**\nThis section is for FUTURE / PLANNED functionality.\nNone of these features are currently implemented unless explicitly stated.\n\n### 1. LIFE-LINK RAG / AI ASSISTANT\n**Status: PLANNED / FUTURE SCOPE**\n- **Problem:** Users have complex questions about blood donation, eligibility, and workflows.\n- **User:** All users.\n- **How it works:** A Retrieval-Augmented Generation (RAG) assistant integrated into Life-Link. Users ask natural-language questions, and the AI retrieves trusted Life-Link knowledge (directory, live stock, FAQs) to generate grounded responses.\n- **Example:** \"Where can I find A+ blood near Pune?\"\n- **Complexity:** High\n- **Dependencies:** Vector database, LLM integration, real-time data syncing.\n\n### 2. AI-POWERED BLOOD MATCHING / SMART MATCHING\n**Status: PLANNED / FUTURE SCOPE**\n- **Problem:** Manual sorting of blood requests and potential matches is inefficient.\n- **How it works:** Prioritize matches based on location, urgency, stock, and donor reliability, while strictly adhering to deterministic medical compatibility rules.\n- **Complexity:** High\n\n### 3. PREDICTIVE BLOOD DEMAND\n**Status: PLANNED / FUTURE SCOPE**\n- **Problem:** Unpredictable blood shortages and seasonal variations.\n- **How it works:** Use historical data to identify demand patterns, predict high-demand groups, and forecast camp requirements.\n- **Complexity:** High\n\n### 4. SMART DONATION CAMP RECOMMENDATIONS\n**Status: PLANNED / FUTURE SCOPE**\n- **Problem:** Organizers don't know the optimal time and location for camps.\n- **How it works:** Recommend where and when a camp should be organized based on historical data, local population, and current inventory.\n- **Complexity:** Medium to High"
+      }
+    ]
+  },
+  {
+    "topic": "4. Donor matching and blood donation coordination",
+    "query": "How does LifeLink match eligible blood donors to patient requests and coordinate donor commitments?",
+    "error": null,
+    "chunks": [
+      {
+        "id": "de7f4a28-3c09-40a5-be9c-a5b09e97069e",
+        "chunk_index": 3,
+        "similarity": 0.714716155118856,
+        "heading": "SECTION 3 — SOLUTION",
+        "section": "SECTION 3 — SOLUTION",
+        "chunk_text": "## SECTION 3 — SOLUTION\n\nLife-Link addresses these problems through:\n- **Blood Bank Directory & Stock Synchronization:** A unified directory of blood banks integrated with a daily ingestion pipeline (03:30 AM IST) to display recently synchronized unit availability by blood group.\n- **Donor/Requester Workflows:** Role-based dashboards for users to manage their profiles, requests, and matches securely.\n- **Pledging & Certificates:** A public flow for individuals to pledge blood donation and receive a verifiable certificate (e.g., `/pledge/certificate/:certificateNumber`).\n- **Blood Camps:** Workflows for organizers to create camps, get them verified by Super Admins, and list them publicly.\n\n---"
+      },
+      {
+        "id": "4baab274-2cca-4819-b9b1-24ad05fa08a4",
+        "chunk_index": 1,
+        "similarity": 0.70347130630365,
+        "heading": "SECTION 1 — PROJECT OVERVIEW",
+        "section": "SECTION 1 — PROJECT OVERVIEW",
+        "chunk_text": "## SECTION 1 — PROJECT OVERVIEW\n\n**Non-Technical Summary:**  \nLife-Link is a national platform that connects blood donors, blood requesters, and blood banks. It provides a directory of verified blood banks with daily synchronized stock records (updated daily at 03:30 AM IST), enables users to request blood or pledge donations, and helps organizers register and manage blood donation camps.\n\n**Technical Summary:**  \nLife-Link is a single-page React application (SPA) built with Vite and Tailwind CSS. The backend relies on Supabase for PostgreSQL database services, Authentication, and Row Level Security (RLS). Blood stock data is ingested daily from national e-RaktKosh records via an automated connector running at 03:30 AM IST (22:00 UTC), which updates staging tables, maps external IDs to internal entities, and atomically promotes data into views for frontend consumption.\n\n---"
+      },
+      {
+        "id": "da0b1eca-66db-4a12-a330-ff8966e7131d",
+        "chunk_index": 31,
+        "similarity": 0.67414465658183,
+        "heading": "SECTION 27 — PRESENTATION-READY SUMMARY",
+        "section": "SECTION 27 — PRESENTATION-READY SUMMARY",
+        "chunk_text": "## SECTION 27 — PRESENTATION-READY SUMMARY\n\n### Project in 30 seconds\nLife-Link is a national platform connecting blood donors, hospitals, and blood banks. It features a verified directory with daily synchronized stock levels (refreshed daily at 03:30 AM IST), secure dashboards for donors and organizers, and public pledging mechanisms.\n\n### Key Features\nLive Blood Stock Directory, Role-based Dashboards, Blood Donation Pledging with Verifiable Certificates, Blood Camp Organization and Verification.\n\n### Technology Stack\nReact (Vite), Tailwind CSS, Supabase (PostgreSQL, Auth, RLS), Python automation.\n\n### Architecture\nSingle-page application directly querying a securely configured Supabase backend, decoupled from a robust, atomic background data-ingestion pipeline.\n\n### Main User Roles\nDonor, Requester, Organizer, Super Admin.\n\n### Major Innovation / Technical Highlights\nThe atomic staging buffer and robust ID-mapping architecture. This allows the platform to seamlessly ingest and normalize external, highly-volatile hashed IDs without causing downtime or exposing malformed data to frontend users.\n\n### Future Vision\n**Status: FUTURE / PROPOSED**\n- **CURRENT PLATFORM** → CONNECTED BLOOD NETWORK\n- **NEXT** → INTELLIGENT BLOOD COORDINATION\n- **FUTURE** → NATIONAL BLOOD-NETWORK INTELLIGENCE PLATFORM\n\n*Highlight features (PLANNED):* RAG assistant, intelligent matching, predictive demand, shortage alerts, smart camps, maps, donor intelligence, multilingual/voice interaction, and analytics.\n\n---"
+      }
+    ]
+  },
+  {
+    "topic": "5. Blood compatibility and mandatory crossmatching",
+    "query": "What are the red blood cell compatibility rules between B negative and O negative, and is laboratory crossmatching mandatory before transfusion?",
+    "error": null,
+    "chunks": [
+      {
+        "id": "e8939084-e56f-4356-8347-50a36621ce5f",
+        "chunk_index": 25,
+        "similarity": 0.557181731775936,
+        "heading": "SECTION 25 — FUTURE IMPROVEMENTS",
+        "section": "SECTION 25 — FUTURE IMPROVEMENTS",
+        "chunk_text": "## SECTION 25 — FUTURE IMPROVEMENTS\n\n- **Documented/Planned:** Visual redesign of the Homepage Services section using high-end UI skills (Double-Bezel architecture).\n- **Documented/Planned:** Auto-displaying available stock directly on the Blood Bank Directory cards without requiring a \"View Stock\" user interaction.\n\n---"
+      },
+      {
+        "id": "c00ebab5-2c02-4d6e-8597-caf9e222e1aa",
+        "chunk_index": 33,
+        "similarity": 0.555281369632859,
+        "heading": "APPENDIX B — VERIFIED FACTS",
+        "section": "APPENDIX B — VERIFIED FACTS",
+        "chunk_text": "## APPENDIX B — VERIFIED FACTS\n\n- PROJECT_NAME: Life-Link\n- FRONTEND: React + Vite + Tailwind CSS\n- DATABASE: PostgreSQL via Supabase\n- MAPPING_COUNT: 4332\n- DUPLICATE_SOURCE_IDS: 0\n- DUPLICATE_BLOOD_BANK_IDS: 0\n- LIVE_STOCK_VERIFIED: Safdarjung yields 1152 units\n\n---"
+      },
+      {
+        "id": "a3323ee9-ffc9-47f4-8585-85d9761a3d7a",
+        "chunk_index": 27,
+        "similarity": 0.554333935494778,
+        "heading": "SECTION 25A — FUTURE PRODUCT ROADMAP / PLANNED FEATURES (Part 2)",
+        "section": "SECTION 25A — FUTURE PRODUCT ROADMAP / PLANNED FEATURES",
+        "chunk_text": "## SECTION 25A — FUTURE PRODUCT ROADMAP / PLANNED FEATURES (Part 2)\n\n### 5. REAL-TIME / INTELLIGENT SHORTAGE ALERTS\n**Status: PLANNED / FUTURE SCOPE**\n- **Problem:** Shortages are only noticed when explicitly checked.\n- **How it works:** Automatically detect and alert on critical shortages (e.g., \"AB- stock is critically low in Pune\").\n- **Complexity:** Medium\n\n### 6. DONOR ENGAGEMENT / SMART NOTIFICATIONS\n**Status: PLANNED / FUTURE SCOPE**\n- **Problem:** Donors forget to donate or don't know when their blood type is needed.\n- **How it works:** Personalized notifications based on eligibility, location, and demand.\n- **Complexity:** Medium\n\n### 7. DONOR RELIABILITY / TRUST SYSTEM\n**Status: PLANNED / FUTURE SCOPE**\n- **Problem:** Users confirming matches but failing to show up.\n- **How it works:** Track attendance history, cancellation patterns, and build a trust indicator system with anti-abuse mechanisms.\n- **Complexity:** Medium\n\n### 8. SMART BLOOD-BANK DIRECTORY\n**Status: PLANNED / FUTURE SCOPE**\n- **Problem:** Directory filtering is manual.\n- **How it works:** Natural-language search (e.g., \"Find me nearby blood centres reporting O+\").\n- **Complexity:** Medium\n\n### 9. MAP-BASED BLOOD AVAILABILITY\n**Status: PLANNED / FUTURE SCOPE**\n- **Problem:** Geographic proximity is hard to visualize.\n- **How it works:** Interactive map showing banks, camps, and stock availability.\n- **Complexity:** Medium\n\n### 10. BLOOD REQUEST INTELLIGENCE\n**Status: PLANNED / FUTURE SCOPE**\n- **Problem:** Emergency requests are treated similarly to standard requests.\n- **How it works:** Urgency classification, automatic matching, duplicate detection.\n- **Complexity:** High"
+      }
+    ]
+  },
+  {
+    "topic": "6. Emergency coordination guidance",
+    "query": "What is the emergency coordination protocol and guidance for families urgently needing blood units at a hospital?",
+    "error": null,
+    "chunks": [
+      {
+        "id": "985ffd9d-b34d-4dad-9690-1df96a386306",
+        "chunk_index": 2,
+        "similarity": 0.630072224531419,
+        "heading": "SECTION 2 — PROBLEM STATEMENT",
+        "section": "SECTION 2 — PROBLEM STATEMENT",
+        "chunk_text": "## SECTION 2 — PROBLEM STATEMENT\n\n- **Difficulty Locating Blood Availability:** Patients and hospitals struggle to find current blood stock across fragmented facilities.\n- **Fragmentation of Information:** Information about blood banks is scattered and often outdated.\n- **Donor/Requester Coordination:** A lack of structured systems to safely connect requesters with willing donors.\n- **Donation Camp Coordination:** Organizers need a unified way to list and manage blood donation camps and track attendance.\n\n---"
+      },
+      {
+        "id": "fdb6a2fe-6da6-4cac-ac2b-3edbf3bb6429",
+        "chunk_index": 4,
+        "similarity": 0.624053863227188,
+        "heading": "SECTION 4 — USERS AND ROLES",
+        "section": "SECTION 4 — USERS AND ROLES",
+        "chunk_text": "## SECTION 4 — USERS AND ROLES\n\n| Role | Purpose | Dashboard | Permissions / Workflows |\n|------|---------|-----------|-------------------------|\n| **Donor** | Willingly donates blood | `/dashboard/donor` | Can pledge, respond to matches, view history. Restricted from requester actions. |\n| **Requester** | Requests blood for patients | `/dashboard/requester` | Can create blood requests and view matches. |\n| **Organizer** | Organizes blood donation camps | `/dashboard/organizer` | Can register camps, view registrations, manage camp lifecycle. |\n| **Super Admin** | System administrator | `/dashboard/super-admin` | Verifies camps, manages users, has broad system oversight. |\n\n---"
+      },
+      {
+        "id": "a3323ee9-ffc9-47f4-8585-85d9761a3d7a",
+        "chunk_index": 27,
+        "similarity": 0.62400894248953,
+        "heading": "SECTION 25A — FUTURE PRODUCT ROADMAP / PLANNED FEATURES (Part 2)",
+        "section": "SECTION 25A — FUTURE PRODUCT ROADMAP / PLANNED FEATURES",
+        "chunk_text": "## SECTION 25A — FUTURE PRODUCT ROADMAP / PLANNED FEATURES (Part 2)\n\n### 5. REAL-TIME / INTELLIGENT SHORTAGE ALERTS\n**Status: PLANNED / FUTURE SCOPE**\n- **Problem:** Shortages are only noticed when explicitly checked.\n- **How it works:** Automatically detect and alert on critical shortages (e.g., \"AB- stock is critically low in Pune\").\n- **Complexity:** Medium\n\n### 6. DONOR ENGAGEMENT / SMART NOTIFICATIONS\n**Status: PLANNED / FUTURE SCOPE**\n- **Problem:** Donors forget to donate or don't know when their blood type is needed.\n- **How it works:** Personalized notifications based on eligibility, location, and demand.\n- **Complexity:** Medium\n\n### 7. DONOR RELIABILITY / TRUST SYSTEM\n**Status: PLANNED / FUTURE SCOPE**\n- **Problem:** Users confirming matches but failing to show up.\n- **How it works:** Track attendance history, cancellation patterns, and build a trust indicator system with anti-abuse mechanisms.\n- **Complexity:** Medium\n\n### 8. SMART BLOOD-BANK DIRECTORY\n**Status: PLANNED / FUTURE SCOPE**\n- **Problem:** Directory filtering is manual.\n- **How it works:** Natural-language search (e.g., \"Find me nearby blood centres reporting O+\").\n- **Complexity:** Medium\n\n### 9. MAP-BASED BLOOD AVAILABILITY\n**Status: PLANNED / FUTURE SCOPE**\n- **Problem:** Geographic proximity is hard to visualize.\n- **How it works:** Interactive map showing banks, camps, and stock availability.\n- **Complexity:** Medium\n\n### 10. BLOOD REQUEST INTELLIGENCE\n**Status: PLANNED / FUTURE SCOPE**\n- **Problem:** Emergency requests are treated similarly to standard requests.\n- **How it works:** Urgency classification, automatic matching, duplicate detection.\n- **Complexity:** High"
+      }
+    ]
+  }
+]

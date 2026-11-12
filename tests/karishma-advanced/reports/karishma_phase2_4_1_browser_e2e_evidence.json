@@ -1,0 +1,40 @@
+{
+  "timestamp": "2026-11-02T11:16:35.267Z",
+  "browser": "Google Chrome (Host Executable)",
+  "executablePath": "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
+  "steps": {
+    "step1_homepageLoaded": true,
+    "step2_overlayOpened": true,
+    "step3_directoryQueryRendered": {
+      "lengthChars": 1805,
+      "hasHonestScope": true,
+      "hasDirectoryLink": true,
+      "status": "PASS"
+    },
+    "step4_followUpRendered": {
+      "lengthChars": 391,
+      "hasFilteredFacility": true,
+      "hasHonestCount": true,
+      "status": "PASS"
+    },
+    "step5_longResponseRendered": {
+      "lengthChars": 3179,
+      "hasColdChainTemp": true,
+      "has20PointsComplete": true,
+      "status": "PASS"
+    },
+    "step6_noEmptyNumberedEntries": "PASS (0 found)",
+    "step7_scrollingAndClipping": "PASS (0 overflow)",
+    "step8_closeReopenCycle": "PASS"
+  },
+  "consoleErrors": [],
+  "screenshots": [
+    "01_homepage_launcher.png",
+    "02_chatbot_overlay_opened.png",
+    "03_directory_response_rendered.png",
+    "04_followup_response_rendered.png",
+    "05_long_response_rendered.png",
+    "06_overlay_reopened_cycle.png"
+  ],
+  "metrics": {}
+}

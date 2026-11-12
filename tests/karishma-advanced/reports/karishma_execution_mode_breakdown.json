@@ -1,0 +1,43 @@
+{
+  "timestamp": "2026-10-31T19:26:08+05:30",
+  "configuredModel": "gemini-3.5-flash",
+  "resolvedModelUpstream": "gemini-3.6-flash",
+  "embeddingModel": "gemini-embedding-001",
+  "quotaTier": "Free Tier (20 requests per day per model)",
+  "quotaStatus": "RESOURCE_EXHAUSTED (HTTP 429)",
+  "executionModes": {
+    "REAL_GEMINI": {
+      "description": "Genuine Gemini API text generation verified against Google Generativelanguage endpoint with HTTP 200 and STOP finish reason",
+      "turnsExecuted": 6,
+      "successfulTurns": 6,
+      "failedTurns": 0,
+      "percentageOfModelCalls": 100.0,
+      "verifiedNonMock": true
+    },
+    "LIVE_TOOLS_ONLY": {
+      "description": "Live Supabase PostgreSQL read-only tool execution (blood_bank_search, blood_stock_query, match_ai_knowledge_chunks) without LLM text generation",
+      "turnsExecuted": 51,
+      "successfulTurns": 51,
+      "failedTurns": 0,
+      "percentage": 100.0
+    },
+    "SIMULATED": {
+      "description": "Deterministic failure simulation test fixtures (Category 11, timeout, max_tokens cutoff, malformed JSON, empty DB response)",
+      "turnsExecuted": 20,
+      "successfulTurns": 20,
+      "failedTurns": 0,
+      "percentage": 100.0
+    }
+  },
+  "summary": {
+    "totalEvaluatedTurnsSession": 77,
+    "genuineGeminiRequests": 6,
+    "genuineGeminiSuccesses": 6,
+    "genuineGemini429QuotaExhausted": 3,
+    "mockFallbackReportedAsGenuine": 0,
+    "hardFailures": 0,
+    "averageGeminiLatencyMs": 13476,
+    "p95GeminiLatencyMs": 17855,
+    "averageGeminiTokensPerTurn": 2154
+  }
+}

@@ -1,14 +1,55 @@
 import { Link } from 'react-router-dom';
 import { useHomeNav } from './useHomeNav';
+import { usePwaInstall } from '../../hooks/usePwaInstall';
+
+// Centralized Developer Profile Links
+const DEVELOPER_LINKS = [
+  {
+    name: 'GitHub',
+    label: 'GitHub Profile',
+    href: 'https://github.com/varesh123456789',
+    isExternal: true,
+    icon: (
+      <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true">
+        <path fillRule="evenodd" clipRule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z" />
+      </svg>
+    ),
+  },
+  {
+    name: 'LinkedIn',
+    label: 'LinkedIn Profile',
+    href: 'https://www.linkedin.com/in/vareshdongre/',
+    isExternal: true,
+    icon: (
+      <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true">
+        <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.46 10.9h2.77v8.37H6.46v-8.37M7.84 6.2a1.62 1.62 0 0 0-1.63 1.62c0 .9.73 1.63 1.63 1.63.9 0 1.63-.73 1.63-1.63A1.62 1.62 0 0 0 7.84 6.2z"/>
+      </svg>
+    ),
+  },
+  {
+    name: 'Gmail',
+    label: 'Email via Gmail',
+    href: 'https://mail.google.com/mail/?view=cm&fs=1&to=vareshdongre45@gmail.com',
+    isExternal: true,
+    icon: (
+      <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true">
+        <path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4.25-8 5-8-5V6l8 5 8-5v2.25z"/>
+      </svg>
+    ),
+  },
+];
 
 export const HomeFooter = () => {
   const { isLoggedIn, handleDashboard, handleSignOut } = useHomeNav();
+  const { isInstallable, installApp } = usePwaInstall();
 
   const scrollToAnchor = (e, id) => {
     e.preventDefault();
     const elem = document.querySelector(id);
     if (elem) {
       elem.scrollIntoView({ behavior: 'smooth' });
+    } else {
+      window.location.href = '/' + id;
     }
   };
 
@@ -152,6 +193,60 @@ export const HomeFooter = () => {
             </div>
           </div>
 
+        </div>
+
+        {/* Connect with the Developer */}
+        <div className="py-6 border-b border-[var(--border-subtle)] flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div className="flex items-center gap-2 text-center sm:text-left flex-wrap justify-center sm:justify-start">
+            <span className="text-xs font-bold uppercase tracking-wider text-[var(--text-primary)]">
+              Connect with the Developer
+            </span>
+            <span className="inline-block w-1.5 h-1.5 rounded-full bg-[var(--color-primary)] opacity-80" />
+            <span className="text-xs font-medium text-[var(--text-secondary)]">
+              Varesh Dongre
+            </span>
+          </div>
+
+          <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-3">
+            {isInstallable && (
+              <button
+                type="button"
+                onClick={installApp}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold text-white bg-[var(--color-primary)] hover:bg-[#B91C1C] transition-all shadow-xs cursor-pointer focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]/40"
+              >
+                <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden="true">
+                  <path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+                <span>Install LifeLink</span>
+              </button>
+            )}
+            {DEVELOPER_LINKS.map((link) => (
+              <a
+                key={link.name}
+                href={link.href}
+                {...(link.isExternal ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+                aria-label={link.label}
+                className="inline-flex items-center gap-2 px-3 py-1.5 rounded-md text-xs font-medium text-[var(--text-secondary)] bg-[var(--bg-surface)] hover:text-[var(--text-primary)] border border-[var(--border-subtle)] hover:border-[var(--color-primary)] transition-all duration-200 group shadow-xs focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]/40"
+              >
+                <span className="w-4 h-4 flex items-center justify-center text-[var(--text-muted)] group-hover:text-[var(--color-primary)] transition-colors">
+                  {link.icon}
+                </span>
+                <span>{link.name}</span>
+                {link.isExternal && (
+                  <svg
+                    className="w-2.5 h-2.5 text-[var(--text-muted)] opacity-60 group-hover:opacity-100 group-hover:text-[var(--color-primary)] transition-all"
+                    viewBox="0 0 12 12"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.75"
+                    aria-hidden="true"
+                  >
+                    <path d="M3.5 8.5L8.5 3.5M8.5 3.5H4.5M8.5 3.5V7.5" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                )}
+              </a>
+            ))}
+          </div>
         </div>
 
         {/* Footer Bottom Bar */}

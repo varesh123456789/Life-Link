@@ -5,7 +5,7 @@ export { Card } from './Card';
 export { Input } from './Input';
 export { Navbar } from './Navbar';
 export { Select } from './Select';
-export { ThemeToggle } from './ThemeToggle';
+export { ThemeToggle, AnimatedThemeToggler } from './ThemeToggle';
 
 // New UI/UX Components
 export { BackToTop } from './BackToTop';

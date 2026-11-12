@@ -167,7 +167,7 @@ export const ServicesTabs = () => {
   return (
     <section id="services" className="py-14 lg:py-24 bg-[var(--bg-canvas)]" aria-label="Services">
       <div className="max-w-[80rem] mx-auto px-6 sm:px-8 lg:px-12">
-        
+
         <header className="mb-12 lg:mb-16">
           <div className="flex flex-col md:flex-row md:items-baseline md:justify-between gap-6">
             <h2 className="text-[clamp(2.25rem,4vw,3.5rem)] font-extrabold text-[var(--text-primary)] tracking-tight leading-[1]" style={{ fontFamily: 'var(--font-display)' }}>
@@ -197,11 +197,10 @@ export const ServicesTabs = () => {
                   tabIndex={isActive ? 0 : -1}
                   onClick={() => handleTabChange(tab.id)}
                   onKeyDown={handleKeyDown}
-                  className={`group flex items-center justify-between text-left w-full p-4 rounded-xl transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] focus-visible:ring-offset-2 shrink-0 ${
-                    isActive
+                  className={`group flex items-center justify-between text-left w-full p-4 rounded-xl transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] focus-visible:ring-offset-2 shrink-0 ${isActive
                       ? 'bg-[var(--bg-surface)] shadow-sm'
                       : 'bg-transparent hover:bg-[var(--bg-surface-secondary)]/50 text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
-                  }`}
+                    }`}
                   style={{ transition: reducedMotion ? 'none' : 'background-color 200ms ease, transform 150ms ease' }}
                 >
                   <div className="flex items-center gap-4">

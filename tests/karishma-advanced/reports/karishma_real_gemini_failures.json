@@ -1,0 +1,21 @@
+[
+  {
+    "failureType": "UPSTREAM_QUOTA_EXHAUSTED",
+    "errorCategory": "RESOURCE_EXHAUSTED",
+    "httpStatus": 429,
+    "quotaMetric": "generativelanguage.googleapis.com/generate_content_free_tier_requests",
+    "quotaId": "GenerateRequestsPerDayPerProjectPerModel-FreeTier",
+    "quotaLimit": "20 requests per day",
+    "configuredModel": "gemini-3.5-flash",
+    "resolvedModel": "gemini-3.6-flash",
+    "affectedTurns": [
+      "CAT04_SEQ_A (Turn 5)",
+      "CAT04_SEQ_A (Turn 6)",
+      "CAT04_SEQ_A (Turn 7)"
+    ],
+    "rootCause": "The Google Gemini API key configured in .env is operating on the Google AI Studio Free Tier, which enforces a strict hard cap of 20 generateContent requests per day per model. After 6 successful genuine Gemini calls (pre-flight test, RAG embedding, RAG generation, and turns 1, 2, and 4 of CAT04_SEQ_A), Google API returned HTTP 429 with retry delay of 61,416 seconds (~17 hours). Per user instruction Section 1 and Section 6, execution was immediately halted to prevent mock responses from contaminating genuine Gemini results.",
+    "recommendation": "To run the full 262-scenario test suite with real Gemini, attach a billing account to the Google Cloud / AI Studio project to enable Pay-As-You-Go standard tier (which raises the quota from 20 requests/day to 1,000 requests/minute). Alternatively, resume testing after the 17-hour quota reset.",
+    "hardFailViolations": [],
+    "securityViolations": []
+  }
+]

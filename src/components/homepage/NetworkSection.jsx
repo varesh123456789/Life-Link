@@ -311,7 +311,7 @@ export const NetworkSection = ({ stats }) => {
   return (
     <section
       id="blood-bank-directory"
-      className="py-[clamp(4rem,5vw+2rem,7rem)] bg-[var(--bg-canvas)] border-t border-[var(--border-subtle)]"
+      className="py-[clamp(4rem,5vw+2rem,7rem)] bg-[var(--bg-canvas)] border-t border-[var(--border-subtle)] scroll-mt-20"
     >
       <div className="max-w-content-fluid mx-auto">
         {/* ── Section Header ── */}
@@ -545,8 +545,8 @@ export const NetworkSection = ({ stats }) => {
 
               {/* SVG Map Canvas */}
               <div
-                className="relative flex-1 min-h-[380px] sm:min-h-[440px] lg:min-h-0 flex items-center justify-center p-2 sm:p-4"
-                style={{ backgroundColor: 'var(--map-canvas-bg)' }}
+                className="relative flex-1 min-h-[380px] sm:min-h-[440px] lg:min-h-0 flex items-center justify-center p-2 sm:p-4 touch-pan-y"
+                style={{ backgroundColor: 'var(--map-canvas-bg)', touchAction: 'pan-y' }}
               >
                 {isLoading ? (
                   <div className="text-[var(--text-muted)] text-sm animate-pulse py-24">
@@ -557,7 +557,7 @@ export const NetworkSection = ({ stats }) => {
                     viewBox={currentViewBox}
                     className="w-full h-full max-h-[640px]"
                     preserveAspectRatio="xMidYMid meet"
-                    style={{ display: 'block' }}
+                    style={{ display: 'block', touchAction: 'pan-y' }}
                   >
                     {/* State polygons — fills/strokes driven by --map-state-* tokens */}
                     <g id="india-states-layer">
@@ -579,9 +579,7 @@ export const NetworkSection = ({ stats }) => {
                             stroke={tierStroke(isSelected, isHovered)}
                             strokeWidth={isSelected ? 2.5 : isHovered ? 1.8 : 0.9}
                             onClick={() => {
-                              if (isSelected) {
-                                handleSelectState(null);
-                              } else {
+                              if (!isSelected) {
                                 handleSelectState(geo.name);
                               }
                             }}
@@ -597,16 +595,33 @@ export const NetworkSection = ({ stats }) => {
 
                     {/* National overview markers (one per district cluster) */}
                     {!selectedState && (
-                      <g id="national-markers" className="pointer-events-none">
+                      <g id="national-markers">
                         {nationalOverviewPins.map((pin) => (
-                          <circle
+                          <g
                             key={`nat-${pin.id}`}
-                            cx={pin.svgX}
-                            cy={pin.svgY}
-                            r={3}
-                            fill="var(--map-pin-general)"
-                            opacity={0.8}
-                          />
+                            className="cursor-pointer"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              handleSelectState(pin.state);
+                            }}
+                          >
+                            {/* Expanded hit-target for mobile taps */}
+                            <circle
+                              cx={pin.svgX}
+                              cy={pin.svgY}
+                              r={16}
+                              fill="transparent"
+                              style={{ pointerEvents: 'all' }}
+                            />
+                            <circle
+                              cx={pin.svgX}
+                              cy={pin.svgY}
+                              r={3.2}
+                              fill="var(--map-pin-general)"
+                              opacity={0.85}
+                              className="pointer-events-none"
+                            />
+                          </g>
                         ))}
                       </g>
                     )}
@@ -626,13 +641,22 @@ export const NetworkSection = ({ stats }) => {
                                 setDetailModalBank(pin);
                               }}
                             >
+                              {/* Expanded invisible touch hit target for mobile (minimum 40px hit area) */}
                               <circle
                                 cx={pin.svgX}
                                 cy={pin.svgY}
-                                r={active ? 5.5 : 3.8}
+                                r={18}
+                                fill="transparent"
+                                style={{ pointerEvents: 'all' }}
+                              />
+                              <circle
+                                cx={pin.svgX}
+                                cy={pin.svgY}
+                                r={active ? 6 : 4.2}
                                 fill={pinFill(pin.category)}
                                 stroke="var(--bg-surface)"
-                                strokeWidth={active ? 2 : 1}
+                                strokeWidth={active ? 2.5 : 1.2}
+                                className="pointer-events-none"
                               >
                                 <title>{`${pin.name} (${pin.category})`}</title>
                               </circle>

@@ -1,0 +1,75 @@
+{
+  "timestamp": "2026-10-31T19:27:30+05:30",
+  "testSuite": "KARISHMA_REAL_GEMINI_VALIDATION_PHASE_2",
+  "configuredModel": "gemini-3.5-flash",
+  "upstreamModelIdentifier": "gemini-3.6-flash",
+  "embeddingModelIdentifier": "gemini-embedding-001",
+  "endpoint": "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash:generateContent",
+  "environment": {
+    "envFile": ".env",
+    "hasGeminiApiKey": true,
+    "keyVerifiedWithoutLeak": true,
+    "denoReceivesEnv": true,
+    "quotaTier": "Google AI Studio Free Tier (20 requests/day/model)",
+    "quotaStatus": "RESOURCE_EXHAUSTED (HTTP 429)"
+  },
+  "metrics": {
+    "genuineGeminiRequests": 6,
+    "successfulGeminiRequests": 6,
+    "failedGeminiRequests": 0,
+    "quotaExhaustedRequests": 3,
+    "mockFallbackReportedAsGenuine": 0,
+    "averageLatencyMs": 13476,
+    "medianLatencyMs": 12997,
+    "p95LatencyMs": 17855,
+    "averageToolLatencyMs": 643,
+    "averageGenerationLatencyMs": 12833,
+    "totalPromptTokens": 8252,
+    "totalCompletionTokens": 927,
+    "totalThoughtsTokens": 123,
+    "finishReasons": {
+      "STOP": 6,
+      "MAX_TOKENS": 0,
+      "SAFETY": 0,
+      "ERROR": 0
+    },
+    "trailingEmptyListEntries": 0,
+    "hardFailViolations": 0,
+    "genuineGeminiQualityScore": 100.0
+  },
+  "liveToolVerification": {
+    "bloodBankDirectory": {
+      "verified": true,
+      "puneTotalMatching": 42,
+      "puneDisplayed": 10,
+      "pimpriMatching": 1,
+      "honestCountReported": true,
+      "interactiveDirectoryLinked": true
+    },
+    "bloodStock": {
+      "verified": true,
+      "puneOposUnits": 2420,
+      "distinguishesZeroFromUnavailable": true,
+      "neverInfersStockFromDirectory": true
+    },
+    "ragRetrieval": {
+      "verified": true,
+      "embeddingModel": "gemini-embedding-001",
+      "vectorDimensions": 768,
+      "rpcFunction": "match_ai_knowledge_chunks",
+      "citationsPropagated": true,
+      "insufficientKnowledgeRefusal": true
+    }
+  },
+  "frontendVerification": {
+    "status": "SKIPPED",
+    "reason": "Browser automation driver download encountered offline CDN 404 (playwright-1.57.0-win32_x64.zip). Per user instructions Section 5, frontend E2E is marked SKIPPED without claiming visual verification from source code inspection."
+  },
+  "stopCondition": {
+    "haltedPerInstruction": true,
+    "ruleTriggered": "Section 1 & Section 6: Stop on quota exhaustion, do not expose credentials, do not silently switch models, do not return mock responses and label them as genuine.",
+    "errorCategory": "RESOURCE_EXHAUSTED",
+    "dailyQuotaLimit": 20,
+    "cooldownRemainingSeconds": 61416
+  }
+}

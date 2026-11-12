@@ -1,6 +1,7 @@
 import { useState, useEffect, useMemo, useCallback } from 'react';
 import { supabase } from '../lib/supabaseClient';
 import { Navbar } from '../components/common/Navbar';
+import { HomeFooter } from '../components/homepage/HomeFooter';
 import { useTheme } from '../context/ThemeContext';
 
 // ─── Constants ────────────────────────────────────────────────────────────────
@@ -565,9 +566,9 @@ export const BloodBankDirectoryPage = () => {
             padding: '14px 24px',
           }}
         >
-          {/* Row 1: Search (flex 1) + State (flex 0 ~28%) */}
-          <div style={{ display: 'flex', gap: '8px', marginBottom: '8px' }}>
-            <div style={{ position: 'relative', flex: 1 }}>
+          {/* Row 1: Search + State */}
+          <div className="flex flex-col sm:flex-row gap-2 mb-2">
+            <div className="relative flex-1">
               <input
                 type="text"
                 placeholder="Search blood bank, hospital, city or pincode..."
@@ -590,25 +591,27 @@ export const BloodBankDirectoryPage = () => {
             <select
               value={selectedState}
               onChange={e => handleStateChange(e.target.value)}
-              style={{ ...inputStyle, flex: '0 0 28%', cursor: 'pointer' }}
+              style={{ ...inputStyle, width: 'auto', minWidth: '220px', flex: '0 0 28%', cursor: 'pointer' }}
+              className="w-full sm:w-auto"
             >
               <option value="">All States & UTs</option>
               {availableStates.map(s => <option key={s} value={s}>{s}</option>)}
             </select>
           </div>
 
-          {/* Row 2: City (flex 1) + Category (flex 0 ~28%) + Reset */}
-          <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
+          {/* Row 2: City + Category + Reset */}
+          <div className="flex flex-col sm:flex-row gap-2 items-stretch sm:items-center">
             <select
               value={selectedCity}
               disabled={!selectedState}
               onChange={e => { setSelectedCity(e.target.value); setCurrentPage(1); }}
               style={{
                 ...inputStyle,
-                flex: 1,
+                flex: '1 1 auto',
                 cursor: selectedState ? 'pointer' : 'not-allowed',
                 opacity: selectedState ? 1 : 0.45,
               }}
+              className="w-full sm:w-auto"
             >
               <option value="">
                 {selectedState ? `All cities in ${selectedState}` : 'Select a State first'}
@@ -619,7 +622,8 @@ export const BloodBankDirectoryPage = () => {
             <select
               value={selectedCategory}
               onChange={e => { setSelectedCategory(e.target.value); setCurrentPage(1); }}
-              style={{ ...inputStyle, flex: '0 0 28%', cursor: 'pointer' }}
+              style={{ ...inputStyle, width: 'auto', minWidth: '200px', flex: '0 0 28%', cursor: 'pointer' }}
+              className="w-full sm:w-auto"
             >
               <option value="All">All Types</option>
               <option value="Government">Government</option>
@@ -635,7 +639,8 @@ export const BloodBankDirectoryPage = () => {
                 fontSize: '13px',
                 color: colors.brand,
                 background: 'none',
-                border: 'none',
+                border: `1px solid ${colors.border}`,
+                borderRadius: '4px',
                 cursor: 'pointer',
                 fontWeight: '600',
                 whiteSpace: 'nowrap',
@@ -670,11 +675,11 @@ export const BloodBankDirectoryPage = () => {
           </div>
         )}
 
-        {/* ── Column header row ────────────────────────────────────────────────── */}
+        {/* ── Column header row (Desktop only) ────────────────────────────────── */}
         {!loading && !loadError && (
           <div
+            className="hidden md:grid"
             style={{
-              display: 'grid',
               gridTemplateColumns: '2.6fr 1.1fr 1.6fr 0.9fr 0.6fr',
               padding: '7px 24px',
               borderBottom: `1px solid ${colors.border}`,
@@ -750,153 +755,256 @@ export const BloodBankDirectoryPage = () => {
                 const isLastRow   = idx === paginated.length - 1;
 
                 return (
-                  <div
-                    key={bank.id}
-                    style={{
-                      display: 'grid',
-                      gridTemplateColumns: '2.6fr 1.1fr 1.6fr 0.9fr 0.6fr',
-                      borderBottom: isLastRow ? 'none' : `1px solid ${colors.borderSubtle}`,
-                      padding: '18px 24px',
-                      transition: 'background 0.12s',
-                      cursor: 'default',
-                    }}
-                    onMouseEnter={e => e.currentTarget.style.backgroundColor = colors.rowHover}
-                    onMouseLeave={e => e.currentTarget.style.backgroundColor = 'transparent'}
-                  >
-                    {/* ── Col 1: Bank / Address ──────────────────────────── */}
-                    <div style={{ paddingRight: 20 }}>
-                      <p
-                        style={{
-                          fontWeight: 700,
-                          fontSize: 15,
-                          color: colors.textPrimary,
-                          marginBottom: 3,
-                          lineHeight: 1.3,
-                        }}
+                  <div key={bank.id}>
+                    {/* ── Mobile Card View (< 768px) ── */}
+                    <div
+                      className="block md:hidden border-b p-4 space-y-3"
+                      style={{ borderBottomColor: colors.borderSubtle }}
+                    >
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="flex-1">
+                          <div className="flex items-center gap-2 mb-1 flex-wrap">
+                            <span
+                              style={{
+                                fontSize: 10,
+                                fontWeight: 700,
+                                fontFamily: 'monospace',
+                                letterSpacing: '0.06em',
+                                color: colors.textMuted,
+                                border: `1px solid ${colors.border}`,
+                                padding: '1px 5px',
+                              }}
+                            >
+                              [{catLabel}]
+                            </span>
+                            {bank.phone && bank.phone !== '-' && (
+                              <a
+                                href={`tel:${bank.phone}`}
+                                style={{ fontSize: 12, color: colors.brand, fontWeight: 600 }}
+                              >
+                                Phone: {bank.phone}
+                              </a>
+                            )}
+                          </div>
+                          <h3 style={{ fontWeight: 700, fontSize: 15, color: colors.textPrimary, lineHeight: 1.3 }}>
+                            {cleanName}
+                          </h3>
+                          {(cityDisplay || bank.state) && (
+                            <p style={{ fontSize: 12, color: colors.textSecondary, marginTop: 2 }}>
+                              {[cityDisplay, bank.state].filter(Boolean).join(', ')}
+                            </p>
+                          )}
+                          {address && (
+                            <p style={{ fontSize: 11, color: colors.textMuted, marginTop: 2, lineHeight: 1.4 }}>
+                              {address}
+                            </p>
+                          )}
+                        </div>
+                      </div>
+
+                      <div
+                        className="flex items-center justify-between pt-2 border-t gap-2"
+                        style={{ borderTopColor: colors.borderSubtle }}
                       >
-                        {cleanName}
-                      </p>
-                      {address && (
-                        <p
+                        <div className="flex-1">
+                          {stockLoading && !stock ? (
+                            <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                              <div
+                                style={{
+                                  width: 10, height: 10, borderRadius: '50%',
+                                  border: `2px solid ${colors.border}`, borderTopColor: colors.brand,
+                                  animation: 'spin 0.8s linear infinite'
+                                }}
+                              />
+                              <span style={{ fontSize: 11, fontWeight: 700, color: colors.textMuted }}>
+                                CHECKING UNITS...
+                              </span>
+                            </div>
+                          ) : hasStock ? (
+                            <div>
+                              <span style={{ fontSize: 12, fontWeight: 700, color: '#4ADE80' }}>
+                                ● {stock.total} units available
+                              </span>
+                              {stock?.lastUpdated && (
+                                <p style={{ fontSize: 10, color: colors.textMuted }}>
+                                  Updated {new Date(stock.lastUpdated).toLocaleDateString('en-IN', { day:'2-digit', month:'short', year:'numeric' })}
+                                </p>
+                              )}
+                            </div>
+                          ) : (
+                            <span style={{ fontSize: 11, color: colors.textMuted }}>
+                              No current stock data
+                            </span>
+                          )}
+                        </div>
+
+                        <button
+                          onClick={() => setActiveModal(bank)}
                           style={{
-                            fontSize: 12,
-                            color: colors.textSecondary,
-                            lineHeight: 1.5,
-                            marginBottom: 6,
-                          }}
-                        >
-                          {address}
-                        </p>
-                      )}
-                      <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '8px' }}>
-                        <span
-                          style={{
-                            fontSize: 10,
-                            fontWeight: 700,
-                            fontFamily: 'monospace',
-                            letterSpacing: '0.06em',
-                            color: colors.textMuted,
+                            backgroundColor: colors.surfaceSecondary,
                             border: `1px solid ${colors.border}`,
-                            padding: '1px 5px',
+                            borderRadius: '6px',
+                            color: colors.brand,
+                            padding: '6px 12px',
+                            fontSize: 12,
+                            fontWeight: 700,
+                            cursor: 'pointer',
+                            whiteSpace: 'nowrap',
                           }}
                         >
-                          [{catLabel}]
-                        </span>
-                        {bank.phone && bank.phone !== '-' && (
-                          <span style={{ fontSize: 12, color: colors.textSecondary }}>
-                            Phone: {bank.phone}
-                          </span>
-                        )}
+                          VIEW UNITS →
+                        </button>
                       </div>
                     </div>
 
-                    {/* ── Col 2: Location ────────────────────────────────── */}
-                    <div style={{ paddingLeft: 16 }}>
-                      {cityDisplay && (
-                        <p style={{ fontWeight: 600, fontSize: 14, color: colors.textPrimary, marginBottom: 2 }}>
-                          {cityDisplay}
+                    {/* ── Desktop Row View (>= 768px) ── */}
+                    <div
+                      className="hidden md:grid"
+                      style={{
+                        gridTemplateColumns: '2.6fr 1.1fr 1.6fr 0.9fr 0.6fr',
+                        borderBottom: isLastRow ? 'none' : `1px solid ${colors.borderSubtle}`,
+                        padding: '18px 24px',
+                        transition: 'background 0.12s',
+                        cursor: 'default',
+                      }}
+                      onMouseEnter={e => e.currentTarget.style.backgroundColor = colors.rowHover}
+                      onMouseLeave={e => e.currentTarget.style.backgroundColor = 'transparent'}
+                    >
+                      {/* ── Col 1: Bank / Address ──────────────────────────── */}
+                      <div style={{ paddingRight: 20 }}>
+                        <p
+                          style={{
+                            fontWeight: 700,
+                            fontSize: 15,
+                            color: colors.textPrimary,
+                            marginBottom: 3,
+                            lineHeight: 1.3,
+                          }}
+                        >
+                          {cleanName}
                         </p>
-                      )}
-                      {bank.state && (
-                        <p style={{ fontSize: 12, color: colors.textSecondary }}>
-                          {bank.state}
-                        </p>
-                      )}
-                    </div>
+                        {address && (
+                          <p
+                            style={{
+                              fontSize: 12,
+                              color: colors.textSecondary,
+                              lineHeight: 1.5,
+                              marginBottom: 6,
+                            }}
+                          >
+                            {address}
+                          </p>
+                        )}
+                        <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '8px' }}>
+                          <span
+                            style={{
+                              fontSize: 10,
+                              fontWeight: 700,
+                              fontFamily: 'monospace',
+                              letterSpacing: '0.06em',
+                              color: colors.textMuted,
+                              border: `1px solid ${colors.border}`,
+                              padding: '1px 5px',
+                            }}
+                          >
+                            [{catLabel}]
+                          </span>
+                          {bank.phone && bank.phone !== '-' && (
+                            <span style={{ fontSize: 12, color: colors.textSecondary }}>
+                              Phone: {bank.phone}
+                            </span>
+                          )}
+                        </div>
+                      </div>
 
-                    {/* ── Col 3: Availability ────────────────────────────── */}
-                    <div style={{ paddingLeft: 16 }}>
-                      {stockLoading ? (
-                        <>
-                          <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 4 }}>
-                            <div
-                              style={{
-                                width: 12, height: 12, borderRadius: '50%',
-                                border: `2px solid ${colors.border}`, borderTopColor: colors.brand,
-                                animation: 'spin 0.8s linear infinite'
-                              }}
-                            />
-                            <p style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.08em', color: colors.textMuted }}>
-                              CHECKING STOCK...
-                            </p>
-                          </div>
-                          <p style={{ fontSize: 12, color: colors.textMuted }}>
-                            Retrieving live data
+                      {/* ── Col 2: Location ────────────────────────────────── */}
+                      <div style={{ paddingLeft: 16 }}>
+                        {cityDisplay && (
+                          <p style={{ fontWeight: 600, fontSize: 14, color: colors.textPrimary, marginBottom: 2 }}>
+                            {cityDisplay}
                           </p>
-                        </>
-                      ) : hasStock ? (
-                        <>
-                          <p style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.08em', color: '#4ADE80', marginBottom: 3 }}>
-                            STOCK AVAILABLE
-                          </p>
+                        )}
+                        {bank.state && (
                           <p style={{ fontSize: 12, color: colors.textSecondary }}>
-                            {stock.total} units available
+                            {bank.state}
                           </p>
-                        </>
-                      ) : (
-                        <>
-                          <p style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.08em', color: colors.textMuted, marginBottom: 3 }}>
-                            NO CURRENT STOCK DATA
-                          </p>
+                        )}
+                      </div>
+
+                      {/* ── Col 3: Availability ────────────────────────────── */}
+                      <div style={{ paddingLeft: 16 }}>
+                        {stockLoading && !stock ? (
+                          <>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 4 }}>
+                              <div
+                                style={{
+                                  width: 12, height: 12, borderRadius: '50%',
+                                  border: `2px solid ${colors.border}`, borderTopColor: colors.brand,
+                                  animation: 'spin 0.8s linear infinite'
+                                }}
+                              />
+                              <p style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.08em', color: colors.textMuted }}>
+                                CHECKING UNITS...
+                              </p>
+                            </div>
+                            <p style={{ fontSize: 12, color: colors.textMuted }}>
+                              Retrieving live data
+                            </p>
+                          </>
+                        ) : hasStock ? (
+                          <>
+                            <p style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.08em', color: '#4ADE80', marginBottom: 3 }}>
+                              STOCK AVAILABLE
+                            </p>
+                            <p style={{ fontSize: 12, color: colors.textSecondary }}>
+                              {stock.total} units available
+                            </p>
+                          </>
+                        ) : (
+                          <>
+                            <p style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.08em', color: colors.textMuted, marginBottom: 3 }}>
+                              NO CURRENT STOCK DATA
+                            </p>
+                            <p style={{ fontSize: 12, color: colors.textMuted }}>
+                              No current availability reported.
+                            </p>
+                          </>
+                        )}
+                      </div>
+
+                      {/* ── Col 4: Updated ─────────────────────────────────── */}
+                      <div style={{ paddingLeft: 16 }}>
+                        <p style={{ fontSize: 12, color: colors.textSecondary, marginBottom: 2 }}>Updated</p>
+                        {stockLoading && !stock ? (
+                          <p style={{ fontSize: 12, color: colors.textMuted }}>...</p>
+                        ) : stock?.lastUpdated ? (
                           <p style={{ fontSize: 12, color: colors.textMuted }}>
-                            No current availability reported.
+                            {new Date(stock.lastUpdated).toLocaleDateString('en-IN', { day:'2-digit', month:'short', year:'numeric' })}
                           </p>
-                        </>
-                      )}
-                    </div>
+                        ) : (
+                          <p style={{ fontSize: 12, color: colors.textMuted }}>Not reported</p>
+                        )}
+                      </div>
 
-                    {/* ── Col 4: Updated ─────────────────────────────────── */}
-                    <div style={{ paddingLeft: 16 }}>
-                      <p style={{ fontSize: 12, color: colors.textSecondary, marginBottom: 2 }}>Updated</p>
-                      {stockLoading ? (
-                        <p style={{ fontSize: 12, color: colors.textMuted }}>...</p>
-                      ) : stock?.lastUpdated ? (
-                        <p style={{ fontSize: 12, color: colors.textMuted }}>
-                          {new Date(stock.lastUpdated).toLocaleDateString('en-IN', { day:'2-digit', month:'short', year:'numeric' })}
-                        </p>
-                      ) : (
-                        <p style={{ fontSize: 12, color: colors.textMuted }}>Not reported</p>
-                      )}
-                    </div>
-
-                    {/* ── Col 5: Action ──────────────────────────────────── */}
-                    <div style={{ paddingLeft: 16, textAlign: 'right' }}>
-                      <button
-                        onClick={() => setActiveModal(bank)}
-                        style={{
-                          background: 'none',
-                          border: 'none',
-                          cursor: 'pointer',
-                          fontSize: 12,
-                          fontWeight: 700,
-                          letterSpacing: '0.06em',
-                          color: colors.brand,
-                          padding: 0,
-                          lineHeight: 1.4,
-                        }}
-                      >
-                        VIEW STOCK<br />→
-                      </button>
+                      {/* ── Col 5: Action ──────────────────────────────────── */}
+                      <div style={{ paddingLeft: 16, textAlign: 'right' }}>
+                        <button
+                          onClick={() => setActiveModal(bank)}
+                          style={{
+                            background: 'none',
+                            border: 'none',
+                            cursor: 'pointer',
+                            fontSize: 12,
+                            fontWeight: 700,
+                            letterSpacing: '0.06em',
+                            color: colors.brand,
+                            padding: 0,
+                            lineHeight: 1.4,
+                          }}
+                        >
+                          VIEW UNITS<br />→
+                        </button>
+                      </div>
                     </div>
                   </div>
                 );
@@ -970,6 +1078,9 @@ export const BloodBankDirectoryPage = () => {
           </>
         )}
       </main>
+
+      {/* ── Page Footer with Developer Attribution ────────────────────────── */}
+      <HomeFooter />
 
       {/* ── Stock Modal ─────────────────────────────────────────────────────────── */}
       {activeModal && (

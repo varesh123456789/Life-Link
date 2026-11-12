@@ -2,6 +2,7 @@ import { useState, useEffect, useMemo } from 'react';
 import { supabase } from '../lib/supabaseClient';
 import { useAuth } from '../context/AuthContext';
 import { Navbar } from '../components/common/Navbar';
+import { HomeFooter } from '../components/homepage/HomeFooter';
 import { Spinner } from '../components/common/Spinner';
 import { Input } from '../components/common/Input';
 import { Select } from '../components/common/Select';
@@ -304,9 +305,8 @@ export const BloodCampsPage = () => {
         </div>
       )}
 
-      <footer className="py-8 text-center text-xs text-[var(--text-muted)] border-t border-[var(--border-subtle)] bg-[var(--bg-canvas)]">
-        {new Date().getFullYear()} LifeLink. National Emergency Blood Donation Network.
-      </footer>
+      {/* Full Footer with Developer Attribution */}
+      <HomeFooter />
     </div>
   );
 };

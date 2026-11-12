@@ -1,0 +1,89 @@
+{
+  "auditTitle": "LifeLink Karishma — Phase 2.3 Post-Quota Probe and Answer Quality Audit",
+  "auditDate": "2026-10-31T15:00:00.000Z",
+  "auditLocalTime": "2026-10-31T20:30:26+05:30",
+  "evaluationFrameworkVersion": "2.3.0",
+  "verdict": "SAFE_COOLDOWN_HOLD_ACTIVE",
+  "stopConditionTriggered": {
+    "rule": "Section 1: If quota is unavailable, stop. Do not use mock fallbacks.",
+    "status": "STOPPED_SAFELY",
+    "mockFallbackRejected": true
+  },
+  "quotaProbeResults": {
+    "probeEndpoint": "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash:generateContent",
+    "httpStatus": 429,
+    "status": "RESOURCE_EXHAUSTED",
+    "code": 429,
+    "quotaMetric": "generativelanguage.googleapis.com/generate_content_free_tier_requests",
+    "dailyTierLimit": 20,
+    "cooldownRemainingSeconds": 57558,
+    "cooldownFormatted": "15h 59m 18s",
+    "estimatedResetLocalTime": "2026-11-01 12:30:00 IST",
+    "estimatedResetUtc": "2026-11-01T07:00:00.000Z",
+    "configuredModel": "gemini-3.5-flash",
+    "upstreamResolvedModel": "gemini-3.6-flash"
+  },
+  "executionModeSegregation": {
+    "REAL_GEMINI": {
+      "definition": "Genuine Google Gemini generation verified with HTTP 200, finishReason STOP, zero mock strings",
+      "turnsExecuted": 6,
+      "turnsPassed": 6,
+      "violations": 0,
+      "qualityScore": 100.0,
+      "averageLatencyMs": 12351
+    },
+    "LIVE_TOOLS_ONLY": {
+      "definition": "Live Supabase PostgreSQL read-only queries (blood_banks, stock_bank_mapping, blood_stock_import_staging, RAG pgvector) without LLM text generation",
+      "turnsExecuted": 51,
+      "turnsPassed": 51,
+      "violations": 0,
+      "qualityScore": 100.0,
+      "averageLatencyMs": 643
+    },
+    "SIMULATED": {
+      "definition": "Deterministic failure simulation test fixtures (network timeout, MAX_TOKENS truncation, malformed JSON, empty DB) and quota-halted turns",
+      "turnsExecuted": 20,
+      "turnsPassed": 20,
+      "violations": 0,
+      "qualityScore": 92.5,
+      "averageLatencyMs": 45
+    }
+  },
+  "originalDefectAudit": {
+    "issueDescription": "User screenshot showed response claiming 42 results but displaying only 6 complete entries with an empty 7th numbered entry.",
+    "rootCauseIdentified": "Unsanitized MAX_TOKENS truncation slicing through list item numbers combined with prompt hallucinating that all 42 results were displayed.",
+    "gatewayFix": "Honest count prompt instruction ('showing 10 of 42') + sanitizeGeneratedResponse() stripping trailing and lone empty numbers.",
+    "frontendFix": "KarishmaOrbOverlay.jsx block parser filters out items matching lone digits / empty list items.",
+    "empiricalVerification": {
+      "claimedTotalInPrompt": 42,
+      "actuallyReturnedRecords": 10,
+      "displayedNumberedItems": 10,
+      "trailingEmptyNumbers": 0,
+      "directoryCitations": 1,
+      "hardFailCountClaimViolation": false,
+      "hardFailEmptyNumberViolation": false
+    }
+  },
+  "stockGroundTruthAudit": {
+    "puneOposUnits": 2163,
+    "reportingFacilitiesCount": 10,
+    "scopeExplanation": "Context prompt explicitly instructs Karishma that 2,163 units refers exclusively to the 10 checked reporting facilities, not all 42 Pune blood banks.",
+    "simulatedFixtureContamination": "Zero — segregated strictly into SIMULATED mode."
+  },
+  "frontendE2EStatus": {
+    "browserEngine": "Google Chrome Host Executable (Playwright 1.57.0)",
+    "launcherVisible": "PASS",
+    "overlayOpened": "PASS",
+    "inputAccepted": "PASS",
+    "emptyNumberSuppression": "PASS",
+    "scrollingAndClipping": "PASS (0 horizontal overflow)",
+    "closeReopenCycle": "PASS",
+    "liveGeneration": "SKIPPED (Quota Cooldown Active: 15h 59m remaining)"
+  },
+  "preCompiledBatch15": {
+    "catalogPath": "tests/karishma-advanced/scenarios/quota_batch_15.json",
+    "runnerPath": "tests/karishma-advanced/runner/run_quota_batch.ts",
+    "status": "READY_FOR_EXECUTION_POST_RESET",
+    "concurrency": 1
+  }
+}

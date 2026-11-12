@@ -1,0 +1,9 @@
+{
+  "avgLatencyMs": 302,
+  "medianLatencyMs": 175,
+  "p95LatencyMs": 823,
+  "avgToolLatencyMs": 194,
+  "avgGenLatencyMs": 109,
+  "maxTokensCount": 1,
+  "emptyResponseCount": 0
+}

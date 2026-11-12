@@ -41,6 +41,8 @@ export const HomeNav = () => {
     const targetElement = document.querySelector(href);
     if (targetElement) {
       targetElement.scrollIntoView({ behavior: 'smooth' });
+    } else {
+      window.location.href = '/' + href;
     }
   };
 
@@ -94,8 +96,6 @@ export const HomeNav = () => {
 
           {/* Desktop Auth CTAs & Theme Toggle */}
           <div className="hidden md:flex items-center space-x-3">
-            <ThemeToggle />
-
             {isLoggedIn ? (
               <div className="flex items-center space-x-3">
                 {userProfile?.name && (
@@ -110,6 +110,7 @@ export const HomeNav = () => {
                 >
                   Dashboard
                 </button>
+                <ThemeToggle />
                 <button
                   type="button"
                   onClick={handleSignOut}
@@ -119,7 +120,8 @@ export const HomeNav = () => {
                 </button>
               </div>
             ) : (
-              <>
+              <div className="flex items-center space-x-3">
+                <ThemeToggle />
                 <Link
                   to="/login"
                   className="px-3.5 py-2 text-xs lg:text-sm font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-secondary)] rounded-md transition-colors focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]"
@@ -132,7 +134,7 @@ export const HomeNav = () => {
                 >
                   Register
                 </Link>
-              </>
+              </div>
             )}
           </div>
 

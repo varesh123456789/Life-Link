@@ -70,13 +70,13 @@ export const Navbar = () => {
               </>
             ) : (
               <div className="flex items-center space-x-2">
-                <Link to="/login">
-                  <Button variant="ghost" size="sm" className="text-xs">
+                <Link to="/login" className="focus:outline-none">
+                  <Button variant="ghost" size="sm" className="text-xs min-h-[36px] px-3.5">
                     Login
                   </Button>
                 </Link>
-                <Link to="/register">
-                  <Button variant="primary" size="sm" className="text-xs shadow-none">
+                <Link to="/register" className="focus:outline-none">
+                  <Button variant="primary" size="sm" className="text-xs min-h-[36px] px-3.5 shadow-none">
                     Register
                   </Button>
                 </Link>

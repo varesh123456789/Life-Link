@@ -74,7 +74,7 @@ export const Input = ({
           <button
             type="button"
             onClick={() => setShowPassword(!showPassword)}
-            className="absolute right-3 top-1/2 -translate-y-1/2 text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors focus:outline-none focus:text-[var(--color-primary)]"
+            className="absolute right-1 top-1/2 -translate-y-1/2 min-w-[44px] min-h-[44px] flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors focus:outline-none focus:text-[var(--color-primary)] cursor-pointer"
             aria-label={showPassword ? 'Hide password' : 'Show password'}
             tabIndex={0}
           >
