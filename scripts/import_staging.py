@@ -336,8 +336,20 @@ class SupabaseBufferClient:
                     recovered = self._wait_for_inflight_promotion(min_expected_rows)
                     if recovered is not None:
                         return recovered
-                elif r.status_code in (400, 403, 500):
+                elif r.status_code in (400, 403):
                     # Promotion rejection or permission error
+                    raise RuntimeError(f"Promotion RPC failed ({r.status_code}): {r.text}")
+                elif r.status_code == 500:
+                    # 55P03 = lock_timeout while a concurrent query/session held a lock.
+                    # Wait briefly and retry unless this is the final attempt.
+                    if "55P03" in r.text and attempt < MAX_RETRIES:
+                        print(
+                            f"  WARNING: Promotion RPC attempt {attempt} hit lock timeout (55P03). "
+                            f"Waiting 15s before retry...",
+                            file=sys.stderr,
+                        )
+                        time.sleep(15)
+                        continue
                     raise RuntimeError(f"Promotion RPC failed ({r.status_code}): {r.text}")
                 else:
                     print(f"  WARNING: Promotion RPC attempt {attempt} returned {r.status_code}: {r.text[:200]}", file=sys.stderr)
@@ -353,6 +365,31 @@ class SupabaseBufferClient:
                 time.sleep(RETRY_DELAY * attempt)
 
         raise RuntimeError(f"Promotion RPC returned unexpected response: status {last_status}")
+
+    def refresh_mapping(self, dry_run: bool = False) -> dict[str, Any] | None:
+        """
+        Execute `refresh_stock_bank_mapping` RPC as a separate post-promotion step
+        so it never holds an ACCESS EXCLUSIVE lock on blood_stock_import_staging
+        or pushes promote_staging_buffer past the API gateway timeout.
+        """
+        if dry_run:
+            print("  [DRY-RUN] Would call RPC refresh_stock_bank_mapping()")
+            return {"status": "SUCCESS", "dry_run": True}
+
+        url = self._rpc_url("refresh_stock_bank_mapping")
+        headers = dict(self.headers)
+        headers["Prefer"] = "return=representation"
+        try:
+            r = requests.post(url, headers=headers, json={}, timeout=180)
+            if r.status_code == 200:
+                return r.json()
+            print(
+                f"  WARNING: refresh_stock_bank_mapping returned HTTP {r.status_code}: {r.text[:200]}",
+                file=sys.stderr,
+            )
+        except requests.RequestException as e:
+            print(f"  WARNING: refresh_stock_bank_mapping request failed: {e}", file=sys.stderr)
+        return None
 
 
 # --- CSV Loading & Structural Validation ---------------------------------------
@@ -542,6 +579,15 @@ def run_import(
                 f"Live staging verification failed: count {live_count:,} is below minimum {min_rows:,}."
             )
         print("  [PASS] Live staging successfully populated and verified.")
+
+    # 9. Refresh stock_bank_mapping separately if not already done inside promote_staging_buffer
+    if not dry_run and not (isinstance(promo_result, dict) and "mapped_banks" in promo_result):
+        print(f"\n--- Refreshing Stock Bank Mapping (refresh_stock_bank_mapping) ---")
+        map_result = client.refresh_mapping(dry_run=dry_run)
+        if map_result is not None:
+            print(f"  [PASS] Stock bank mapping refreshed: {map_result}")
+        else:
+            print("  WARNING: Mapping refresh did not complete cleanly; live staging stock is still updated.")
 
     print(f"\n{'='*68}")
     print(f"STAGING IMPORT AND PROMOTION COMPLETED SUCCESSFULLY")
