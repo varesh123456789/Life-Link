@@ -128,10 +128,10 @@ def get_service_role_credentials(project_root: Path, dry_run: bool = False) -> t
     # Supabase uses two formats:
     # 1. New API Keys (2025+): prefixed with 'sb_secret_' or 'sb_publishable_'
     # 2. Legacy JWT tokens: 3 base64 parts separated by '.' with payload containing {"role": "service_role"}
-    if key.startswith("sb_secret_"):
+    if (key or "").startswith("sb_secret_"):
         # Valid Supabase secret key format
         return url.rstrip("/"), key
-    elif key.startswith("sb_publishable_"):
+    elif (key or "").startswith("sb_publishable_"):
         if dry_run:
             print("  [DRY-RUN] Key is publishable key (sb_publishable_). Simulating service_role execution for dry run.")
             return url.rstrip("/"), "simulated_service_role_key"
@@ -269,6 +269,47 @@ class SupabaseBufferClient:
                 return int(total_str)
         return -1
 
+    def _wait_for_inflight_promotion(
+        self,
+        min_expected_rows: int,
+        max_wait_s: int = 150,
+        poll_interval_s: int = 10,
+    ) -> dict[str, Any] | None:
+        """
+        Poll buffer & live staging after an HTTP 502/504/ReadTimeout on promotion RPC.
+        Supabase's API gateway times out around 60s, while Postgres continues running
+        the promotion transaction (up to its 180s statement_timeout). Firing a second
+        RPC immediately causes a lock collision (55P03). Polling avoids that collision
+        and detects when the in-flight transaction commits.
+        """
+        print(
+            f"  Gateway timed out while Postgres may still be committing promotion.\n"
+            f"  Polling {BUFFER_TABLE} for up to {max_wait_s}s instead of colliding on locks...",
+            flush=True,
+        )
+        deadline = time.monotonic() + max_wait_s
+        while time.monotonic() < deadline:
+            time.sleep(poll_interval_s)
+            try:
+                buf_count = self.count(BUFFER_TABLE)
+                if buf_count == 0:
+                    live_count = self.count(LIVE_STAGING_TABLE)
+                    if live_count >= min_expected_rows:
+                        print(
+                            f"  [PASS] In-flight promotion committed in Postgres "
+                            f"(buffer=0, live={live_count:,}).",
+                            flush=True,
+                        )
+                        return {
+                            "status": "SUCCESS",
+                            "promoted_rows": live_count,
+                            "recovered_from_gateway_timeout": True,
+                        }
+                print(f"  Still waiting for in-flight promotion (buffer={buf_count:,})...", flush=True)
+            except Exception as poll_err:
+                print(f"  Poll check during in-flight promotion: {poll_err}", flush=True)
+        return None
+
     def promote_buffer(self, min_expected_rows: int, dry_run: bool = False) -> dict[str, Any]:
         """
         Execute atomic PostgreSQL promotion RPC `promote_staging_buffer`.
@@ -283,23 +324,35 @@ class SupabaseBufferClient:
         headers = dict(self.headers)
         headers["Prefer"] = "return=representation"
 
+        last_status = None
         for attempt in range(1, MAX_RETRIES + 1):
             try:
                 r = requests.post(url, headers=headers, json=payload, timeout=180)
+                last_status = r.status_code
                 if r.status_code == 200:
                     return r.json()
+                elif r.status_code in (502, 504):
+                    print(f"  WARNING: Promotion RPC attempt {attempt} returned {r.status_code}: {r.text[:200]}", file=sys.stderr)
+                    recovered = self._wait_for_inflight_promotion(min_expected_rows)
+                    if recovered is not None:
+                        return recovered
                 elif r.status_code in (400, 403, 500):
                     # Promotion rejection or permission error
                     raise RuntimeError(f"Promotion RPC failed ({r.status_code}): {r.text}")
                 else:
                     print(f"  WARNING: Promotion RPC attempt {attempt} returned {r.status_code}: {r.text[:200]}", file=sys.stderr)
+            except requests.ReadTimeout as e:
+                print(f"  WARNING: Promotion RPC attempt {attempt} read-timed out: {e}", file=sys.stderr)
+                recovered = self._wait_for_inflight_promotion(min_expected_rows)
+                if recovered is not None:
+                    return recovered
             except requests.RequestException as e:
                 if attempt == MAX_RETRIES:
                     raise RuntimeError(f"Promotion RPC failed after {MAX_RETRIES} attempts: {e}")
                 print(f"  Retry promotion RPC {attempt}/{MAX_RETRIES}: {e}", file=sys.stderr)
                 time.sleep(RETRY_DELAY * attempt)
 
-        raise RuntimeError(f"Promotion RPC returned unexpected response: status {r.status_code}")
+        raise RuntimeError(f"Promotion RPC returned unexpected response: status {last_status}")
 
 
 # --- CSV Loading & Structural Validation ---------------------------------------

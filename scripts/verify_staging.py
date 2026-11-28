@@ -113,9 +113,9 @@ def get_client(project_root: Path, require_service_role: bool = False) -> tuple[
                 file=sys.stderr,
             )
             sys.exit(1)
-        if key.startswith("sb_secret_"):
+        if (key or "").startswith("sb_secret_"):
             return url.rstrip("/"), key
-        elif key.startswith("sb_publishable_"):
+        elif (key or "").startswith("sb_publishable_"):
             print(
                 "ERROR: SUPABASE_SERVICE_ROLE_KEY is configured with a publishable key (sb_publishable_).\n"
                 "A secret key (sb_secret_... or legacy service_role JWT) is strictly required for production verification.",
