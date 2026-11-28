@@ -125,6 +125,24 @@ def get_service_role_credentials(project_root: Path, dry_run: bool = False) -> t
         )
         sys.exit(1)
 
+    # Supabase uses two formats:
+    # 1. New API Keys (2025+): prefixed with 'sb_secret_' or 'sb_publishable_'
+    # 2. Legacy JWT tokens: 3 base64 parts separated by '.' with payload containing {"role": "service_role"}
+    if key.startswith("sb_secret_"):
+        # Valid Supabase secret key format
+        return url.rstrip("/"), key
+    elif key.startswith("sb_publishable_"):
+        if dry_run:
+            print("  [DRY-RUN] Key is publishable key (sb_publishable_). Simulating service_role execution for dry run.")
+            return url.rstrip("/"), "simulated_service_role_key"
+        print(
+            "ERROR: SUPABASE_SERVICE_ROLE_KEY is configured with a publishable key (sb_publishable_).\n"
+            "A secret key (sb_secret_... or legacy service_role JWT) is strictly required for buffer promotion.\n"
+            "Staging import aborted. Live staging table remains untouched.",
+            file=sys.stderr,
+        )
+        sys.exit(1)
+
     claims = parse_jwt_claims(key)
     role = claims.get("role")
     if role != "service_role":
@@ -133,7 +151,7 @@ def get_service_role_credentials(project_root: Path, dry_run: bool = False) -> t
             return url.rstrip("/"), "simulated_service_role_key"
         print(
             f"ERROR: SUPABASE_SERVICE_ROLE_KEY contains invalid role: '{role}'.\n"
-            "Expected 'service_role'. Anonymous or client keys are prohibited for buffer promotion.\n"
+            "Expected 'service_role' (or 'sb_secret_...' format). Anonymous or client keys are prohibited for buffer promotion.\n"
             "Staging import aborted. Live staging table remains untouched.",
             file=sys.stderr,
         )
@@ -383,6 +401,34 @@ def run_import(
     supabase_url, service_role_key = get_service_role_credentials(project_root, dry_run=dry_run)
     if not dry_run:
         print("  [PASS] SUPABASE_SERVICE_ROLE_KEY verified (role: service_role).")
+        # Live pre-flight: confirm the key actually authenticates against Supabase
+        # before spending time loading 300k+ rows into memory.
+        print("  Verifying key against live Supabase API...")
+        try:
+            probe_headers = {
+                "apikey": service_role_key,
+                "Authorization": f"Bearer {service_role_key}",
+                "Prefer": "count=exact",
+            }
+            probe_url = f"{supabase_url}/rest/v1/{BUFFER_TABLE}?select=bank_id&limit=1"
+            probe_r = requests.get(probe_url, headers=probe_headers, timeout=15)
+            if probe_r.status_code in (401, 403):
+                print(
+                    f"\nERROR: Supabase API rejected the SUPABASE_SERVICE_ROLE_KEY "
+                    f"(HTTP {probe_r.status_code}).\n"
+                    "The key stored in GitHub secrets is likely stale or was rotated.\n"
+                    "Fix:\n"
+                    "  1. Go to Supabase Dashboard → your project → Settings → API\n"
+                    "  2. Copy the current 'service_role' secret key\n"
+                    "  3. Update the SUPABASE_SERVICE_ROLE_KEY secret in:\n"
+                    "     GitHub repo → Settings → Secrets and variables → Actions\n"
+                    "Live staging remains 100% untouched.",
+                    file=sys.stderr,
+                )
+                sys.exit(1)
+            print(f"  [PASS] Live API authentication confirmed (HTTP {probe_r.status_code}).")
+        except requests.RequestException as e:
+            print(f"  WARNING: Pre-flight probe failed with network error: {e}. Continuing anyway.", file=sys.stderr)
 
     # 2. Load CSV and validate structure
     print(f"\n--- Loading Scraped CSV ---")
@@ -466,14 +512,34 @@ def main() -> None:
                         help=f"Minimum states required (default: {DEFAULT_MIN_STATES})")
     args = parser.parse_args()
 
-    run_import(
-        csv_path=Path(args.csv),
-        dry_run=args.dry_run,
-        batch_size=args.batch_size,
-        min_rows=args.min_rows,
-        min_banks=args.min_banks,
-        min_states=args.min_states,
-    )
+    try:
+        run_import(
+            csv_path=Path(args.csv),
+            dry_run=args.dry_run,
+            batch_size=args.batch_size,
+            min_rows=args.min_rows,
+            min_banks=args.min_banks,
+            min_states=args.min_states,
+        )
+    except RuntimeError as exc:
+        print(f"\n{'='*68}", file=sys.stderr)
+        print("IMPORT FAILED — UNHANDLED RUNTIME ERROR", file=sys.stderr)
+        print(f"{'='*68}", file=sys.stderr)
+        print(str(exc), file=sys.stderr)
+        print(f"{'='*68}", file=sys.stderr)
+        hint = str(exc).lower()
+        if "401" in hint or "403" in hint or "unauthorized" in hint or "jwt" in hint or "invalid api key" in hint:
+            print(
+                "\nHINT: The Supabase API returned an authentication error.\n"
+                "The SUPABASE_SERVICE_ROLE_KEY secret is likely stale or was rotated.\n"
+                "Fix: Go to Supabase Dashboard → Project Settings → API → copy the\n"
+                "current 'service_role' key → update the GitHub secret.",
+                file=sys.stderr,
+            )
+        sys.exit(1)
+    except Exception as exc:
+        print(f"\nUNEXPECTED IMPORTER ERROR: {exc}", file=sys.stderr)
+        sys.exit(1)
 
 
 if __name__ == "__main__":

@@ -25,6 +25,11 @@ on:
         required: false
         type: boolean
         default: false
+      skip_directory_sync:
+        description: 'Skip syncing newly registered e-RaktKosh centers before stock promotion'
+        required: false
+        type: boolean
+        default: false
 
 # Prevent overlapping runs so two refreshes never clash
 concurrency:
@@ -56,6 +61,35 @@ jobs:
         run: |
           playwright install --with-deps chromium
 
+      - name: Verify Required Secrets Are Present
+        # Fail fast with a clear message before spending ~12 minutes scraping
+        # only to crash silently at the import step.
+        # Skipped automatically when dry_run=true (import step is bypassed there).
+        if: ${{ github.event.inputs.dry_run != 'true' }}
+        run: |
+          MISSING=""
+          if [ -z "$SUPABASE_URL_VAL" ]; then
+            MISSING="$MISSING  - SUPABASE_URL (or VITE_SUPABASE_URL)\n"
+          fi
+          if [ -z "$SERVICE_ROLE_VAL" ]; then
+            MISSING="$MISSING  - SUPABASE_SERVICE_ROLE_KEY\n"
+          fi
+          if [ -n "$MISSING" ]; then
+            echo "::error::Required GitHub Actions secrets are missing or empty."
+            echo "The following secrets must be set under:"
+            echo "  Repo → Settings → Secrets and variables → Actions → Secrets"
+            echo ""
+            printf "Missing secrets:\n$MISSING"
+            echo ""
+            echo "Without SUPABASE_SERVICE_ROLE_KEY the importer cannot authenticate"
+            echo "and will crash with exit code 1 after the full 12-minute scrape."
+            exit 1
+          fi
+          echo "All required secrets are present."
+        env:
+          SUPABASE_URL_VAL: ${{ secrets.SUPABASE_URL || secrets.VITE_SUPABASE_URL }}
+          SERVICE_ROLE_VAL: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+
       - name: Run Production Stock Connector
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL || secrets.VITE_SUPABASE_URL }}
@@ -73,6 +107,9 @@ jobs:
           fi
           if [ "${{ github.event.inputs.skip_validation }}" = "true" ]; then
             ARGS="$ARGS --skip-validation"
+          fi
+          if [ "${{ github.event.inputs.skip_directory_sync }}" = "true" ]; then
+            ARGS="$ARGS --skip-directory-sync"
           fi
 
           echo "Executing connector with arguments: $ARGS"
