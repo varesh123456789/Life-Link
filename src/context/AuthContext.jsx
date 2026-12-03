@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState } from 'react';
+import { createContext, useContext, useEffect, useState, useRef } from 'react';
 import { supabase } from '../lib/supabaseClient';
 
 const AuthContext = createContext(null);
@@ -15,6 +15,7 @@ export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
   const [userProfile, setUserProfile] = useState(null);
   const [loading, setLoading] = useState(true);
+  const inFlightProfileRef = useRef({ userId: null, promise: null });
 
   useEffect(() => {
     // Check active sessions and sets the user
@@ -28,7 +29,8 @@ export const AuthProvider = ({ children }) => {
     });
 
     // Listen for changes on auth state (sign in, sign out, etc.)
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
+      if (event === 'INITIAL_SESSION') return;
       setUser(session?.user ?? null);
       if (session?.user) {
         fetchUserProfile(session.user.id);
@@ -42,32 +44,44 @@ export const AuthProvider = ({ children }) => {
   }, []);
 
   const fetchUserProfile = async (userId) => {
-    try {
-      const { data, error } = await supabase
-        .from('users')
-        .select('*')
-        .eq('id', userId)
-        .single();
-
-      if (error) {
-        console.error('fetchUserProfile query error:', error);
-        setUserProfile(null);
-        return;
-      }
-
-      if (!data) {
-        console.warn('fetchUserProfile: no profile row found for user', userId);
-        setUserProfile(null);
-        return;
-      }
-
-      setUserProfile(data);
-    } catch (err) {
-      console.error('fetchUserProfile unexpected error:', err);
-      setUserProfile(null);
-    } finally {
-      setLoading(false);
+    if (inFlightProfileRef.current.userId === userId && inFlightProfileRef.current.promise) {
+      return inFlightProfileRef.current.promise;
     }
+
+    const promise = (async () => {
+      try {
+        const { data, error } = await supabase
+          .from('users')
+          .select('*')
+          .eq('id', userId)
+          .single();
+
+        if (error) {
+          console.error('fetchUserProfile query error:', error);
+          setUserProfile(null);
+          return;
+        }
+
+        if (!data) {
+          console.warn('fetchUserProfile: no profile row found for user', userId);
+          setUserProfile(null);
+          return;
+        }
+
+        setUserProfile(data);
+      } catch (err) {
+        console.error('fetchUserProfile unexpected error:', err);
+        setUserProfile(null);
+      } finally {
+        if (inFlightProfileRef.current.userId === userId) {
+          inFlightProfileRef.current = { userId: null, promise: null };
+        }
+        setLoading(false);
+      }
+    })();
+
+    inFlightProfileRef.current = { userId, promise };
+    return promise;
   };
 
   const signUp = async ({ email, password, userData, role }) => {

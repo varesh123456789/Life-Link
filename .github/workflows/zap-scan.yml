@@ -1,0 +1,85 @@
+name: OWASP ZAP Security Scan
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  schedule:
+    # Weekly baseline scan every Monday at 03:00 UTC
+    - cron: '0 3 * * 1'
+  workflow_dispatch:
+    inputs:
+      target_url:
+        description: 'Optional deployed URL to scan (leave empty to build and scan local vite preview)'
+        required: false
+        type: string
+        default: ''
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: zap-baseline-scan-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  zap_baseline_scan:
+    name: OWASP ZAP Baseline DAST Scan
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        if: ${{ github.event.inputs.target_url == '' }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Install Dependencies & Build App
+        if: ${{ github.event.inputs.target_url == '' }}
+        env:
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL || secrets.SUPABASE_URL || 'https://placeholder.supabase.co' }}
+          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY || secrets.SUPABASE_KEY || 'placeholder-anon-key' }}
+        run: |
+          npm ci
+          npm run build
+
+      - name: Start Vite Preview Server
+        if: ${{ github.event.inputs.target_url == '' }}
+        run: |
+          nohup npx vite preview --host 127.0.0.1 --port 4173 --strictPort > vite-preview.log 2>&1 &
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:4173 >/dev/null; then
+              echo "Vite preview server is ready on http://127.0.0.1:4173"
+              exit 0
+            fi
+            sleep 1
+          done
+          cat vite-preview.log
+          exit 1
+
+      - name: Run OWASP ZAP Baseline Scan
+        uses: zaproxy/action-baseline@v0.14.0
+        with:
+          target: ${{ github.event.inputs.target_url || 'http://127.0.0.1:4173' }}
+          rules_file_name: '.zap/rules.tsv'
+          cmd_options: '-j -a'
+          allow_issue_writing: false
+          fail_action: false
+
+      - name: Upload ZAP Security Reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: zap-security-reports
+          path: |
+            report_html.html
+            report_md.md
+            report_json.json
+          retention-days: 30

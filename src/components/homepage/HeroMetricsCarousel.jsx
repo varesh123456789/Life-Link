@@ -10,7 +10,7 @@ import { supabase } from '../../lib/supabaseClient';
  */
 export const HeroMetricsCarousel = ({
   stats,
-  bloodBankTotal = 4685,
+  bloodBankTotal = 6500,
   loading = false,
   onPledgeClick,
 }) => {
@@ -61,7 +61,7 @@ export const HeroMetricsCarousel = ({
       try {
         const { count } = await supabase
           .from('blood_stock_import_staging')
-          .select('*', { count: 'exact', head: true });
+          .select('bank_id', { count: 'planned', head: true });
         if (alive && typeof count === 'number' && count > 0) setStockRecordsCount(count);
       } catch { /* retain initial */ }
       try {
@@ -81,7 +81,7 @@ export const HeroMetricsCarousel = ({
     return Number(v).toLocaleString();
   };
 
-  const rawBanks  = liveBankCount || bloodBankTotal || stats?.verified_hospitals || 4685;
+  const rawBanks  = liveBankCount || bloodBankTotal || stats?.verified_hospitals || 6552;
   const vBanks    = `${Number(rawBanks).toLocaleString()}+`;
   const vStock    = formatStock(stockRecordsCount);
   const vDonors   = Number(stats?.registered_donors  || 0).toLocaleString();
@@ -95,28 +95,21 @@ export const HeroMetricsCarousel = ({
         transition: 'transform 500ms cubic-bezier(0.16,1,0.3,1)',
       };
 
-  /* Metric row: editorial label + strong numeric anchor + subtle divider.
-     Hybrid typography: sans label, tabular-nums value, micro-mono status. */
-  const MetricRow = ({ label, value, statusColor, index }) => (
-    <div className="group flex items-baseline justify-between py-2.5"
-         style={{ borderBottom: index === 4 ? 'none' : '1px solid var(--border-subtle)' }}>
-      <div className="flex items-center gap-2.5 min-w-0">
-        {/* Micro marker - restrained, not decorative */}
-        <span
-          className="shrink-0 w-[3px] h-[3px] rounded-full"
-          style={{ background: statusColor || 'var(--text-muted)' }}
-          aria-hidden="true"
-        />
-        <span
-          className="text-[13px] font-medium leading-snug tracking-[-0.01em] text-[var(--text-secondary)]"
-          style={{ fontFamily: "'Inter', 'Plus Jakarta Sans', system-ui, sans-serif" }}
-        >
-          {label}
-        </span>
-      </div>
+  /* Metric row: calm editorial label + clean tabular value, zero random markers. */
+  const MetricRow = ({ label, value, index }) => (
+    <div
+      className="flex items-center justify-between py-3"
+      style={{ borderBottom: index === 4 ? 'none' : '1px solid var(--border-subtle)' }}
+    >
       <span
-        className="shrink-0 text-[15px] font-semibold leading-none tracking-[-0.02em] text-[var(--text-primary)] tabular-nums ml-4"
-        style={{ fontFamily: "'Inter', 'Plus Jakarta Sans', system-ui, sans-serif" }}
+        className="text-sm font-normal leading-snug text-[var(--text-secondary)]"
+        style={{ fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif" }}
+      >
+        {label}
+      </span>
+      <span
+        className="shrink-0 text-[15px] font-medium leading-none text-[var(--text-primary)] tabular-nums ml-4"
+        style={{ fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif" }}
       >
         {loading ? '--' : value}
       </span>
@@ -124,61 +117,33 @@ export const HeroMetricsCarousel = ({
   );
 
   return (
-    /* Double-Bezel shell - uses theme tokens, not hardcoded hex */
+    /* Restrained single-border shell - clean surface and subtle hairline */
     <div
-      className="relative w-full max-w-[420px] text-left"
+      className="relative w-full max-w-[420px] text-left overflow-hidden transition-all duration-300"
       style={{
-        border: '1px solid var(--border-subtle)',
-        borderRadius: '16px',
-        padding: '3px',
-        background: 'var(--bg-canvas)',
-        boxShadow: '0 24px 64px -24px rgba(0,0,0,0.18), 0 4px 16px -4px rgba(0,0,0,0.08)',
+        borderRadius: '20px',
+        background: 'rgba(255, 255, 255, 0.035)',
+        backdropFilter: 'blur(20px)',
+        WebkitBackdropFilter: 'blur(20px)',
+        border: '1px solid rgba(255, 255, 255, 0.10)',
+        boxShadow:
+          '0 20px 48px -12px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.14)',
       }}
     >
-      {/* Inner core - uses theme surface and subtle inset shadow */}
-      <div
-        style={{
-          background: 'var(--bg-surface)',
-          borderRadius: '13px',
-          overflow: 'hidden',
-          boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.08)',
-        }}
-      >
-        {/* Header bar - editorial, not terminal */}
+      <div>
+        {/* Header bar - calm hierarchy */}
         <div
           className="flex items-center justify-between px-5 py-3.5"
-          style={{ borderBottom: '1px solid var(--border-subtle)' }}
+          style={{
+            borderBottom: '1px solid rgba(255, 255, 255, 0.08)',
+          }}
         >
-          <div className="flex items-baseline gap-2.5">
-            <span
-              className="text-[11px] font-semibold tracking-[0.12em] uppercase text-[var(--text-primary)]"
-              style={{ fontFamily: "'Inter', 'Plus Jakarta Sans', system-ui, sans-serif" }}
-            >
-              LIVE NETWORK
-            </span>
-            {/* Small live indicator */}
-            <span className="flex items-center gap-1.5 ml-1" aria-label="Live data feed">
-              <span className="relative inline-flex h-[7px] w-[7px]" aria-hidden="true">
-                <span
-                  className="absolute inline-flex h-full w-full rounded-full opacity-60"
-                  style={{ background: '#22c55e', animation: 'ping 2s cubic-bezier(0,0,0.2,1) infinite' }}
-                />
-                <span
-                  className="relative inline-flex rounded-full h-[7px] w-[7px]"
-                  style={{ background: '#22c55e' }}
-                />
-              </span>
-              <span
-                className="text-[10px] font-medium tracking-[0.08em] uppercase"
-                style={{
-                  fontFamily: "'JetBrains Mono','Geist Mono','Fira Mono','Courier New',monospace",
-                  color: '#166534',
-                }}
-              >
-                ● LIVE
-              </span>
-            </span>
-          </div>
+          <span
+            className="text-sm font-semibold text-white/90 tracking-tight"
+            style={{ fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif" }}
+          >
+            Live network
+          </span>
         </div>
 
         {/* Slide area */}
@@ -195,35 +160,20 @@ export const HeroMetricsCarousel = ({
             style={slide(0)}
             aria-hidden={currentSlide !== 0}
           >
-            <div className="flex flex-col h-full px-5 pt-5 pb-3">
-              {/* Small editorial label */}
-              <div className="flex items-center gap-2 mb-4">
-                <span
-                  className="text-[10px] tracking-[0.14em] uppercase font-medium text-[var(--text-muted)]"
-                  style={{ fontFamily: "'Inter', 'Plus Jakarta Sans', system-ui, sans-serif" }}
-                >
-                  National Blood Network Readout
-                </span>
-              </div>
+            <div className="flex flex-col justify-center h-full px-5 pt-4 pb-3">
+              <p
+                className="text-xs font-normal text-[var(--text-muted)] mb-3"
+                style={{ fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif" }}
+              >
+                National overview
+              </p>
 
-              {/* Metrics - enhanced visual presence, no dot leaders */}
-              <div className="flex-1 space-y-0.5">
-                <MetricRow label="Blood banks" value={vBanks} statusColor="#B91C1C" index={0} />
-                <MetricRow label="Stock records" value={vStock} statusColor="#B91C1C" index={1} />
-                <MetricRow label="Registered donors" value={vDonors} statusColor="rgba(255,255,255,0.35)" index={2} />
-                <MetricRow label="Active requests" value={vRequests} statusColor="rgba(255,255,255,0.35)" index={3} />
-                <MetricRow label="Requests fulfilled" value={vFulfill} statusColor="#22c55e" index={4} />
-              </div>
-
-              {/* Footer metadata - contextual, not debug */}
-              <div className="pt-4 mt-auto">
-                <div
-                  className="flex items-center gap-2 text-[11px] tracking-[0.02em] text-[var(--text-muted)]"
-                  style={{ fontFamily: "'JetBrains Mono','Geist Mono','Fira Mono','Courier New',monospace" }}
-                >
-                  <span className="w-[3px] h-[3px] rounded-full bg-[var(--text-muted)]" aria-hidden="true" />
-                  <span>28 states + 8 union territories (36 total) · live data</span>
-                </div>
+              <div className="divide-y-0">
+                <MetricRow label="Blood banks" value={vBanks} index={0} />
+                <MetricRow label="Stock records" value={vStock} index={1} />
+                <MetricRow label="Registered donors" value={vDonors} index={2} />
+                <MetricRow label="Active requests" value={vRequests} index={3} />
+                <MetricRow label="Requests fulfilled" value={vFulfill} index={4} />
               </div>
             </div>
           </div>
@@ -235,10 +185,10 @@ export const HeroMetricsCarousel = ({
             aria-hidden={currentSlide !== 1}
           >
             <div className="flex flex-col h-full px-5 pt-6 pb-3 justify-between">
-              <div className="flex items-center gap-2.5 mb-2">
+              <div className="flex items-center gap-2 mb-2">
                 <span className="w-1.5 h-1.5 rounded-full bg-[var(--color-primary)]" aria-hidden="true" />
                 <span
-                  className="text-[10px] font-medium tracking-[0.14em] uppercase text-[var(--text-secondary)]"
+                  className="text-xs font-medium text-[var(--text-secondary)]"
                   style={{ fontFamily: "'Inter', 'Plus Jakarta Sans', system-ui, sans-serif" }}
                 >
                   Pledge
@@ -247,7 +197,7 @@ export const HeroMetricsCarousel = ({
 
               <div className="my-auto py-3 space-y-3">
                 <h2
-                  className="text-[28px] sm:text-[32px] font-semibold tracking-[-0.03em] leading-[1.15] text-[var(--text-primary)]"
+                  className="text-[26px] sm:text-[28px] font-semibold tracking-tight leading-[1.15] text-[var(--text-primary)]"
                   style={{ fontFamily: "'Inter', 'Plus Jakarta Sans', system-ui, sans-serif" }}
                 >
                   Make your{' '}
@@ -255,7 +205,7 @@ export const HeroMetricsCarousel = ({
                   count
                 </h2>
                 <p
-                  className="text-base text-[var(--text-secondary)] leading-relaxed italic"
+                  className="text-sm text-[var(--text-secondary)] leading-relaxed"
                   style={{ fontFamily: "'Inter', 'Plus Jakarta Sans', system-ui, sans-serif" }}
                 >
                   "I pledge to donate blood."
@@ -274,9 +224,6 @@ export const HeroMetricsCarousel = ({
                     <path d="M5 12h14M12 5l7 7-7 7" />
                   </svg>
                 </button>
-                <p className="text-[11px] text-[var(--text-muted)] leading-relaxed text-center">
-                  Receive your personalized LifeLink pledge certificate.
-                </p>
               </div>
             </div>
           </div>
@@ -285,7 +232,10 @@ export const HeroMetricsCarousel = ({
         {/* Footer bar - integrated controls, subtle */}
         <div
           className="flex items-center justify-between px-5 py-2.5"
-          style={{ borderTop: '1px solid var(--border-subtle)' }}
+          style={{
+            borderTop: '1px solid rgba(255, 255, 255, 0.08)',
+            background: 'linear-gradient(0deg, rgba(255, 255, 255, 0.03) 0%, transparent 100%)',
+          }}
         >
           {/* Indicators */}
           <div className="flex items-center gap-1.5" role="tablist" aria-label="Carousel slides">

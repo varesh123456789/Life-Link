@@ -117,7 +117,7 @@ Deno.test("Audit Test 5: Emergency instructions codify a clear, safe 6-step hosp
   assertEquals(req.systemPrompt.includes("Direct Hospital Coordination: Direct the family to the patient's treating physician"), true);
   assertEquals(req.systemPrompt.includes("Official Requisition & Samples: Instruct obtaining the hospital's official signed blood requisition form"), true);
   assertEquals(req.systemPrompt.includes("Detail Confirmation: Confirm the exact blood group, required blood component"), true);
-  assertEquals(req.systemPrompt.includes("Platform Coordination Aids: Use LifeLink's directory (/directory) to search for nearby licensed blood banks"), true);
+  assertEquals(req.systemPrompt.includes("Platform Coordination Aids: Link users to LifeLink's [Blood Bank Directory](/directory) to search for nearby licensed blood banks"), true);
   assertEquals(req.systemPrompt.includes("Direct Verification Before Travel: Advise direct phone confirmation with the target facility"), true);
   assertEquals(req.systemPrompt.includes("Clinical Supervision: Keep all transfusion decisions, laboratory compatibility procedures, and administrations strictly under qualified hospital medical personnel"), true);
   assertEquals(req.systemPrompt.includes("Do NOT present this guidance or the LifeLink platform as a substitute for emergency medical care"), true);

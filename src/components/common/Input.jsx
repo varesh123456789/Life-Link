@@ -49,7 +49,7 @@ export const Input = ({
   return (
     <div className={`mb-4 ${containerClassName}`}>
       {label && (
-        <label className="block text-xs font-bold uppercase tracking-wider text-[var(--text-secondary)] mb-1.5">
+        <label className="block text-xs font-medium text-[var(--text-secondary)] mb-1.5">
           {label} {required && <span className="text-[var(--color-primary)]">*</span>}
         </label>
       )}
@@ -95,8 +95,10 @@ export const Input = ({
         <p className="text-[11px] text-[var(--text-muted)] mt-1">{helperText}</p>
       )}
       {error && (
-        <p className="text-xs mt-1 font-semibold flex items-center gap-1 text-[var(--color-danger)]">
-          <span aria-hidden="true">⚠</span>
+        <p className="text-xs mt-1 font-medium flex items-center gap-1.5 text-[var(--color-danger)]">
+          <svg className="w-3.5 h-3.5 text-[var(--color-danger)] shrink-0" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+            <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
+          </svg>
           <span>{error.message}</span>
         </p>
       )}

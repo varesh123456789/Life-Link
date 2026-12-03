@@ -1,0 +1,15 @@
+# OWASP ZAP Baseline Rules Configuration for Life-Link (React + Vite SPA)
+# Format: <rule-id>\t<WARN|IGNORE|FAIL>\t<optional-regex-or-note>
+# See https://www.zaproxy.org/docs/docker/baseline-scan/
+
+# Content Security Policy (CSP) Header Not Set (vite preview does not inject hosting CSP headers)
+10038	WARN	Missing CSP header on local preview server
+
+# Missing Anti-clickjacking Header (handled by hosting provider / edge config in production)
+10020	WARN	X-Frame-Options / frame-ancestors handled by production host
+
+# Strict-Transport-Security Header Not Set (local preview runs over HTTP)
+10035	WARN	HSTS only applies to HTTPS production origin
+
+# Timestamp Disclosure - Unix (common in minified JS/asset metadata)
+10096	IGNORE	Minified bundle timestamps

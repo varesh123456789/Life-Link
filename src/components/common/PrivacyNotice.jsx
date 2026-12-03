@@ -60,7 +60,7 @@ export const PrivacyNotice = () => {
             {/* Message */}
             <div className="flex-1">
               <p className="text-sm text-[var(--text-primary)] leading-relaxed">
-                <span className="font-bold">🍪 We use cookies</span> to enhance your experience. By continuing to use LifeLink, you agree to our use of essential cookies for authentication and preferences.{' '}
+                <span className="font-semibold text-[var(--text-primary)]">Cookie policy:</span> We use essential cookies to maintain authentication and preferences.{' '}
                 <Link 
                   to="/privacy" 
                   className="underline hover:text-[var(--color-primary)] transition-colors font-medium focus:outline-none focus:ring-1 focus:ring-[var(--color-primary)] rounded"

@@ -4,6 +4,9 @@
 // 2. Live Blood Stock (blood_stock_import_staging via stock_bank_mapping)
 // 3. Upcoming Blood Donation Camps (blood_camps)
 
+import { INDIA_LOCATION_SET } from "./india_locations.ts";
+export { INDIA_CITY_DISTRICT_GAZETTEER, INDIA_LOCATION_SET } from "./india_locations.ts";
+
 export interface ToolArgumentSchema {
   type: string;
   description: string;
@@ -22,6 +25,7 @@ export interface ToolDispatchResult {
   message: string;
   data: unknown | null;
   executed: boolean;
+  args?: Record<string, unknown>;
   provenance_receipt?: string;
 }
 
@@ -121,6 +125,180 @@ export function cleanPhone(raw?: string | null): string | null {
   return cleaned.length >= 6 && /\d/.test(cleaned) ? cleaned : null;
 }
 
+export const COMMON_INDIAN_CITIES = [
+  "pimpri-chinchwad", "pimpri chinchwad", "greater noida", "navi mumbai", "port blair",
+  "sri ganganagar", "new delhi", "tiruchirappalli", "thiruvananthapuram",
+  "pune", "mumbai", "delhi", "bangalore", "bengaluru", "chennai", "hyderabad",
+  "kolkata", "calcutta", "ahmedabad", "jaipur", "surat", "lucknow", "kanpur", "nagpur",
+  "indore", "thane", "bhopal", "visakhapatnam", "vizag", "patna", "vadodara", "baroda",
+  "ghaziabad", "ludhiana", "agra", "nashik", "faridabad", "meerut", "rajkot", "varanasi",
+  "srinagar", "aurangabad", "dhanbad", "amritsar", "allahabad", "prayagraj", "howrah",
+  "ranchi", "gwalior", "jabalpur", "coimbatore", "vijayawada", "jodhpur", "madurai",
+  "raipur", "kota", "chandigarh", "guwahati", "solapur", "hubli", "hubballi", "dharwad",
+  "mysore", "mysuru", "gurgaon", "gurugram", "noida", "kochi", "cochin", "ernakulam",
+  "dehradun", "kolhapur", "nanded", "jalgaon", "akola", "latur", "dhule", "satara",
+  "sangli", "ahmednagar", "chandrapur", "amravati", "kalyan", "dombivli", "panvel",
+  "vasai", "virar", "ulhasnagar", "bhiwandi", "udaipur", "ajmer", "bikaner", "sikar",
+  "gandhinagar", "jamnagar", "bhavnagar", "ujjain", "bilaspur", "bhilai", "durg", "korba",
+  "jamshedpur", "bokaro", "deoghar", "bhubaneswar", "cuttack", "rourkela", "sambalpur",
+  "berhampur", "siliguri", "durgapur", "asansol", "warangal", "guntur", "tirupati",
+  "nellore", "kakinada", "rajahmundry", "kurnool", "anantapur", "nizamabad", "karimnagar",
+  "khammam", "mangalore", "mangaluru", "belgaum", "belagavi", "kalaburagi", "gulbarga",
+  "shivamogga", "shimoga", "tumakuru", "tumkur", "ballari", "bellary", "vijayapura",
+  "bijapur", "hosapete", "hospet", "hospete", "trichy", "salem", "tirunelveli", "vellore",
+  "thoothukudi", "tuticorin", "nagercoil", "tiruppur", "erode", "thanjavur", "trivandrum",
+  "kozhikode", "thrissur", "kollam", "palakkad", "kannur", "kottayam", "alappuzha",
+  "malappuram", "bareilly", "aligarh", "moradabad", "gorakhpur", "mathura", "jhansi",
+  "ayodhya", "faizabad", "ballia", "gonda", "pilibhit", "ashoknagar", "haridwar",
+  "roorkee", "haldwani", "nainital", "jammu", "shimla", "panaji", "margao",
+  "pondicherry", "puducherry", "silvassa", "daman", "diu", "itanagar", "gangtok",
+  "aizawl", "kohima", "leh", "kargil", "kavaratti", "tezpur", "dimapur", "firozpur",
+  "mohali", "panchkula", "rohtak", "hisar", "karnal", "panipat", "ambala", "sonipat",
+  "bhiwani", "jalandhar", "patiala", "bathinda", "shillong", "imphal", "agartala",
+  "secunderabad"
+];
+
+export const INDIAN_STATES_AND_UTS: Array<{
+  canonical: string;
+  aliases: string[];
+  postal?: string[];
+}> = [
+  { canonical: "Andhra Pradesh", aliases: ["andhra pradesh", "andhra"], postal: ["ap"] },
+  { canonical: "Arunachal Pradesh", aliases: ["arunachal pradesh", "arunachal"], postal: ["ar"] },
+  { canonical: "Assam", aliases: ["assam"], postal: ["as"] },
+  { canonical: "Bihar", aliases: ["bihar"], postal: ["br"] },
+  { canonical: "Chhattisgarh", aliases: ["chhattisgarh", "chattisgarh", "chhatisgarh"], postal: ["cg", "ct"] },
+  { canonical: "Goa", aliases: ["goa"], postal: ["ga"] },
+  { canonical: "Gujarat", aliases: ["gujarat", "gujrat"], postal: ["gj"] },
+  { canonical: "Haryana", aliases: ["haryana"], postal: ["hr"] },
+  { canonical: "Himachal Pradesh", aliases: ["himachal pradesh", "himachal"], postal: ["hp"] },
+  { canonical: "Jharkhand", aliases: ["jharkhand", "jharkand"], postal: ["jh"] },
+  { canonical: "Karnataka", aliases: ["karnataka", "karnatca", "karnatka", "karnataca", "karntk"], postal: ["ka"] },
+  { canonical: "Kerala", aliases: ["kerala", "kerla"], postal: ["kl"] },
+  { canonical: "Madhya Pradesh", aliases: ["madhya pradesh", "madhyapradesh"], postal: ["mp"] },
+  { canonical: "Maharashtra", aliases: ["maharashtra", "maharastra", "maharashtraa"], postal: ["mh"] },
+  { canonical: "Manipur", aliases: ["manipur"], postal: ["mn"] },
+  { canonical: "Meghalaya", aliases: ["meghalaya"], postal: ["ml"] },
+  { canonical: "Mizoram", aliases: ["mizoram"], postal: ["mz"] },
+  { canonical: "Nagaland", aliases: ["nagaland"], postal: ["nl"] },
+  { canonical: "Odisha", aliases: ["odisha", "orissa"], postal: ["od", "or"] },
+  { canonical: "Punjab", aliases: ["punjab"], postal: ["pb"] },
+  { canonical: "Rajasthan", aliases: ["rajasthan", "rajastan"], postal: ["rj"] },
+  { canonical: "Sikkim", aliases: ["sikkim"], postal: ["sk"] },
+  { canonical: "Tamil Nadu", aliases: ["tamil nadu", "tamilnadu", "tamilnad"], postal: ["tn"] },
+  { canonical: "Telangana", aliases: ["telangana", "telengana"], postal: ["ts", "tg"] },
+  { canonical: "Tripura", aliases: ["tripura"], postal: ["tr"] },
+  { canonical: "Uttar Pradesh", aliases: ["uttar pradesh", "uttarpradesh"], postal: ["up"] },
+  { canonical: "Uttarakhand", aliases: ["uttarakhand", "uttrakhand", "uttaranchal"], postal: ["uk", "ua"] },
+  { canonical: "West Bengal", aliases: ["west bengal", "westbengal", "bengal"], postal: ["wb"] },
+  // Union Territories
+  { canonical: "Andaman and Nicobar Islands", aliases: ["andaman and nicobar islands", "andaman and nicobar", "andaman", "nicobar"], postal: ["an"] },
+  { canonical: "Chandigarh", aliases: ["chandigarh"], postal: ["ch"] },
+  { canonical: "Dadra and Nagar Haveli and Daman and Diu", aliases: ["dadra and nagar haveli and daman and diu", "dadra and nagar haveli", "daman and diu", "dadra", "daman", "diu", "silvassa"], postal: ["dnh", "dd"] },
+  { canonical: "Delhi", aliases: ["delhi", "new delhi", "delhi ncr", "ncr"], postal: ["dl"] },
+  { canonical: "Jammu and Kashmir", aliases: ["jammu and kashmir", "jammu", "kashmir", "j&k"], postal: ["jk"] },
+  { canonical: "Ladakh", aliases: ["ladakh"], postal: ["la"] },
+  { canonical: "Lakshadweep", aliases: ["lakshadweep"], postal: ["ld"] },
+  { canonical: "Puducherry", aliases: ["puducherry", "pondicherry"], postal: ["py"] }
+];
+
+export const COMMON_STATES = INDIAN_STATES_AND_UTS.map((s) => s.canonical.toLowerCase());
+
+export function findFuzzyStateMatch(term?: string | null, allowPostal = false): string | null {
+  if (!term || typeof term !== "string") return null;
+  const clean = term.toLowerCase().trim().replace(/[^a-z0-9\s&]/g, "");
+  if (!clean || clean.length < 2) return null;
+
+  for (const entry of INDIAN_STATES_AND_UTS) {
+    if (clean === entry.canonical.toLowerCase()) return entry.canonical;
+    if (entry.aliases.includes(clean)) return entry.canonical;
+    if (allowPostal && entry.postal?.includes(clean)) {
+      return entry.canonical;
+    }
+  }
+
+  // Concatenated match (e.g. 'tamilnadu' vs 'tamil nadu')
+  const noSpace = clean.replace(/\s+/g, "");
+  for (const entry of INDIAN_STATES_AND_UTS) {
+    for (const a of entry.aliases) {
+      if (noSpace === a.replace(/\s+/g, "")) return entry.canonical;
+    }
+  }
+
+  // Typo fuzzy match with Levenshtein for terms >= 4 chars
+  if (clean.length >= 4) {
+    let best: string | null = null;
+    let minD = Infinity;
+    for (const entry of INDIAN_STATES_AND_UTS) {
+      for (const a of entry.aliases) {
+        if (a.length <= 3) continue;
+        const d = levenshteinDistance(clean, a);
+        const maxAllowed = a.length <= 6 ? 1 : 2;
+        if (d <= maxAllowed && d < minD) {
+          minD = d;
+          best = entry.canonical;
+        }
+      }
+    }
+    if (best) return best;
+  }
+  return null;
+}
+
+export function levenshteinDistance(a: string, b: string): number {
+  const m = a.length, n = b.length;
+  if (m === 0) return n;
+  if (n === 0) return m;
+  let prev = Array.from({ length: n + 1 }, (_, i) => i);
+  let curr = new Array(n + 1);
+  for (let i = 1; i <= m; i++) {
+    curr[0] = i;
+    for (let j = 1; j <= n; j++) {
+      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+      curr[j] = Math.min(curr[j - 1] + 1, prev[j] + 1, prev[j - 1] + cost);
+    }
+    const temp = prev;
+    prev = curr;
+    curr = temp;
+  }
+  return prev[n];
+}
+
+export function findFuzzyCityMatch(word?: string | null): string | null {
+  if (!word || word.length < 3) return null;
+  const w = word.toLowerCase().trim();
+
+  // Exact match in major cities or national city/district gazetteer:
+  // prevents valid towns/districts (e.g. "satna", "nagaur") from fuzzy-rewriting to larger cities.
+  if (COMMON_INDIAN_CITIES.includes(w) || INDIA_LOCATION_SET.has(w)) {
+    return w;
+  }
+
+  let bestMatch: string | null = null;
+  let minDistance = Infinity;
+
+  for (const city of COMMON_INDIAN_CITIES) {
+    if (city.length >= 5 && w.startsWith(city) && w.length - city.length <= 2) {
+      return city;
+    }
+    if (w.length >= 5 && city.startsWith(w) && city.length - w.length <= 2) {
+      return city;
+    }
+
+    const dist = levenshteinDistance(w, city);
+    const maxAllowed = city.length <= 4 ? 1 : (city.length <= 6 ? 1 : 2);
+
+    if (dist <= maxAllowed && dist < minDistance) {
+      if (dist === 1 || w[0] === city[0]) {
+        minDistance = dist;
+        bestMatch = city;
+      }
+    }
+  }
+
+  return bestMatch;
+}
+
 const CITY_SYNONYM_GROUPS: Array<{ keys: string[]; clauses: string[] }> = [
   { keys: ["bangalore", "bengaluru"], clauses: ["city.ilike.%bangalore%", "city.ilike.%bengaluru%"] },
   { keys: ["gurgaon", "gurugram"], clauses: ["city.ilike.%gurgaon%", "city.ilike.%gurugram%"] },
@@ -128,13 +306,50 @@ const CITY_SYNONYM_GROUPS: Array<{ keys: string[]; clauses: string[] }> = [
   { keys: ["kolkata", "calcutta"], clauses: ["city.ilike.%kolkata%", "city.ilike.%calcutta%"] },
   { keys: ["chennai", "madras"], clauses: ["city.ilike.%chennai%", "city.ilike.%madras%"] },
   { keys: ["vadodara", "baroda"], clauses: ["city.ilike.%vadodara%", "city.ilike.%baroda%"] },
-  { keys: ["kochi", "cochin"], clauses: ["city.ilike.%kochi%", "city.ilike.%cochin%"] },
+  { keys: ["kochi", "cochin", "ernakulam"], clauses: ["city.ilike.%kochi%", "city.ilike.%cochin%", "city.ilike.%ernakulam%"] },
   { keys: ["thiruvananthapuram", "trivandrum"], clauses: ["city.ilike.%thiruvananthapuram%", "city.ilike.%trivandrum%"] },
+  { keys: ["hubli", "hubballi"], clauses: ["city.ilike.%hubli%", "city.ilike.%hubballi%"] },
+  { keys: ["belgaum", "belagavi"], clauses: ["city.ilike.%belgaum%", "city.ilike.%belagavi%"] },
+  { keys: ["mysore", "mysuru"], clauses: ["city.ilike.%mysore%", "city.ilike.%mysuru%"] },
+  { keys: ["mangalore", "mangaluru"], clauses: ["city.ilike.%mangalore%", "city.ilike.%mangaluru%"] },
+  { keys: ["gulbarga", "kalaburagi"], clauses: ["city.ilike.%gulbarga%", "city.ilike.%kalaburagi%"] },
+  { keys: ["bijapur", "vijayapura"], clauses: ["city.ilike.%bijapur%", "city.ilike.%vijayapura%"] },
+  { keys: ["bellary", "ballari"], clauses: ["city.ilike.%bellary%", "city.ilike.%ballari%"] },
+  { keys: ["shimoga", "shivamogga"], clauses: ["city.ilike.%shimoga%", "city.ilike.%shivamogga%"] },
+  { keys: ["tumkur", "tumakuru"], clauses: ["city.ilike.%tumkur%", "city.ilike.%tumakuru%"] },
+  { keys: ["hospet", "hosapete", "hospete"], clauses: ["city.ilike.%hospet%", "city.ilike.%hosapete%", "city.ilike.%hospete%"] },
+  { keys: ["pondicherry", "puducherry"], clauses: ["city.ilike.%pondicherry%", "city.ilike.%puducherry%"] },
+  { keys: ["visakhapatnam", "vizag"], clauses: ["city.ilike.%visakhapatnam%", "city.ilike.%vizag%"] },
+  { keys: ["trichy", "tiruchirappalli"], clauses: ["city.ilike.%trichy%", "city.ilike.%tiruchirappalli%"] },
+  { keys: ["tuticorin", "thoothukudi"], clauses: ["city.ilike.%tuticorin%", "city.ilike.%thoothukudi%", "district.ilike.%thoothukudi%"] },
+  { keys: ["beed", "bid"], clauses: ["city.ilike.%beed%", "district.ilike.%beed%", "district.ilike.%bid%"] },
+  { keys: ["mohali", "sahibzada ajit singh nagar"], clauses: ["city.ilike.%mohali%", "district.ilike.%mohali%", "district.ilike.%sahibzada ajit singh nagar%"] },
+  { keys: ["konaseema"], clauses: ["city.ilike.%konaseema%", "district.ilike.%konaseema%"] },
+  {
+    keys: ["south twenty four parganas", "south 24 parganas", "24 paraganas south"],
+    clauses: ["district.ilike.%south twenty four parganas%", "district.ilike.%24 paraganas south%", "city.ilike.%south 24 parganas%"],
+  },
+  {
+    keys: ["north twenty four parganas", "north 24 parganas", "24 paraganas north"],
+    clauses: ["district.ilike.%north twenty four parganas%", "district.ilike.%24 paraganas north%", "city.ilike.%north 24 parganas%"],
+  },
 ];
 
+function sanitizeIndiaCoordPair(latRaw: any, lngRaw: any): { latitude: number | null; longitude: number | null } {
+  const lat = typeof latRaw === "number" ? latRaw : parseFloat(latRaw);
+  const lng = typeof lngRaw === "number" ? lngRaw : parseFloat(lngRaw);
+  if (isNaN(lat) || isNaN(lng) || (lat === 0 && lng === 0) || Math.abs(lat - lng) < 0.01) {
+    return { latitude: null, longitude: null };
+  }
+  if (lat < 6.5 || lat > 37.5 || lng < 68.0 || lng > 97.5) {
+    return { latitude: null, longitude: null };
+  }
+  return { latitude: lat, longitude: lng };
+}
+
 function applyCityFilter(q: any, city: string, includeAddressFallback = false): any {
-  const cTerm = city.trim();
-  const cLower = cTerm.toLowerCase().replace(/[-_]/g, " ");
+  let cTerm = city.trim();
+  let cLower = cTerm.toLowerCase().replace(/[-_]/g, " ");
   if (cLower.includes("pimpri") || cLower.includes("chinchwad")) {
     return q.or(
       "city.ilike.%pimpri%,city.ilike.%chinchwad%,address.ilike.%pimpri%,address.ilike.%chinchwad%,name.ilike.%pimpri%,name.ilike.%chinchwad%"
@@ -144,8 +359,40 @@ function applyCityFilter(q: any, city: string, includeAddressFallback = false): 
   if (synGroup) {
     return q.or(synGroup.clauses.join(","));
   }
+
+  // Layer 2: Typo-tolerant fuzzy city auto-correction
+  const fuzzy = findFuzzyCityMatch(cLower);
+  if (fuzzy && fuzzy !== cLower) {
+    const fuzzySyn = CITY_SYNONYM_GROUPS.find((g) => g.keys.includes(fuzzy));
+    if (fuzzySyn) {
+      return q.or(fuzzySyn.clauses.join(","));
+    }
+    cTerm = fuzzy.split(" ").map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(" ");
+  }
+
+  if (cTerm.length <= 4) {
+    // Short town/city tokens (e.g. "Una", "Agar", "Ara", "Mau", "Diu", "Puri") must match on
+    // city/district word boundaries so "%una%" never hits "Guna" or "%agar%" hits "Gandhinagar".
+    const shortClauses = [
+      `city.ilike.${cTerm}`,
+      `city.ilike.${cTerm} %`,
+      `city.ilike.% ${cTerm}`,
+      `city.ilike.% ${cTerm} %`,
+    ];
+    if (includeAddressFallback) {
+      shortClauses.push(
+        `district.ilike.${cTerm}`,
+        `district.ilike.${cTerm} %`,
+        `district.ilike.% ${cTerm}`,
+        `address.ilike.% ${cTerm},%`,
+        `address.ilike.% ${cTerm} %`,
+      );
+    }
+    return q.or(shortClauses.join(","));
+  }
+
   if (includeAddressFallback) {
-    return q.or(`city.ilike.%${cTerm}%,address.ilike.%${cTerm}%`);
+    return q.or(`city.ilike.%${cTerm}%,district.ilike.%${cTerm}%,address.ilike.%${cTerm}%`);
   }
   return q.ilike("city", `%${cTerm}%`);
 }
@@ -240,13 +487,25 @@ export async function queryBloodBanks(
 
   const limit = Math.min(Math.max(filter.limit || 10, 1), 25);
 
+  // Guard: Never perform unbounded national scan without any location or name criteria
+  if (!filter.pincode && !filter.city && !filter.district && !filter.state && !filter.name) {
+    return {
+      count: 0,
+      totalMatching: 0,
+      banks: [],
+      error: "Location required. Please specify a city, state, or pincode to locate blood banks.",
+    };
+  }
+
   try {
     let q = supabase
       .from("blood_banks")
       .select(
-        "id, source_id, name, address, city, district, state, pincode, phone, component_enabled, verified, facility_type, category",
+        "id, source_id, name, address, city, district, state, pincode, phone, component_enabled, verified, facility_type, category, latitude, longitude",
         { count: "exact" }
-      );
+      )
+      .not("name", "ilike", "-%")
+      .not("name", "is", null);
 
     if (filter.pincode) {
       q = q.eq("pincode", filter.pincode.trim());
@@ -258,7 +517,8 @@ export async function queryBloodBanks(
         q = q.ilike("district", `%${filter.district.trim()}%`);
       }
       if (filter.state) {
-        q = q.ilike("state", `%${filter.state.trim()}%`);
+        const canonState = findFuzzyStateMatch(filter.state) || filter.state;
+        q = q.ilike("state", `%${canonState.trim()}%`);
       }
       if (filter.name) {
         q = q.ilike("name", `%${filter.name.trim()}%`);
@@ -274,11 +534,16 @@ export async function queryBloodBanks(
       let fq = supabase
         .from("blood_banks")
         .select(
-          "id, source_id, name, address, city, district, state, pincode, phone, component_enabled, verified, facility_type, category",
+          "id, source_id, name, address, city, district, state, pincode, phone, component_enabled, verified, facility_type, category, latitude, longitude",
           { count: "exact" }
-        );
+        )
+        .not("name", "ilike", "-%")
+        .not("name", "is", null);
       fq = applyCityFilter(fq, filter.city, true);
-      if (filter.state) fq = fq.ilike("state", `%${filter.state.trim()}%`);
+      if (filter.state) {
+        const canonState = findFuzzyStateMatch(filter.state) || filter.state;
+        fq = fq.ilike("state", `%${canonState.trim()}%`);
+      }
       fq = fq.order("name", { ascending: true }).limit(limit);
       const fallbackRes = await fq;
       data = fallbackRes.data;
@@ -291,10 +556,17 @@ export async function queryBloodBanks(
       return { count: 0, totalMatching: 0, banks: [], error: error.message };
     }
 
-    const sanitizedBanks = (data || []).map((b: any) => ({
-      ...b,
-      phone: cleanPhone(b.phone),
-    }));
+    const sanitizedBanks = (data || [])
+      .filter((b: any) => b.name && /[a-zA-Z]/.test(b.name) && b.name.replace(/[^a-zA-Z]/g, "").length >= 3)
+      .map((b: any) => {
+        const coords = sanitizeIndiaCoordPair(b.latitude, b.longitude);
+        return {
+          ...b,
+          latitude: coords.latitude,
+          longitude: coords.longitude,
+          phone: cleanPhone(b.phone),
+        };
+      });
 
     return {
       count: sanitizedBanks.length,
@@ -362,19 +634,27 @@ export async function queryBloodStock(
     };
   }
 
+  if (filter.state) {
+    const canonState = findFuzzyStateMatch(filter.state) || filter.state;
+    filter.state = canonState;
+  }
+
   const canonicalGroup = normalizeBloodGroup(filter.blood_group);
   const locationLabel = filter.pincode
     ? `Pincode ${filter.pincode.trim()}`
     : filter.city || filter.state || "All facilities";
   const limit = Math.min(Math.max(filter.limit || 10, 1), 20);
-  const scanLimit = 250;
+  const isStateScan = Boolean(filter.state && !filter.city && !filter.pincode);
+  const scanLimit = isStateScan ? 1000 : 250;
 
   try {
-    // Step 1: Find all blood bank facilities matching location (up to scanLimit) so results rank by stock, not A-Z name
+    // Step 1: Find all blood bank facilities matching location (up to 1,000 for state scans so facilities beyond A-Z first 60 are checked)
     const buildBankQuery = (withAddressFallback: boolean) => {
       let bq = supabase
         .from("blood_banks")
-        .select("id, name, address, city, state, phone, pincode", { count: "exact" });
+        .select("id, name, address, city, state, phone, pincode, latitude, longitude", { count: "exact" })
+        .not("name", "ilike", "-%")
+        .not("name", "is", null);
 
       if (filter.pincode) {
         bq = bq.eq("pincode", filter.pincode.trim());
@@ -384,7 +664,7 @@ export async function queryBloodStock(
         bq = bq.ilike("state", `%${filter.state.trim()}%`);
       }
 
-      return bq.order("name", { ascending: true }).limit(scanLimit);
+      return bq.order("name", { ascending: true }).range(0, scanLimit - 1);
     };
 
     let { data: banks, count: totalMatchingFacilities, error: bError } = await buildBankQuery(false);
@@ -425,7 +705,7 @@ export async function queryBloodStock(
     // Step 2: Fetch mapping to staging source_bank_id in safe URL-sized batches
     const bankIdToSourceId = new Map<string, string>();
     const sourceIdToBankId = new Map<string, string>();
-    const mapBatchSize = 80;
+    const mapBatchSize = 250;
     const mapPromises = [];
     for (let i = 0; i < bankIds.length; i += mapBatchSize) {
       mapPromises.push(
@@ -452,7 +732,7 @@ export async function queryBloodStock(
     // Step 3: Query staging table in safe parallel chunks (filter > 0 in DB for speed & bounded payload)
     const stockRows: any[] = [];
     if (sourceIds.length > 0) {
-      const chunkSize = 12;
+      const chunkSize = 80;
       const chunkPromises = [];
       for (let i = 0; i < sourceIds.length; i += chunkSize) {
         const chunk = sourceIds.slice(i, i + chunkSize);
@@ -493,6 +773,9 @@ export async function queryBloodStock(
         bankId: string;
         bankName: string;
         city: string;
+        address?: string;
+        latitude?: number | null;
+        longitude?: number | null;
         phone: string | null;
         status: "stock_reported" | "zero_stock" | "unmapped_or_unreported";
         stockUnits: number;
@@ -502,13 +785,17 @@ export async function queryBloodStock(
       }
     >();
 
-    // Initialize all facilities
+    // Initialize all facilities with validated India coordinates
     for (const b of banks) {
       const sourceId = bankIdToSourceId.get(b.id);
+      const coords = sanitizeIndiaCoordPair(b.latitude, b.longitude);
       facilityStockMap.set(b.id, {
         bankId: b.id,
         bankName: b.name,
         city: b.city,
+        address: b.address || "",
+        latitude: coords.latitude,
+        longitude: coords.longitude,
         phone: cleanPhone(b.phone),
         status: sourceId ? "zero_stock" : "unmapped_or_unreported",
         stockUnits: 0,
@@ -821,6 +1108,7 @@ export async function dispatchTool(
           : `Found ${res.totalMatching} matching blood bank(s). Showing ${res.count}.`,
         data: res,
         executed: true,
+        args,
       };
     }
 
@@ -873,6 +1161,7 @@ export async function dispatchTool(
           : `Checked ${res.totalFacilitiesFound} facilities in ${res.location}. Found ${res.totalUnitsAvailable} units.`,
         data: res,
         executed: true,
+        args,
         provenance_receipt: provenanceReceipt,
       };
     }
@@ -895,6 +1184,7 @@ export async function dispatchTool(
           : `Found ${res.count} verified upcoming donation camp(s).`,
         data: res,
         executed: true,
+        args,
       };
     }
 

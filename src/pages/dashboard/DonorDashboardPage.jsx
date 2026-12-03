@@ -287,7 +287,7 @@ export const DonorDashboardPage = () => {
     if (!donorProfile?.last_donation_date) {
       return {
         isEligible: true,
-        statusText: 'CLEARED FOR DONATION',
+        statusText: 'Cleared for donation',
         badgeVariant: 'success',
         detail: 'No recent donation on record. You are clinically cleared for whole blood donation.',
         daysRemaining: 0,
@@ -306,7 +306,7 @@ export const DonorDashboardPage = () => {
     if (isReady) {
       return {
         isEligible: true,
-        statusText: 'CLEARED FOR DONATION',
+        statusText: 'Cleared for donation',
         badgeVariant: 'success',
         detail: `Last donation completed on ${last.toLocaleDateString('en-IN')}. The mandatory 90-day whole blood recovery window is satisfied.`,
         daysRemaining: 0,
@@ -322,7 +322,7 @@ export const DonorDashboardPage = () => {
 
     return {
       isEligible: false,
-      statusText: 'IN RECOVERY COOLDOWN',
+      statusText: 'In recovery cooldown',
       badgeVariant: 'warning',
       detail: `Standard 90-day clinical recovery period in progress. Next eligible on ${nextEligible.toLocaleDateString('en-IN')} (${diffDays} day${diffDays !== 1 ? 's' : ''} remaining).`,
       daysRemaining: diffDays,
@@ -374,8 +374,8 @@ export const DonorDashboardPage = () => {
                 {/* User Identity & Medical Metadata */}
                 <div className="flex items-start sm:items-center gap-4">
                   <div className="relative shrink-0">
-                    <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-red-600/10 border border-red-600/20 text-red-600 dark:text-red-400 flex items-center justify-center font-mono font-black text-2xl shadow-xs">
-                      {donorProfile?.blood_group || '🩸'}
+                    <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-xl bg-red-600/10 border border-red-600/20 text-red-600 dark:text-red-400 flex items-center justify-center font-mono font-semibold text-2xl">
+                      {donorProfile?.blood_group || 'O+'}
                     </div>
                     <span
                       className={`absolute -bottom-1 -right-1 w-4 h-4 rounded-full border-2 border-[var(--bg-surface)] ${
@@ -387,10 +387,10 @@ export const DonorDashboardPage = () => {
 
                   <div className="space-y-1">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="text-[11px] font-mono uppercase tracking-[0.16em] text-[var(--color-primary)] font-bold">
-                        Voluntary Donor Registry
+                      <span className="text-xs font-medium text-[var(--color-primary)]">
+                        Voluntary donor registry
                       </span>
-                      <span className="text-[var(--text-muted)] text-xs hidden sm:inline">•</span>
+                      <span className="text-[var(--text-muted)] text-xs hidden sm:inline">·</span>
                       <Badge variant="subtle" size="xs">
                         {userProfile?.city || 'Regional Center'}
                       </Badge>
@@ -399,7 +399,7 @@ export const DonorDashboardPage = () => {
                       </Badge>
                     </div>
 
-                    <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-[var(--text-primary)]">
+                    <h1 className="text-xl sm:text-2xl font-semibold tracking-tight text-[var(--text-primary)]">
                       {userProfile?.name || 'Registered Voluntary Donor'}
                     </h1>
 
@@ -414,25 +414,26 @@ export const DonorDashboardPage = () => {
                   <Button
                     variant="secondary"
                     size="sm"
-                    className="text-xs font-semibold"
+                    className="text-xs font-medium"
                     onClick={() => setShowEditModal(true)}
                   >
-                    Clinical Profile
+                    Clinical profile
                   </Button>
 
                   <Link
                     to="/pledge"
-                    className="px-3 py-1.5 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-secondary)] text-xs font-semibold text-[var(--text-primary)] transition-colors flex items-center gap-1.5"
+                    className="px-3 py-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-secondary)] text-xs font-medium text-[var(--text-primary)] transition-colors flex items-center gap-1.5"
                   >
-                    <span>📜</span>
-                    <span>Donor Pledge</span>
+                    <svg className="w-4 h-4 text-[var(--text-secondary)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                    <span>Donor pledge</span>
                   </Link>
 
                   <Link
                     to="/blood-camps"
-                    className="px-3 py-1.5 rounded-md bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] text-white text-xs font-bold transition-colors flex items-center gap-1.5 shadow-xs"
+                    className="px-3 py-1.5 rounded-lg bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] text-white text-xs font-medium transition-colors flex items-center gap-1.5"
                   >
-                    <span>Find Camps →</span>
+                    <span>Find camps</span>
+                    <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
                   </Link>
                 </div>
 
@@ -440,19 +441,20 @@ export const DonorDashboardPage = () => {
 
               {/* Profile Completion Bar (Quick Health Action) */}
               {profileCompletion < 100 && (
-                <div className="mt-6 pt-4 border-t border-[var(--border-subtle)] flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs bg-[var(--bg-surface-secondary)]/50 p-3 rounded-xl">
+                <div className="mt-6 pt-4 border-t border-[var(--border-subtle)] flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs bg-[var(--bg-surface-secondary)]/50 p-3.5 rounded-xl">
                   <div className="flex items-center gap-2.5">
-                    <span className="w-2 h-2 rounded-full bg-amber-500 animate-pulse" />
-                    <span className="text-[var(--text-secondary)]">
-                      Profile is <strong className="text-[var(--text-primary)]">{profileCompletion}% complete</strong>. Complete your clinical details for faster emergency match dispatch.
+                    <span className="w-2 h-2 rounded-full bg-amber-500 shrink-0" />
+                    <span className="text-[var(--text-secondary)] tabular-nums">
+                      Profile is <strong className="font-semibold text-[var(--text-primary)]">{profileCompletion}% complete</strong>. Complete your clinical details for faster emergency match dispatch.
                     </span>
                   </div>
                   <button
                     type="button"
                     onClick={() => setShowEditModal(true)}
-                    className="font-bold text-[var(--color-primary)] hover:underline self-start sm:self-auto cursor-pointer"
+                    className="inline-flex items-center gap-1 font-medium text-[var(--color-primary)] hover:underline self-start sm:self-auto cursor-pointer"
                   >
-                    Complete Profile →
+                    <span>Complete profile</span>
+                    <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
                   </button>
                 </div>
               )}
@@ -469,7 +471,7 @@ export const DonorDashboardPage = () => {
               
               {/* Clinical Eligibility Card (8 cols) */}
               <div
-                className={`md:col-span-8 p-5 rounded-2xl border transition-all flex flex-col justify-between ${
+                className={`md:col-span-8 p-5 rounded-xl border transition-colors flex flex-col justify-between ${
                   eligibility.isEligible
                     ? 'bg-emerald-500/[0.04] border-emerald-500/25'
                     : 'bg-amber-500/[0.04] border-amber-500/25'
@@ -479,11 +481,11 @@ export const DonorDashboardPage = () => {
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex items-center gap-2">
                       <span
-                        className={`w-2.5 h-2.5 rounded-full ${
-                          eligibility.isEligible ? 'bg-emerald-500 animate-pulse' : 'bg-amber-500'
+                        className={`w-2 h-2 rounded-full ${
+                          eligibility.isEligible ? 'bg-emerald-500' : 'bg-amber-500'
                         }`}
                       />
-                      <span className="text-xs font-mono font-bold tracking-wider uppercase text-[var(--text-primary)]">
+                      <span className="text-xs font-semibold text-[var(--text-primary)]">
                         {eligibility.statusText}
                       </span>
                     </div>
@@ -501,15 +503,15 @@ export const DonorDashboardPage = () => {
                 {/* Cooldown progress bar if in recovery */}
                 {!eligibility.isEligible && (
                   <div className="mt-4 pt-3 border-t border-amber-500/15 space-y-1.5">
-                    <div className="flex items-center justify-between text-[11px] font-mono text-[var(--text-muted)]">
-                      <span>Recovery Progress</span>
-                      <span className="font-bold text-[var(--text-primary)]">
+                    <div className="flex items-center justify-between text-xs font-mono tabular-nums text-[var(--text-muted)]">
+                      <span>Recovery progress</span>
+                      <span className="font-semibold text-[var(--text-primary)]">
                         {eligibility.percentCooldown}% ({eligibility.daysRemaining} days left)
                       </span>
                     </div>
                     <div className="w-full h-1.5 bg-amber-500/20 rounded-full overflow-hidden">
                       <div
-                        className="h-full bg-amber-500 transition-all duration-500 rounded-full"
+                        className="h-full bg-amber-500 transition-[width] duration-300 rounded-full"
                         style={{ width: `${eligibility.percentCooldown}%` }}
                       />
                     </div>
@@ -518,27 +520,27 @@ export const DonorDashboardPage = () => {
               </div>
 
               {/* Real-time Dispatch Availability Toggle (4 cols) */}
-              <div className="md:col-span-4 p-5 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] flex flex-col justify-between shadow-xs">
+              <div className="md:col-span-4 p-5 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] flex flex-col justify-between">
                 <div>
                   <div className="flex items-center justify-between text-xs">
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)] font-mono">
-                      EMERGENCY DISPATCH
+                    <span className="text-xs font-medium text-[var(--text-muted)]">
+                      Emergency dispatch
                     </span>
                     <span
-                      className={`inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full ${
+                      className={`inline-flex items-center gap-1.5 text-xs font-medium px-2 py-0.5 rounded-md ${
                         donorProfile?.availability
                           ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400'
                           : 'bg-zinc-500/10 text-zinc-600 dark:text-zinc-400'
                       }`}
                     >
                       <span className={`w-1.5 h-1.5 rounded-full ${donorProfile?.availability ? 'bg-emerald-500' : 'bg-zinc-400'}`} />
-                      {donorProfile?.availability ? 'Live Beacon' : 'Standby'}
+                      {donorProfile?.availability ? 'Live beacon' : 'Standby'}
                     </span>
                   </div>
 
                   <div className="mt-2.5">
-                    <div className="text-sm font-bold text-[var(--text-primary)]">
-                      {donorProfile?.availability ? 'Ready for Emergency Calls' : 'Notifications Paused'}
+                    <div className="text-sm font-semibold text-[var(--text-primary)]">
+                      {donorProfile?.availability ? 'Ready for emergency calls' : 'Notifications paused'}
                     </div>
                     <p className="text-xs text-[var(--text-muted)] mt-0.5">
                       {donorProfile?.availability
@@ -549,8 +551,8 @@ export const DonorDashboardPage = () => {
                 </div>
 
                 <div className="mt-4 pt-3 border-t border-[var(--border-subtle)] flex items-center justify-between">
-                  <span className="text-[11px] font-medium text-[var(--text-secondary)]">
-                    Toggle Availability:
+                  <span className="text-xs font-medium text-[var(--text-secondary)]">
+                    Toggle availability
                   </span>
                   <button
                     type="button"
@@ -562,7 +564,7 @@ export const DonorDashboardPage = () => {
                     aria-label="Toggle donor availability"
                   >
                     <span
-                      className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform shadow-sm ${
+                      className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
                         donorProfile?.availability ? 'translate-x-6' : 'translate-x-1'
                       }`}
                     />
@@ -578,74 +580,74 @@ export const DonorDashboardPage = () => {
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
               
               {/* Tile 1: Blood Group & Antigen */}
-              <div className="bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-2xl p-5 flex flex-col justify-between shadow-xs">
+              <div className="bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-xl p-5 flex flex-col justify-between">
                 <div className="flex items-center justify-between text-xs text-[var(--text-muted)]">
-                  <span className="text-[10px] font-mono font-bold uppercase tracking-wider">Blood Group</span>
-                  <span className="text-[10px] font-mono">CONFIRMED</span>
+                  <span className="font-medium">Blood group</span>
+                  <span className="font-mono text-xs">Confirmed</span>
                 </div>
                 <div className="my-2.5 flex items-baseline gap-2">
-                  <span className="font-mono text-3xl sm:text-4xl font-extrabold text-red-600 dark:text-red-500">
+                  <span className="font-mono text-3xl sm:text-4xl font-semibold text-red-600 dark:text-red-500">
                     {donorProfile?.blood_group || '—'}
                   </span>
                 </div>
-                <div className="pt-2 border-t border-[var(--border-subtle)] text-[11px] text-[var(--text-muted)] truncate">
+                <div className="pt-2 border-t border-[var(--border-subtle)] text-xs text-[var(--text-muted)] truncate">
                   {compatibility?.receivesFrom ? `Receives: ${compatibility.receivesFrom}` : 'Clinical antigen group'}
                 </div>
               </div>
 
               {/* Tile 2: Lifetime Completed Transfusions */}
-              <div className="bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-2xl p-5 flex flex-col justify-between shadow-xs">
+              <div className="bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-xl p-5 flex flex-col justify-between">
                 <div className="flex items-center justify-between text-xs text-[var(--text-muted)]">
-                  <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
-                    Transfusions Completed
+                  <span className="font-medium text-emerald-700 dark:text-emerald-400">
+                    Transfusions completed
                   </span>
-                  <span className="text-[10px] font-mono">VERIFIED</span>
+                  <span className="font-mono text-xs">Verified</span>
                 </div>
                 <div className="my-2.5 flex items-baseline gap-2">
-                  <span className="font-mono text-3xl sm:text-4xl font-extrabold text-[var(--text-primary)]">
+                  <span className="font-mono tabular-nums text-3xl sm:text-4xl font-semibold text-[var(--text-primary)]">
                     {totalDonations}
                   </span>
                   <span className="text-xs text-[var(--text-secondary)]">unit{totalDonations !== 1 ? 's' : ''} donated</span>
                 </div>
-                <div className="pt-2 border-t border-[var(--border-subtle)] text-[11px] text-[var(--text-muted)]">
+                <div className="pt-2 border-t border-[var(--border-subtle)] text-xs text-[var(--text-muted)]">
                   Verified by hospital coordinator logs
                 </div>
               </div>
 
               {/* Tile 3: Lives Touched (Clinical Estimate from Real Donations) */}
-              <div className="bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-2xl p-5 flex flex-col justify-between shadow-xs">
+              <div className="bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-xl p-5 flex flex-col justify-between">
                 <div className="flex items-center justify-between text-xs text-[var(--text-muted)]">
-                  <span className="text-[10px] font-mono font-bold uppercase tracking-wider">Patient Impact</span>
-                  <span className="text-[10px] font-mono">ESTIMATED</span>
+                  <span className="font-medium">Patient impact</span>
+                  <span className="font-mono text-xs">Estimated</span>
                 </div>
                 <div className="my-2.5 flex items-baseline gap-2">
-                  <span className="font-mono text-3xl sm:text-4xl font-extrabold text-[var(--color-primary)]">
+                  <span className="font-mono tabular-nums text-3xl sm:text-4xl font-semibold text-[var(--color-primary)]">
                     {totalDonations > 0 ? totalDonations * 3 : '3'}
                   </span>
                   <span className="text-xs text-[var(--text-secondary)]">
                     {totalDonations > 0 ? 'patients impacted' : 'lives per donation'}
                   </span>
                 </div>
-                <div className="pt-2 border-t border-[var(--border-subtle)] text-[11px] text-[var(--text-muted)]">
+                <div className="pt-2 border-t border-[var(--border-subtle)] text-xs text-[var(--text-muted)]">
                   1 unit yields PRBC, platelets & plasma
                 </div>
               </div>
 
               {/* Tile 4: Reliability Index & Badge */}
-              <div className="bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-2xl p-5 flex flex-col justify-between shadow-xs">
+              <div className="bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-xl p-5 flex flex-col justify-between">
                 <div className="flex items-center justify-between text-xs text-[var(--text-muted)]">
-                  <span className="text-[10px] font-mono font-bold uppercase tracking-wider">Reliability Score</span>
+                  <span className="font-medium">Reliability score</span>
                   <Badge variant={reliabilityBadge.variant} size="xs">
                     {reliabilityBadge.text}
                   </Badge>
                 </div>
                 <div className="my-2.5 flex items-baseline gap-2">
-                  <span className="font-mono text-3xl sm:text-4xl font-extrabold text-[var(--text-primary)]">
+                  <span className="font-mono tabular-nums text-3xl sm:text-4xl font-semibold text-[var(--text-primary)]">
                     {donorProfile?.reliability_score ?? 50}
                   </span>
                   <span className="text-xs text-[var(--text-muted)] font-mono">/ 100</span>
                 </div>
-                <div className="pt-2 border-t border-[var(--border-subtle)] text-[11px] text-[var(--text-muted)]">
+                <div className="pt-2 border-t border-[var(--border-subtle)] text-xs text-[var(--text-muted)]">
                   Earned via prompt emergency responses
                 </div>
               </div>
@@ -658,11 +660,11 @@ export const DonorDashboardPage = () => {
             <div className="space-y-4">
               <div className="flex items-center justify-between border-b border-[var(--border-subtle)] pb-3">
                 <div>
-                  <h2 className="text-base sm:text-lg font-bold text-[var(--text-primary)] tracking-tight flex items-center gap-2">
-                    <span>Active Commitments</span>
+                  <h2 className="text-base sm:text-lg font-semibold text-[var(--text-primary)] tracking-tight flex items-center gap-2">
+                    <span>Active commitments</span>
                     {activeCommitments.length > 0 && (
-                      <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-600 text-white animate-pulse">
-                        {activeCommitments.length} IN-FLIGHT
+                      <span className="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-medium tabular-nums bg-emerald-600 text-white">
+                        {activeCommitments.length} in-flight
                       </span>
                     )}
                   </h2>
@@ -670,21 +672,21 @@ export const DonorDashboardPage = () => {
                     Emergency requisitions you have accepted awaiting hospital blood collection.
                   </p>
                 </div>
-                <span className="font-mono text-xs text-[var(--text-muted)]">
-                  {activeCommitments.length} CONFIRMED
+                <span className="font-mono tabular-nums text-xs text-[var(--text-muted)]">
+                  {activeCommitments.length} confirmed
                 </span>
               </div>
 
               {matchesLoading ? (
-                <div className="p-6 text-center text-xs text-[var(--text-muted)] font-mono animate-pulse bg-[var(--bg-surface)] rounded-2xl border border-[var(--border-subtle)]">
+                <div className="p-6 text-center text-xs text-[var(--text-muted)] font-mono bg-[var(--bg-surface)] rounded-xl border border-[var(--border-subtle)]">
                   Checking active commitments…
                 </div>
               ) : activeCommitments.length === 0 ? (
-                <div className="p-6 text-center bg-[var(--bg-surface)] rounded-2xl border border-[var(--border-subtle)] space-y-1.5 shadow-xs">
+                <div className="p-6 text-center bg-[var(--bg-surface)] rounded-xl border border-[var(--border-subtle)] space-y-1.5">
                   <p className="text-xs font-semibold text-[var(--text-primary)]">
-                    No Active Commitments In-Flight
+                    No active commitments in-flight
                   </p>
-                  <p className="text-[11px] text-[var(--text-muted)] max-w-md mx-auto">
+                  <p className="text-xs text-[var(--text-muted)] max-w-md mx-auto">
                     When you accept an emergency match alert, the hospital location, patient blood group, and coordination details will appear here until donation collection is complete.
                   </p>
                 </div>
@@ -698,14 +700,14 @@ export const DonorDashboardPage = () => {
                     return (
                       <div
                         key={match.id}
-                        className="bg-[var(--bg-surface)] rounded-2xl p-5 sm:p-6 transition-all shadow-xs space-y-4 border-2 border-emerald-500/40 bg-emerald-500/[0.02]"
+                        className="bg-[var(--bg-surface)] rounded-xl p-5 sm:p-6 space-y-4 border border-emerald-500/40 bg-emerald-500/[0.02]"
                       >
                         <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[var(--border-subtle)]">
                           <div className="flex flex-wrap items-center gap-2.5">
-                            <span className="font-mono text-lg font-black text-red-600 dark:text-red-500">
+                            <span className="font-mono text-lg font-semibold text-red-600 dark:text-red-500">
                               {req?.blood_group}
                             </span>
-                            <span className="text-xs font-bold text-[var(--text-primary)]">
+                            <span className="text-xs font-medium tabular-nums text-[var(--text-primary)]">
                               · {req?.units_required} Unit{req?.units_required !== 1 ? 's' : ''} Needed
                             </span>
 
@@ -713,18 +715,18 @@ export const DonorDashboardPage = () => {
                               Match Confirmed · Standby
                             </Badge>
 
-                            <span className={`text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full ${
+                            <span className={`text-xs font-medium px-2 py-0.5 rounded-md capitalize ${
                               isCritical
                                 ? 'bg-red-500/15 text-red-600 dark:text-red-400 border border-red-500/30'
                                 : req?.urgency_level === 'high'
                                 ? 'bg-amber-500/15 text-amber-700 dark:text-amber-400 border border-amber-500/30'
                                 : 'bg-[var(--bg-surface-secondary)] text-[var(--text-secondary)] border border-[var(--border-subtle)]'
                             }`}>
-                              {req?.urgency_level || 'Normal'} Urgency
+                              {req?.urgency_level || 'Normal'} urgency
                             </span>
                           </div>
 
-                          <span className="text-[11px] font-mono text-[var(--text-muted)]">
+                          <span className="text-xs font-mono tabular-nums text-[var(--text-muted)]">
                             {match.responded_at
                               ? `Accepted ${new Date(match.responded_at).toLocaleString('en-IN', {
                                   dateStyle: 'medium',
@@ -735,33 +737,33 @@ export const DonorDashboardPage = () => {
                                   dateStyle: 'medium',
                                   timeStyle: 'short',
                                 })
-                              : 'In-Flight'}
+                              : 'In-flight'}
                           </span>
                         </div>
 
                         <div className="space-y-1.5">
-                          <div className="text-base font-bold text-[var(--text-primary)] flex items-center gap-2">
-                            <span>🏥</span>
+                          <div className="text-base font-semibold text-[var(--text-primary)] flex items-center gap-2">
+                            <svg className="w-4 h-4 text-[var(--color-primary)] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
                             <span>{parsed.destName || 'Hospital Blood Transfusion Unit'}</span>
                           </div>
                           <div className="text-xs text-[var(--text-secondary)] flex items-center gap-1.5">
-                            <span>📍</span>
+                            <svg className="w-4 h-4 text-[var(--text-muted)] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
                             <span>{[parsed.destCity, parsed.destState].filter(Boolean).join(', ') || 'Regional Facility'}</span>
                           </div>
 
                           {parsed.clinicalNote && (
-                            <div className="mt-2 p-3 rounded-xl bg-[var(--bg-surface-secondary)] border border-[var(--border-subtle)] text-xs text-[var(--text-secondary)] italic">
+                            <div className="mt-2 p-3 rounded-lg bg-[var(--bg-surface-secondary)] border border-[var(--border-subtle)] text-xs text-[var(--text-secondary)]">
                               "{parsed.clinicalNote}"
                             </div>
                           )}
                         </div>
 
-                        <div className="pt-3 border-t border-[var(--border-subtle)] flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs bg-emerald-500/[0.05] -mx-5 -mb-5 sm:-mx-6 sm:-mb-6 p-4 rounded-b-2xl border-t border-emerald-500/20">
+                        <div className="pt-3 border-t border-[var(--border-subtle)] flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs bg-emerald-500/[0.05] -mx-5 -mb-5 sm:-mx-6 sm:-mb-6 p-4 rounded-b-xl border-t border-emerald-500/20">
                           <div className="flex items-center gap-2 text-emerald-800 dark:text-emerald-300 font-medium">
-                            <span>✓</span>
+                            <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
                             <span>Hospital coordination active. The requester has your contact details and will coordinate physical collection.</span>
                           </div>
-                          <div className="font-mono text-[11px] text-[var(--text-muted)] shrink-0">
+                          <div className="font-mono tabular-nums text-xs text-[var(--text-muted)] shrink-0">
                             Requisition ID: {req?.id?.slice(0, 8)}…
                           </div>
                         </div>
@@ -778,11 +780,11 @@ export const DonorDashboardPage = () => {
             <div className="space-y-4">
               <div className="flex items-center justify-between border-b border-[var(--border-subtle)] pb-3">
                 <div>
-                  <h2 className="text-base sm:text-lg font-bold text-[var(--text-primary)] tracking-tight flex items-center gap-2">
-                    <span>Emergency Patient Requisitions</span>
+                  <h2 className="text-base sm:text-lg font-semibold text-[var(--text-primary)] tracking-tight flex items-center gap-2">
+                    <span>Emergency patient requisitions</span>
                     {pendingMatches.length > 0 && (
-                      <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-red-600 text-white animate-pulse">
-                        {pendingMatches.length} URGENT
+                      <span className="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-medium tabular-nums bg-red-600 text-white">
+                        {pendingMatches.length} urgent
                       </span>
                     )}
                   </h2>
@@ -790,26 +792,26 @@ export const DonorDashboardPage = () => {
                     Real-time match alerts for patients in hospital matching your blood group ({donorProfile?.blood_group || 'Registered'}).
                   </p>
                 </div>
-                <span className="font-mono text-xs text-[var(--text-muted)]">
-                  {pendingMatches.length} ACTIVE ALERTS
+                <span className="font-mono tabular-nums text-xs text-[var(--text-muted)]">
+                  {pendingMatches.length} active alert{pendingMatches.length === 1 ? '' : 's'}
                 </span>
               </div>
 
               {matchesLoading ? (
-                <div className="p-8 text-center text-xs text-[var(--text-muted)] font-mono animate-pulse bg-[var(--bg-surface)] rounded-2xl border border-[var(--border-subtle)]">
+                <div className="p-8 text-center text-xs text-[var(--text-muted)] font-mono bg-[var(--bg-surface)] rounded-xl border border-[var(--border-subtle)]">
                   Checking emergency dispatch queue…
                 </div>
               ) : pendingMatches.length === 0 ? (
-                <div className="p-8 sm:p-10 text-center bg-[var(--bg-surface)] rounded-2xl border border-[var(--border-subtle)] space-y-3 shadow-xs">
-                  <div className="w-12 h-12 rounded-2xl bg-[var(--bg-surface-secondary)] text-[var(--text-muted)] mx-auto flex items-center justify-center text-2xl">
-                    🏥
+                <div className="p-8 sm:p-10 text-center bg-[var(--bg-surface)] rounded-xl border border-[var(--border-subtle)] space-y-3">
+                  <div className="w-12 h-12 rounded-xl bg-[var(--bg-surface-secondary)] text-[var(--text-muted)] mx-auto flex items-center justify-center">
+                    <svg className="w-5 h-5 text-[var(--text-muted)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
                   </div>
                   <div>
-                    <h3 className="text-sm sm:text-base font-bold text-[var(--text-primary)]">
-                      No Pending Emergency Requests
+                    <h3 className="text-sm sm:text-base font-semibold text-[var(--text-primary)]">
+                      No pending emergency requests
                     </h3>
                     <p className="text-xs text-[var(--text-secondary)] mt-1 max-w-md mx-auto">
-                      There are currently no unmatched patient requisitions for <strong className="text-[var(--text-primary)]">{donorProfile?.blood_group || 'your group'}</strong> in your region. Keep your availability active to receive immediate dispatch notifications.
+                      There are currently no unmatched patient requisitions for <strong className="font-semibold text-[var(--text-primary)]">{donorProfile?.blood_group || 'your group'}</strong> in your region. Keep your availability active to receive immediate dispatch notifications.
                     </p>
                   </div>
                 </div>
@@ -824,39 +826,39 @@ export const DonorDashboardPage = () => {
                     return (
                       <div
                         key={match.id}
-                        className={`bg-[var(--bg-surface)] rounded-2xl p-5 sm:p-6 transition-all shadow-xs space-y-4 ${
+                        className={`bg-[var(--bg-surface)] rounded-xl p-5 sm:p-6 space-y-4 ${
                           isCritical
-                            ? 'border-2 border-red-500/40 bg-red-500/[0.02]'
+                            ? 'border border-red-500/40 bg-red-500/[0.02]'
                             : 'border border-[var(--border-subtle)] hover:border-[var(--border-medium)]'
                         }`}
                       >
                         <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[var(--border-subtle)]">
                           <div className="flex flex-wrap items-center gap-2.5">
-                            <span className="font-mono text-lg font-black text-red-600 dark:text-red-500">
+                            <span className="font-mono text-lg font-semibold text-red-600 dark:text-red-500">
                               {req?.blood_group}
                             </span>
-                            <span className="text-xs font-bold text-[var(--text-primary)]">
+                            <span className="text-xs font-medium tabular-nums text-[var(--text-primary)]">
                               · {req?.units_required} Unit{req?.units_required !== 1 ? 's' : ''} Needed
                             </span>
                             
-                            <span className={`text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full ${
+                            <span className={`text-xs font-medium px-2 py-0.5 rounded-md capitalize ${
                               isCritical
                                 ? 'bg-red-500/15 text-red-600 dark:text-red-400 border border-red-500/30'
                                 : req?.urgency_level === 'high'
                                 ? 'bg-amber-500/15 text-amber-700 dark:text-amber-400 border border-amber-500/30'
                                 : 'bg-[var(--bg-surface-secondary)] text-[var(--text-secondary)] border border-[var(--border-subtle)]'
                             }`}>
-                              {req?.urgency_level || 'Normal'} Urgency
+                              {req?.urgency_level || 'Normal'} urgency
                             </span>
 
                             {match.match_score != null && (
-                              <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/25">
-                                {match.match_score}% Match Score
+                              <span className="text-xs font-mono tabular-nums font-medium px-2 py-0.5 rounded-md bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/25">
+                                {match.match_score}% match
                               </span>
                             )}
                           </div>
 
-                          <span className="text-[11px] font-mono text-[var(--text-muted)]">
+                          <span className="text-xs font-mono tabular-nums text-[var(--text-muted)]">
                             {req?.created_at
                               ? new Date(req.created_at).toLocaleString('en-IN', {
                                   dateStyle: 'medium',
@@ -867,16 +869,16 @@ export const DonorDashboardPage = () => {
                         </div>
 
                         <div className="space-y-1.5">
-                          <div className="text-base font-bold text-[var(--text-primary)]">
+                          <div className="text-base font-semibold text-[var(--text-primary)]">
                             {parsed.destName || 'Hospital Blood Transfusion Unit'}
                           </div>
                           <div className="text-xs text-[var(--text-secondary)] flex items-center gap-1.5">
-                            <span>📍</span>
+                            <svg className="w-4 h-4 text-[var(--text-muted)] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
                             <span>{[parsed.destCity, parsed.destState].filter(Boolean).join(', ') || 'Regional Center'}</span>
                           </div>
 
                           {parsed.clinicalNote && (
-                            <div className="mt-2 p-3 rounded-xl bg-[var(--bg-surface-secondary)] border border-[var(--border-subtle)] text-xs text-[var(--text-secondary)] italic">
+                            <div className="mt-2 p-3 rounded-lg bg-[var(--bg-surface-secondary)] border border-[var(--border-subtle)] text-xs text-[var(--text-secondary)]">
                               "{parsed.clinicalNote}"
                             </div>
                           )}
@@ -895,12 +897,13 @@ export const DonorDashboardPage = () => {
                           <Button
                             variant="success"
                             size="sm"
-                            className="text-xs py-2 px-5 font-bold shadow-xs"
+                            className="text-xs py-2 px-5 font-medium inline-flex items-center gap-1.5"
                             loading={isActing && respondLoading?.response === 'accepted'}
                             disabled={!!respondLoading}
                             onClick={() => handleRespond(match.id, 'accepted')}
                           >
-                            ✓ Accept Match & Help Patient
+                            <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+                            <span>Accept match & help patient</span>
                           </Button>
                         </div>
                       </div>
@@ -913,50 +916,50 @@ export const DonorDashboardPage = () => {
             {/* ═══════════════════════════════════════════════════════════════════ */}
             {/* LOWER SECTION: TABS FOR HISTORY, CAMPS & CLINICAL IMPACT             */}
             {/* ═══════════════════════════════════════════════════════════════════ */}
-            <div className="bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-2xl p-5 sm:p-6 shadow-xs space-y-6">
+            <div className="bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-xl p-5 sm:p-6 space-y-6">
               
               {/* Tab Navigation Header */}
               <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-subtle)] pb-4">
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                   <button
                     type="button"
                     onClick={() => setActiveTab('history')}
-                    className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                    className={`px-3.5 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer tabular-nums ${
                       activeTab === 'history'
-                        ? 'bg-[var(--color-primary)] text-white shadow-xs'
+                        ? 'bg-[var(--color-primary)] text-white'
                         : 'bg-[var(--bg-surface-secondary)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                     }`}
                   >
-                    Donation History ({donationHistory.length})
+                    Donation history ({donationHistory.length})
                   </button>
 
                   <button
                     type="button"
                     onClick={() => setActiveTab('camps')}
-                    className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                    className={`px-3.5 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
                       activeTab === 'camps'
-                        ? 'bg-[var(--color-primary)] text-white shadow-xs'
+                        ? 'bg-[var(--color-primary)] text-white'
                         : 'bg-[var(--bg-surface-secondary)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                     }`}
                   >
-                    Blood Donation Camps
+                    Blood donation camps
                   </button>
 
                   <button
                     type="button"
                     onClick={() => setActiveTab('impact')}
-                    className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                    className={`px-3.5 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
                       activeTab === 'impact'
-                        ? 'bg-[var(--color-primary)] text-white shadow-xs'
+                        ? 'bg-[var(--color-primary)] text-white'
                         : 'bg-[var(--bg-surface-secondary)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                     }`}
                   >
-                    Clinical Impact & Guidelines
+                    Clinical impact & guidelines
                   </button>
                 </div>
 
                 <div className="text-xs text-[var(--text-muted)] font-mono hidden sm:block">
-                  Verified Records Only
+                  Verified records only
                 </div>
               </div>
 
@@ -965,20 +968,21 @@ export const DonorDashboardPage = () => {
                 <div className="space-y-4">
                   {donationHistory.length === 0 ? (
                     <div className="py-12 text-center space-y-3">
-                      <div className="w-12 h-12 rounded-2xl bg-[var(--bg-surface-secondary)] text-[var(--text-muted)] mx-auto flex items-center justify-center text-xl">
-                        🩸
+                      <div className="w-12 h-12 rounded-xl bg-[var(--bg-surface-secondary)] text-[var(--color-primary)] mx-auto flex items-center justify-center">
+                        <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 2C6.5 7.5 4 11.5 4 15a8 8 0 0 0 16 0c0-3.5-2.5-7.5-8-13z"/></svg>
                       </div>
                       <div className="max-w-md mx-auto">
-                        <p className="text-sm font-bold text-[var(--text-primary)]">No Recorded Donations Yet</p>
+                        <p className="text-sm font-semibold text-[var(--text-primary)]">No recorded donations yet</p>
                         <p className="text-xs text-[var(--text-secondary)] mt-1">
                           When you accept an emergency match or attend a verified blood camp, your completed transfusion will be officially logged and credited here.
                         </p>
                       </div>
                       <Link
                         to="/blood-camps"
-                        className="inline-block text-xs font-bold text-[var(--color-primary)] hover:underline pt-2"
+                        className="inline-flex items-center gap-1 text-xs font-medium text-[var(--color-primary)] hover:underline pt-2"
                       >
-                        Explore Upcoming Donation Camps →
+                        <span>Explore upcoming donation camps</span>
+                        <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
                       </Link>
                     </div>
                   ) : (
@@ -991,16 +995,16 @@ export const DonorDashboardPage = () => {
                         return (
                           <div key={don.id} className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-[var(--bg-surface-secondary)]/50 transition-colors">
                             <div className="flex items-center gap-3.5">
-                              <div className="w-10 h-10 rounded-xl bg-red-600/10 text-red-600 dark:text-red-400 font-mono font-bold flex items-center justify-center shrink-0">
-                                {req?.blood_group || donorProfile?.blood_group || '🩸'}
+                              <div className="w-10 h-10 rounded-lg bg-red-600/10 text-red-600 dark:text-red-400 font-mono font-semibold flex items-center justify-center shrink-0">
+                                {req?.blood_group || donorProfile?.blood_group || 'O+'}
                               </div>
                               <div>
-                                <div className="text-sm font-bold text-[var(--text-primary)]">
+                                <div className="text-sm font-semibold text-[var(--text-primary)]">
                                   {parsed.destName || 'Designated Transfusion Facility'}
                                 </div>
                                 <div className="text-xs text-[var(--text-secondary)]">
                                   {[parsed.destCity, parsed.destState].filter(Boolean).join(', ') || 'Regional Facility'} ·{' '}
-                                  <span className="font-mono text-[var(--text-muted)]">
+                                  <span className="font-mono tabular-nums text-[var(--text-muted)]">
                                     {new Date(don.created_at).toLocaleDateString('en-IN', {
                                       day: 'numeric',
                                       month: 'short',
@@ -1030,23 +1034,24 @@ export const DonorDashboardPage = () => {
                   {/* Registered Camps */}
                   <div className="space-y-3">
                     <div className="flex items-center justify-between">
-                      <h4 className="text-xs font-bold uppercase tracking-wider text-[var(--text-primary)]">
-                        Your Camp Registrations ({campRegistrations.length})
+                      <h4 className="text-xs font-semibold text-[var(--text-primary)] tabular-nums">
+                        Your camp registrations ({campRegistrations.length})
                       </h4>
-                      <Link to="/blood-camps" className="text-xs font-bold text-[var(--color-primary)] hover:underline">
-                        Browse All Camps →
+                      <Link to="/blood-camps" className="inline-flex items-center gap-1 text-xs font-medium text-[var(--color-primary)] hover:underline">
+                        <span>Browse all camps</span>
+                        <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
                       </Link>
                     </div>
 
                     {campRegLoading ? (
-                      <div className="p-4 text-center text-xs text-[var(--text-muted)] font-mono animate-pulse">
+                      <div className="p-4 text-center text-xs text-[var(--text-muted)] font-mono">
                         Loading registrations…
                       </div>
                     ) : campRegistrations.length === 0 ? (
                       <div className="p-6 text-center rounded-xl bg-[var(--bg-surface-secondary)]/40 border border-[var(--border-subtle)] text-xs text-[var(--text-muted)] space-y-2">
                         <p>You haven't registered for any blood donation camps yet.</p>
-                        <Link to="/blood-camps" className="inline-block font-bold text-[var(--color-primary)] hover:underline">
-                          Find Community Blood Camps Near You
+                        <Link to="/blood-camps" className="inline-block font-medium text-[var(--color-primary)] hover:underline">
+                          Find community blood camps near you
                         </Link>
                       </div>
                     ) : (
@@ -1072,7 +1077,7 @@ export const DonorDashboardPage = () => {
                               className="p-4 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] space-y-2"
                             >
                               <div className="flex items-start justify-between gap-2">
-                                <div className="text-sm font-bold text-[var(--text-primary)] truncate">
+                                <div className="text-sm font-semibold text-[var(--text-primary)] truncate">
                                   {camp.name}
                                 </div>
                                 <Badge variant={attendanceConfig.variant} size="xs" dot>
@@ -1082,9 +1087,9 @@ export const DonorDashboardPage = () => {
                               <div className="text-xs text-[var(--text-secondary)]">
                                 Organized by {camp.organization_name}
                               </div>
-                              <div className="pt-2 border-t border-[var(--border-subtle)] flex items-center justify-between text-[11px] text-[var(--text-muted)] font-mono">
-                                <span>📅 {dateStr}</span>
-                                <span>📍 {camp.city}</span>
+                              <div className="pt-2 border-t border-[var(--border-subtle)] flex items-center justify-between text-xs text-[var(--text-muted)] font-mono tabular-nums">
+                                <span className="inline-flex items-center gap-1.5"><svg className="w-3.5 h-3.5 text-[var(--text-muted)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>{dateStr}</span>
+                                <span className="inline-flex items-center gap-1.5"><svg className="w-3.5 h-3.5 text-[var(--text-muted)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>{camp.city}</span>
                               </div>
                             </div>
                           );
@@ -1097,8 +1102,8 @@ export const DonorDashboardPage = () => {
                   {upcomingCamps.length > 0 && (
                     <div className="space-y-3 pt-4 border-t border-[var(--border-subtle)]">
                       <div className="flex items-center justify-between">
-                        <h4 className="text-xs font-bold uppercase tracking-wider text-[var(--text-primary)]">
-                          Upcoming Verified Blood Camps
+                        <h4 className="text-xs font-semibold text-[var(--text-primary)]">
+                          Upcoming verified blood camps
                         </h4>
                         <Link to="/blood-camps" className="text-xs text-[var(--text-secondary)] hover:text-[var(--color-primary)]">
                           View details
@@ -1111,15 +1116,15 @@ export const DonorDashboardPage = () => {
                             key={camp.id}
                             className="p-4 rounded-xl bg-[var(--bg-surface-secondary)]/50 border border-[var(--border-subtle)] space-y-2"
                           >
-                            <div className="text-xs font-bold text-[var(--text-primary)] truncate" title={camp.name}>
+                            <div className="text-xs font-semibold text-[var(--text-primary)] truncate" title={camp.name}>
                               {camp.name}
                             </div>
-                            <div className="text-[11px] text-[var(--text-muted)] truncate">
+                            <div className="text-xs text-[var(--text-muted)] truncate">
                               {camp.organization_name}
                             </div>
-                            <div className="pt-2 border-t border-[var(--border-subtle)] flex items-center justify-between text-[11px] text-[var(--text-secondary)]">
-                              <span>📅 {camp.date}</span>
-                              <span className="font-semibold">{camp.city}</span>
+                            <div className="pt-2 border-t border-[var(--border-subtle)] flex items-center justify-between text-xs text-[var(--text-secondary)] tabular-nums">
+                              <span className="inline-flex items-center gap-1.5"><svg className="w-3.5 h-3.5 text-[var(--text-muted)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>{camp.date}</span>
+                              <span className="font-medium">{camp.city}</span>
                             </div>
                           </div>
                         ))}
@@ -1133,33 +1138,33 @@ export const DonorDashboardPage = () => {
               {activeTab === 'impact' && (
                 <div className="grid md:grid-cols-2 gap-6 items-start">
                   <div className="space-y-4">
-                    <h4 className="text-sm font-bold text-[var(--text-primary)] flex items-center gap-2">
-                      <span>🩺</span>
-                      <span>Whole Blood Component Separation</span>
+                    <h4 className="text-sm font-semibold text-[var(--text-primary)] flex items-center gap-2">
+                      <svg className="w-4 h-4 text-[var(--color-primary)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+                      <span>Whole blood component separation</span>
                     </h4>
                     <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
                       Every unit of whole blood you donate is centrifugally separated into three essential clinical products to treat up to three distinct patients:
                     </p>
                     <div className="space-y-2.5 text-xs">
-                      <div className="p-3 rounded-xl bg-[var(--bg-surface-secondary)] border border-[var(--border-subtle)]">
-                        <div className="font-bold text-[var(--text-primary)]">Packed Red Blood Cells (PRBC)</div>
-                        <div className="text-[11px] text-[var(--text-muted)] mt-0.5">Critical for trauma resuscitations, major surgeries, and severe anemia.</div>
+                      <div className="p-3.5 rounded-xl bg-[var(--bg-surface-secondary)] border border-[var(--border-subtle)]">
+                        <div className="font-semibold text-[var(--text-primary)]">Packed Red Blood Cells (PRBC)</div>
+                        <div className="text-xs text-[var(--text-muted)] mt-0.5">Critical for trauma resuscitations, major surgeries, and severe anemia.</div>
                       </div>
-                      <div className="p-3 rounded-xl bg-[var(--bg-surface-secondary)] border border-[var(--border-subtle)]">
-                        <div className="font-bold text-[var(--text-primary)]">Platelets (RDP / SDP)</div>
-                        <div className="text-[11px] text-[var(--text-muted)] mt-0.5">Essential for oncology patients, dengue management, and clotting disorders.</div>
+                      <div className="p-3.5 rounded-xl bg-[var(--bg-surface-secondary)] border border-[var(--border-subtle)]">
+                        <div className="font-semibold text-[var(--text-primary)]">Platelets (RDP / SDP)</div>
+                        <div className="text-xs text-[var(--text-muted)] mt-0.5">Essential for oncology patients, dengue management, and clotting disorders.</div>
                       </div>
-                      <div className="p-3 rounded-xl bg-[var(--bg-surface-secondary)] border border-[var(--border-subtle)]">
-                        <div className="font-bold text-[var(--text-primary)]">Fresh Frozen Plasma (FFP)</div>
-                        <div className="text-[11px] text-[var(--text-muted)] mt-0.5">Vital for severe burns, liver disease, and major coagulopathies.</div>
+                      <div className="p-3.5 rounded-xl bg-[var(--bg-surface-secondary)] border border-[var(--border-subtle)]">
+                        <div className="font-semibold text-[var(--text-primary)]">Fresh Frozen Plasma (FFP)</div>
+                        <div className="text-xs text-[var(--text-muted)] mt-0.5">Vital for severe burns, liver disease, and major coagulopathies.</div>
                       </div>
                     </div>
                   </div>
 
                   <div className="space-y-4">
-                    <h4 className="text-sm font-bold text-[var(--text-primary)] flex items-center gap-2">
-                      <span>📋</span>
-                      <span>Standard Donor Eligibility Checklist</span>
+                    <h4 className="text-sm font-semibold text-[var(--text-primary)] flex items-center gap-2">
+                      <svg className="w-4 h-4 text-[var(--text-secondary)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+                      <span>Standard donor eligibility checklist</span>
                     </h4>
                     <ul className="text-xs text-[var(--text-secondary)] space-y-2 list-disc list-inside bg-[var(--bg-surface-secondary)]/50 p-4 rounded-xl border border-[var(--border-subtle)]">
                       <li>Age between 18 and 65 years</li>
@@ -1168,7 +1173,7 @@ export const DonorDashboardPage = () => {
                       <li>Mandatory 90-day cooldown between whole blood donations</li>
                       <li>No antibiotics, acute infections, or tattoos within the last 6 months</li>
                     </ul>
-                    <p className="text-[11px] text-[var(--text-muted)] italic">
+                    <p className="text-xs text-[var(--text-muted)]">
                       Final clinical suitability is confirmed on-site by a licensed medical phlebotomist prior to blood draw.
                     </p>
                   </div>

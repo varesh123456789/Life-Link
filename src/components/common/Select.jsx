@@ -34,7 +34,7 @@ export const Select = ({
   return (
     <div className={`mb-4 ${containerClassName}`}>
       {label && (
-        <label className="block text-xs font-bold uppercase tracking-wider text-[var(--text-secondary)] mb-1.5">
+        <label className="block text-xs font-medium text-[var(--text-secondary)] mb-1.5">
           {label} {required && <span className="text-[var(--color-primary)]">*</span>}
         </label>
       )}
@@ -72,8 +72,12 @@ export const Select = ({
         <p className="text-[11px] text-[var(--text-muted)] mt-1">{helperText}</p>
       )}
       {error && (
-        <p className="text-xs mt-1 font-semibold flex items-center gap-1 text-[var(--color-danger)]">
-          <span aria-hidden="true">⚠</span>
+        <p className="text-xs mt-1 font-medium flex items-center gap-1.5 text-[var(--color-danger)]">
+          <svg className="w-3.5 h-3.5 flex-shrink-0" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+            <circle cx="8" cy="8" r="7" />
+            <line x1="8" y1="5" x2="8" y2="9" />
+            <circle cx="8" cy="11.5" r="0.5" fill="currentColor" />
+          </svg>
           <span>{error.message}</span>
         </p>
       )}

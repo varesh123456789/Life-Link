@@ -7,6 +7,7 @@ import { useToast } from '../../context/ToastContext';
 import { Button } from '../common/Button';
 import { Input } from '../common/Input';
 import { getIndianStates, getDistrictsForState } from '../../utils/indianStatesDistricts';
+import { calculateAge } from '../../utils/ageCalculator';
 
 /**
  * Enhanced pledge form schema with all new fields
@@ -24,9 +25,8 @@ const pledgeSchema = z.object({
     .refine((val) => {
       if (!val) return false;
       const date = new Date(val);
-      const today = new Date();
-      const age = today.getFullYear() - date.getFullYear();
-      return age >= 18;
+      if (isNaN(date.getTime())) return false;
+      return calculateAge(date) >= 18;
     }, 'You must be at least 18 years old'),
   email: z.string()
     .email('Invalid email address')
@@ -221,7 +221,7 @@ export const PledgeFormMultiStep = ({ onSuccess }) => {
         // Don't fail the entire pledge if email fails
       }
 
-      success('Pledge created successfully!');
+      success('Pledge created');
 
       reset();
       setCurrentStep(4); // Move to success screen
@@ -231,6 +231,8 @@ export const PledgeFormMultiStep = ({ onSuccess }) => {
       onSuccess({
         certificateNumber: pledgeResult.certificate_number,
         pledgedAt: pledgeResult.pledged_at,
+        fullName: data.fullName,
+        email: data.email,
       });
     } catch (err) {
       const errorMessage = err instanceof Error ? err.message : 'Failed to create pledge';
@@ -258,24 +260,28 @@ export const PledgeFormMultiStep = ({ onSuccess }) => {
                 {/* Step circle */}
                 <div
                   className={`
-                    w-10 h-10 rounded-full flex items-center justify-center font-semibold text-sm
-                    transition-all duration-300
+                    w-10 h-10 rounded-full flex items-center justify-center font-medium text-sm tabular-nums
+                    transition-colors duration-200
                     ${isCurrent
-                      ? 'bg-[var(--color-primary)] text-[var(--text-inverse)] ring-4 ring-[var(--color-primary)]/30'
+                      ? 'bg-[var(--color-primary)] text-[var(--text-inverse)] ring-4 ring-[var(--color-primary)]/20'
                       : isCompleted
                         ? 'bg-[var(--color-success)] text-[var(--text-inverse)]'
                         : 'bg-[var(--bg-surface)] border border-[var(--border-medium)] text-[var(--text-secondary)]'
                     }
                   `}
                 >
-                  {isCompleted ? '✓' : stepNum}
+                  {isCompleted ? (
+                    <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <polyline points="20 6 9 17 4 12" />
+                    </svg>
+                  ) : stepNum}
                 </div>
 
                 {/* Connector line */}
                 {index < steps.length - 1 && (
                   <div
                     className={`
-                      flex-1 h-1 mx-2 rounded-full transition-all duration-300
+                      flex-1 h-1 mx-2 rounded-full transition-colors duration-200
                       ${isCompleted ? 'bg-[var(--color-success)]' : 'bg-[var(--border-subtle)]'}
                     `}
                   />
@@ -289,11 +295,11 @@ export const PledgeFormMultiStep = ({ onSuccess }) => {
         <div className="sm:hidden flex items-center gap-2">
           <div className="flex-1 h-1 bg-[var(--bg-surface)] rounded-full overflow-hidden">
             <div
-              className="h-full bg-[var(--color-primary)] transition-all duration-500"
+              className="h-full bg-[var(--color-primary)] transition-[width] duration-300"
               style={{ width: `${(currentStep / 4) * 100}%` }}
             />
           </div>
-          <span className="text-xs font-semibold text-[var(--text-secondary)] ml-2 min-w-fit">
+          <span className="text-xs font-medium tabular-nums text-[var(--text-secondary)] ml-2 min-w-fit">
             Step {currentStep}/4
           </span>
         </div>
@@ -305,8 +311,8 @@ export const PledgeFormMultiStep = ({ onSuccess }) => {
   const renderStep1 = () => (
     <div className="space-y-6 animate-fadeInUp">
       <div className="space-y-2">
-        <h2 className="text-2xl font-bold text-[var(--text-primary)]">
-          Your Details
+        <h2 className="text-2xl font-semibold text-[var(--text-primary)]">
+          Your details
         </h2>
         <p className="text-sm text-[var(--text-secondary)]">
           Help us know more about you
@@ -314,9 +320,9 @@ export const PledgeFormMultiStep = ({ onSuccess }) => {
       </div>
 
       {/* Personal Information Section */}
-      <div className="bg-[var(--bg-surface-secondary)]/50 rounded-lg p-4 border border-[var(--border-subtle)]">
-        <h3 className="text-xs font-semibold tracking-widest uppercase text-[var(--text-muted)] mb-4">
-          Personal Information
+      <div className="bg-[var(--bg-surface-secondary)]/50 rounded-xl p-5 border border-[var(--border-subtle)]">
+        <h3 className="text-xs font-medium text-[var(--text-muted)] mb-4">
+          Personal information
         </h3>
 
         {/* Full Name */}
@@ -414,8 +420,8 @@ export const PledgeFormMultiStep = ({ onSuccess }) => {
       </div>
 
       {/* Location Section */}
-      <div className="bg-[var(--bg-surface-secondary)]/50 rounded-lg p-4 border border-[var(--border-subtle)]">
-        <h3 className="text-xs font-semibold tracking-widest uppercase text-[var(--text-muted)] mb-4">
+      <div className="bg-[var(--bg-surface-secondary)]/50 rounded-xl p-5 border border-[var(--border-subtle)]">
+        <h3 className="text-xs font-medium text-[var(--text-muted)] mb-4">
           Location
         </h3>
 
@@ -512,8 +518,8 @@ export const PledgeFormMultiStep = ({ onSuccess }) => {
   const renderStep2 = () => (
     <div className="space-y-6 animate-fadeInUp">
       <div className="space-y-2">
-        <h2 className="text-2xl font-bold text-[var(--text-primary)] flex items-center gap-2">
-          Your Commitment Matters ❤️
+        <h2 className="text-2xl font-semibold text-[var(--text-primary)]">
+          Your commitment matters
         </h2>
         <p className="text-sm text-[var(--text-secondary)]">
           Confirm your eligibility and pledge
@@ -521,10 +527,10 @@ export const PledgeFormMultiStep = ({ onSuccess }) => {
       </div>
 
       {/* Age Confirmation Card */}
-      <div className="bg-gradient-to-br from-[var(--color-primary)]/10 via-[var(--bg-surface)] to-[var(--bg-surface-secondary)] rounded-lg p-6 border border-[var(--color-primary)]/30">
+      <div className="bg-[var(--bg-surface-secondary)]/40 rounded-xl p-5 border border-[var(--border-subtle)]">
         <div className="flex items-start gap-4">
-          <div className="w-12 h-12 rounded-full bg-[var(--color-primary)]/20 flex items-center justify-center flex-shrink-0">
-            <svg className="w-6 h-6 text-[var(--color-primary)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+          <div className="w-10 h-10 rounded-lg bg-[var(--color-primary)]/10 flex items-center justify-center flex-shrink-0">
+            <svg className="w-4 h-4 text-[var(--color-primary)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
               <circle cx="12" cy="7" r="4" />
             </svg>
@@ -532,7 +538,7 @@ export const PledgeFormMultiStep = ({ onSuccess }) => {
           <div className="flex-1">
             <div className="flex items-start justify-between gap-4">
               <div>
-                <h3 className="font-semibold text-[var(--text-primary)] mb-1">Age & Eligibility</h3>
+                <h3 className="font-semibold text-[var(--text-primary)] mb-1">Age & eligibility</h3>
                 <p className="text-sm text-[var(--text-secondary)]">
                   I confirm that I am 18 years or older and in good health.
                 </p>
@@ -547,7 +553,7 @@ export const PledgeFormMultiStep = ({ onSuccess }) => {
               </label>
             </div>
             {errors.ageConfirmed && (
-              <p className="text-xs font-semibold text-[var(--color-danger)] mt-2">
+              <p className="text-xs font-medium text-[var(--color-danger)] mt-2">
                 {errors.ageConfirmed.message}
               </p>
             )}
@@ -556,17 +562,17 @@ export const PledgeFormMultiStep = ({ onSuccess }) => {
       </div>
 
       {/* Pledge Confirmation Card */}
-      <div className="bg-gradient-to-br from-[var(--color-success)]/10 via-[var(--bg-surface)] to-[var(--bg-surface-secondary)] rounded-lg p-6 border border-[var(--color-success)]/30">
+      <div className="bg-[var(--bg-surface-secondary)]/40 rounded-xl p-5 border border-[var(--border-subtle)]">
         <div className="flex items-start gap-4">
-          <div className="w-12 h-12 rounded-full bg-[var(--color-success)]/20 flex items-center justify-center flex-shrink-0">
-            <svg className="w-6 h-6 text-[var(--color-success)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+          <div className="w-10 h-10 rounded-lg bg-[var(--color-success)]/10 flex items-center justify-center flex-shrink-0">
+            <svg className="w-4 h-4 text-[var(--color-success)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <polyline points="20 6 9 17 4 12" />
             </svg>
           </div>
           <div className="flex-1">
             <div className="flex items-start justify-between gap-4">
               <div>
-                <h3 className="font-semibold text-[var(--text-primary)] mb-1">Blood Donation Pledge</h3>
+                <h3 className="font-semibold text-[var(--text-primary)] mb-1">Blood donation pledge</h3>
                 <p className="text-sm text-[var(--text-secondary)]">
                   I pledge to donate blood when I am eligible and able to do so.
                 </p>
@@ -581,7 +587,7 @@ export const PledgeFormMultiStep = ({ onSuccess }) => {
               </label>
             </div>
             {errors.pledgeConfirmed && (
-              <p className="text-xs font-semibold text-[var(--color-danger)] mt-2">
+              <p className="text-xs font-medium text-[var(--color-danger)] mt-2">
                 {errors.pledgeConfirmed.message}
               </p>
             )}
@@ -590,9 +596,9 @@ export const PledgeFormMultiStep = ({ onSuccess }) => {
       </div>
 
       {/* Inspirational Message */}
-      <div className="text-center py-4">
-        <p className="text-sm font-semibold text-[var(--text-secondary)]">
-          Small actions create big change. ❤️
+      <div className="text-center py-2">
+        <p className="text-sm font-medium text-[var(--text-secondary)]">
+          Small actions create big change
         </p>
       </div>
 
@@ -607,24 +613,24 @@ export const PledgeFormMultiStep = ({ onSuccess }) => {
   const renderStep3 = () => (
     <div className="space-y-6 animate-fadeInUp">
       <div className="space-y-2">
-        <h2 className="text-2xl font-bold text-[var(--text-primary)]">
-          Review Your Pledge
+        <h2 className="text-2xl font-semibold text-[var(--text-primary)]">
+          Review your pledge
         </h2>
         <p className="text-sm text-[var(--text-secondary)]">
-          Please verify your information before submission
+          Verify your information before submission
         </p>
       </div>
 
       {/* Personal Details */}
-      <div className="bg-[var(--bg-surface)] rounded-lg p-6 border border-[var(--border-subtle)]">
+      <div className="bg-[var(--bg-surface)] rounded-xl p-6 border border-[var(--border-subtle)]">
         <div className="flex items-center justify-between mb-4">
-          <h3 className="text-xs font-semibold tracking-widest uppercase text-[var(--text-muted)]">
-            Personal Details
+          <h3 className="text-xs font-medium text-[var(--text-muted)]">
+            Personal details
           </h3>
           <button
             type="button"
             onClick={() => setCurrentStep(1)}
-            className="text-xs font-semibold text-[var(--color-primary)] hover:text-[var(--color-primary-hover)] transition-colors"
+            className="text-xs font-medium text-[var(--color-primary)] hover:text-[var(--color-primary-hover)] transition-colors cursor-pointer"
           >
             Edit
           </button>
@@ -632,66 +638,66 @@ export const PledgeFormMultiStep = ({ onSuccess }) => {
 
         <div className="grid sm:grid-cols-2 gap-4">
           <div>
-            <p className="text-xs text-[var(--text-muted)] mb-1">Full Name</p>
-            <p className="text-sm font-semibold text-[var(--text-primary)]">{formData.fullName}</p>
+            <p className="text-xs text-[var(--text-muted)] mb-1">Full name</p>
+            <p className="text-sm font-medium text-[var(--text-primary)]">{formData.fullName}</p>
           </div>
           <div>
             <p className="text-xs text-[var(--text-muted)] mb-1">Gender</p>
-            <p className="text-sm font-semibold text-[var(--text-primary)] capitalize">{formData.gender}</p>
+            <p className="text-sm font-medium text-[var(--text-primary)] capitalize">{formData.gender}</p>
           </div>
           <div>
-            <p className="text-xs text-[var(--text-muted)] mb-1">Date of Birth</p>
-            <p className="text-sm font-semibold text-[var(--text-primary)]">
+            <p className="text-xs text-[var(--text-muted)] mb-1">Date of birth</p>
+            <p className="text-sm font-medium tabular-nums text-[var(--text-primary)]">
               {formData.dateOfBirth ? new Date(formData.dateOfBirth).toLocaleDateString() : '-'}
             </p>
           </div>
           <div>
             <p className="text-xs text-[var(--text-muted)] mb-1">Email</p>
-            <p className="text-sm font-semibold text-[var(--text-primary)]">{formData.email}</p>
+            <p className="text-sm font-medium text-[var(--text-primary)]">{formData.email}</p>
           </div>
           <div>
             <p className="text-xs text-[var(--text-muted)] mb-1">Mobile</p>
-            <p className="text-sm font-semibold text-[var(--text-primary)]">{formData.mobileNumber}</p>
+            <p className="text-sm font-medium tabular-nums text-[var(--text-primary)]">{formData.mobileNumber}</p>
           </div>
         </div>
       </div>
 
       {/* Location Details */}
-      <div className="bg-[var(--bg-surface)] rounded-lg p-6 border border-[var(--border-subtle)]">
-        <h3 className="text-xs font-semibold tracking-widest uppercase text-[var(--text-muted)] mb-4">
+      <div className="bg-[var(--bg-surface)] rounded-xl p-6 border border-[var(--border-subtle)]">
+        <h3 className="text-xs font-medium text-[var(--text-muted)] mb-4">
           Location
         </h3>
 
         <div className="grid sm:grid-cols-2 gap-4">
           <div>
             <p className="text-xs text-[var(--text-muted)] mb-1">State</p>
-            <p className="text-sm font-semibold text-[var(--text-primary)]">{formData.state}</p>
+            <p className="text-sm font-medium text-[var(--text-primary)]">{formData.state}</p>
           </div>
           <div>
             <p className="text-xs text-[var(--text-muted)] mb-1">District</p>
-            <p className="text-sm font-semibold text-[var(--text-primary)]">{formData.district}</p>
+            <p className="text-sm font-medium text-[var(--text-primary)]">{formData.district}</p>
           </div>
           <div>
             <p className="text-xs text-[var(--text-muted)] mb-1">City</p>
-            <p className="text-sm font-semibold text-[var(--text-primary)]">{formData.city}</p>
+            <p className="text-sm font-medium text-[var(--text-primary)]">{formData.city}</p>
           </div>
           <div>
-            <p className="text-xs text-[var(--text-muted)] mb-1">Pin Code</p>
-            <p className="text-sm font-semibold text-[var(--text-primary)]">{formData.pincode}</p>
+            <p className="text-xs text-[var(--text-muted)] mb-1">Pin code</p>
+            <p className="text-sm font-medium tabular-nums text-[var(--text-primary)]">{formData.pincode}</p>
           </div>
         </div>
       </div>
 
       {/* Commitment Confirmation */}
-      <div className="bg-[var(--bg-surface)] rounded-lg p-6 border border-[var(--border-subtle)]">
+      <div className="bg-[var(--bg-surface)] rounded-xl p-6 border border-[var(--border-subtle)]">
         <div className="flex items-center justify-between mb-4">
-          <h3 className="text-xs font-semibold tracking-widest uppercase text-[var(--text-muted)]">
+          <h3 className="text-xs font-medium text-[var(--text-muted)]">
             Commitment
           </h3>
           <button
             type="button"
             onClick={() => setCurrentStep(2)}
-            className="text-xs font-semibold text-[var(--color-primary)] hover:text-[var(--color-primary-hover)] transition-colors"
+            className="text-xs font-medium text-[var(--color-primary)] hover:text-[var(--color-primary-hover)] transition-colors cursor-pointer"
           >
             Edit
           </button>
@@ -700,7 +706,7 @@ export const PledgeFormMultiStep = ({ onSuccess }) => {
         <div className="space-y-2">
           <div className="flex items-center gap-2">
             <span className="w-4 h-4 rounded-full bg-[var(--color-primary)] flex items-center justify-center flex-shrink-0">
-              <svg className="w-2.5 h-2.5 text-white" viewBox="0 0 24 24" fill="currentColor">
+              <svg className="w-2.5 h-2.5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <polyline points="20 6 9 17 4 12" />
               </svg>
             </span>
@@ -708,7 +714,7 @@ export const PledgeFormMultiStep = ({ onSuccess }) => {
           </div>
           <div className="flex items-center gap-2">
             <span className="w-4 h-4 rounded-full bg-[var(--color-primary)] flex items-center justify-center flex-shrink-0">
-              <svg className="w-2.5 h-2.5 text-white" viewBox="0 0 24 24" fill="currentColor">
+              <svg className="w-2.5 h-2.5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <polyline points="20 6 9 17 4 12" />
               </svg>
             </span>
@@ -744,9 +750,13 @@ export const PledgeFormMultiStep = ({ onSuccess }) => {
           variant="secondary"
           onClick={handlePreviousStep}
           disabled={currentStep === 1 || submitLoading}
-          className="flex-1"
+          className="flex-1 inline-flex items-center justify-center gap-1.5"
         >
-          ← Back
+          <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <line x1="19" y1="12" x2="5" y2="12" />
+            <polyline points="12 19 5 12 12 5" />
+          </svg>
+          <span>Back</span>
         </Button>
 
         {currentStep < 3 ? (
@@ -755,9 +765,13 @@ export const PledgeFormMultiStep = ({ onSuccess }) => {
             variant="primary"
             onClick={handleNextStep}
             disabled={submitLoading}
-            className="flex-1"
+            className="flex-1 inline-flex items-center justify-center gap-1.5"
           >
-            Next →
+            <span>Next</span>
+            <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <line x1="5" y1="12" x2="19" y2="12" />
+              <polyline points="12 5 19 12 12 19" />
+            </svg>
           </Button>
         ) : (
           <Button
@@ -765,9 +779,13 @@ export const PledgeFormMultiStep = ({ onSuccess }) => {
             variant="primary"
             loading={submitLoading}
             disabled={submitLoading}
-            className="flex-1"
+            className="flex-1 inline-flex items-center justify-center gap-1.5"
           >
-            Submit My Pledge →
+            <span>Submit my pledge</span>
+            <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <line x1="5" y1="12" x2="19" y2="12" />
+              <polyline points="12 5 19 12 12 19" />
+            </svg>
           </Button>
         )}
       </div>

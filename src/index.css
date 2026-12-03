@@ -8,6 +8,36 @@
    Brand red (#B91C1C) is used sparingly — only on the wordmark and CTAs.
    ══════════════════════════════════════════════════════════════════════════ */
 
+/* ══════════════════════════════════════════════════════════════════════════
+   Global Clean Scrollbar: Invisible scrollbars across all modern browsers
+   Preserves full smooth wheel, trackpad, and touch scrolling without unsightly tracks
+   ══════════════════════════════════════════════════════════════════════════ */
+html,
+body,
+* {
+  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none; /* IE and Edge */
+}
+
+html::-webkit-scrollbar,
+body::-webkit-scrollbar,
+*::-webkit-scrollbar {
+  display: none !important; /* Chrome, Safari, Opera */
+  width: 0 !important;
+  height: 0 !important;
+}
+
+/* Hide spin buttons on number inputs across all browsers */
+input[type="number"]::-webkit-outer-spin-button,
+input[type="number"]::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+input[type="number"] {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
 :root {
   /* Typography */
   --font-sans: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
@@ -81,20 +111,26 @@
   --ring-brand:   0 0 0 3px rgba(185, 28, 28, 0.15);
   --ring-danger:  0 0 0 3px rgba(185, 28, 28, 0.15);
   --ring-success: 0 0 0 3px rgba(22, 101, 52, 0.15);
+  --ambient-paths-opacity: 0.12;
 
-  /* Map — used by NetworkSection polygon fills */
-  --map-canvas-bg:           #F4F4F2;
-  --map-state-base:          #EBEBE7;
-  --map-state-med:           #D4D4D4;
-  --map-state-high:          #A3A3A3;
-  --map-state-stroke:        #A3A3A3;
-  --map-state-hover:         #FECACA;
+  /* Map — Cartographic Atlas Theme Tokens (light) */
+  --map-canvas-bg:           #EDF3F7;   /* Pale arctic ocean wash */
+  --map-grid-color:          rgba(59, 93, 126, 0.15);
+  --map-state-base:          #CBD5E1;   /* Clean slate-alabaster landmass */
+  --map-state-med:           #B8C7D9;
+  --map-state-high:          #A4B7CE;
+  --map-state-stroke:        #475569;   /* Darker, high-contrast crisp state boundary */
+  --map-state-hover:         #FBCFE8;
   --map-state-selected:      #B91C1C;
   --map-state-selected-stroke: #FFFFFF;
   --map-pin-gov:             #166534;
   --map-pin-charity:         #1E40AF;
   --map-pin-private:         #7C3AED;
   --map-pin-general:         #B91C1C;
+  --map-water-label:         #475569;
+  --map-city-label:          #0F172A;
+  --map-neighbor-bg:         rgba(15, 23, 42, 0.04);
+  --map-neighbor-stroke:     #64748B;   /* Darker distinct country borders */
 }
 
 [data-theme="dark"] {
@@ -151,20 +187,26 @@
   --ring-brand:   0 0 0 3px rgba(220, 38, 38, 0.25);
   --ring-danger:  0 0 0 3px rgba(248, 113, 113, 0.25);
   --ring-success: 0 0 0 3px rgba(74, 222, 128, 0.25);
+  --ambient-paths-opacity: 0.15;
 
-  /* Map (dark) */
+  /* Map (dark — restored Lifelink palette with darker distinct borders) */
   --map-canvas-bg:           #141414;
+  --map-grid-color:          rgba(255, 255, 255, 0.07);
   --map-state-base:          #2A2A2A;
   --map-state-med:           #323232;
   --map-state-high:          #404040;
-  --map-state-stroke:        #525252;
+  --map-state-stroke:        #171717;   /* Deep solid dark boundary for crisp separation */
   --map-state-hover:         #7F1D1D;
   --map-state-selected:      #DC2626;
-  --map-state-selected-stroke: #F5F5F5;
+  --map-state-selected-stroke: #FFFFFF;
   --map-pin-gov:             #4ADE80;
   --map-pin-charity:         #60A5FA;
   --map-pin-private:         #C084FC;
   --map-pin-general:         #F87171;
+  --map-water-label:         #737373;
+  --map-city-label:          #E5E5E5;
+  --map-neighbor-bg:         rgba(255, 255, 255, 0.03);
+  --map-neighbor-stroke:     #262626;   /* Defined dark country borders */
 }
 
 @layer base {
@@ -447,5 +489,39 @@ html.theme-transitioning *,
 html.theme-transitioning *::before,
 html.theme-transitioning *::after {
   transition: none !important;
+}
+
+/* Flowing SVG paths backdrop (Login split panel, dual-theme red) */
+@keyframes lifelink-flow-path {
+  0% {
+    stroke-dasharray: 0.35 0.65;
+    stroke-dashoffset: 0;
+  }
+  50% {
+    stroke-dasharray: 0.9 0.1;
+    stroke-dashoffset: -1;
+  }
+  100% {
+    stroke-dasharray: 0.35 0.65;
+    stroke-dashoffset: 0;
+  }
+}
+
+.lifelink-flow-path {
+  animation-name: lifelink-flow-path;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  will-change: stroke-dashoffset, stroke-dasharray;
+}
+
+.lifelink-ambient-paths {
+  opacity: var(--ambient-paths-opacity);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lifelink-flow-path {
+    animation: none !important;
+    stroke-dasharray: none !important;
+  }
 }
 

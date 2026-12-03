@@ -1,8 +1,11 @@
 import React, { useEffect, useLayoutEffect, useRef, useState, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
+import { useLocation, haversineDistanceKm } from "../../context/LocationContext";
 import { supabase } from "../../lib/supabaseClient";
 import { renderFormattedMarkdown } from "./KarishmaMarkdownRenderer";
+import { SpecialText } from "./SpecialText";
+import { Velaris } from "./Velaris";
 import {
   createOrb,
   pillW,
@@ -18,7 +21,7 @@ import {
   ASSEMBLE,
   RESOLVE,
   CONDENSE,
-  unfoldTracks,
+  condenseToPillTracks,
   R_OUT,
   R_IN,
   R_RESOLVE,
@@ -371,6 +374,7 @@ function createRuntime(env) {
       if (sig.aborted) throw ABORT;
     };
     try {
+      env.ui.resetLabel();
       env.ui.setPhase("launch");
       hist.length = 0;
       if (!reduced) {
@@ -422,16 +426,14 @@ function createRuntime(env) {
         await go(CONDENSE);
 
         env.ui.setPhase("unfold");
-        wDur = 320;
-        wStagger = n > 1 ? Math.min(45, 280 / (n - 1)) : 0;
-        invalidateWords();
-        env.ui.setAnswer(body);
-        await go(unfoldTracks(geo, (n - 1) * wStagger + wDur));
+        env.ui.commitAnswer?.(body);
+        env.ui.live("Answer ready: " + body);
+        await go(condenseToPillTracks(geo));
       } else {
         env.ui.setPhase("resolve");
         env.ui.swapLabel(COPY.done);
         await go(R_RESOLVE);
-        await sleep(350 / env.getSpeed(), sig);
+        await sleep(300 / env.getSpeed(), sig);
         if (sig.aborted) throw ABORT;
 
         env.ui.setPhase("condense");
@@ -439,24 +441,28 @@ function createRuntime(env) {
         await go(R_CONDENSE);
 
         env.ui.setPhase("unfold");
-        wDur = 250;
-        wStagger = 0;
-        env.ui.setAnswer(body);
+        env.ui.commitAnswer?.(body);
+        env.ui.live("Answer ready: " + body);
         await go(R_GREEN_OUT);
-        setNow("w", geo.cw);
-        setNow("h", CARD_H);
-        setNow("r", 20);
-        setNow("dotS", 1);
-        await go(rCardIn(wDur));
       }
 
-      env.ui.setPhase("answered");
-      env.ui.live("Answer ready: " + body);
-      env.ui.focusAnswer();
-      env.ui.commitAnswer?.(body);
-      await sleep(200 / env.getSpeed(), sig);
       if (sig.aborted) throw ABORT;
-      await toIdle("reset");
+      setNow("pulse", -1);
+      invalidateWords();
+      orb.reset();
+      hist.length = 0;
+      geo.pw = pillW();
+      geo.cw = cardW();
+      geo.H = env.getHomeDy ? env.getHomeDy() : homeDy();
+      resetChannels();
+      applyPath();
+      current = null;
+      busy = false;
+      idling = false;
+      env.ui.lock(false);
+      env.ui.resetLabel();
+      env.ui.setPhase("idle");
+      env.ui.idleReady();
     } catch (e) {
       if (e === ABORT) return;
       hard();
@@ -543,7 +549,9 @@ function createRuntime(env) {
 
   return {
     start(text, cfg) {
-      if (busy) return false;
+      if (busy) {
+        hard();
+      }
       busy = true;
       geo.pw = pillW();
       geo.cw = cardW();
@@ -593,21 +601,163 @@ const useIsoLayoutEffect =
 
 const getHomeDy = () => {
   const isMobile = typeof window !== "undefined" && window.innerWidth <= 768;
-  return isMobile ? 64 : 69;
+  return isMobile ? 98 : 102;
 };
+
+let cachedMasterBanks = null;
+
+async function getMasterBloodBanks() {
+  if (cachedMasterBanks) return cachedMasterBanks;
+  try {
+    const res = await fetch("/data/blood_banks.json");
+    if (res.ok) {
+      const data = await res.json();
+      cachedMasterBanks = (data.bloodBanks || []).filter(
+        (b) => b.name && b.name.trim() !== "-, -" && b.name.trim().length >= 3
+      );
+      return cachedMasterBanks;
+    }
+  } catch (err) {
+    console.error("Failed to load blood banks for proximity search:", err);
+  }
+  return [];
+}
+
+async function getNearestBloodBanksMarkdown(userLat, userLng, hint = "", count = 5) {
+  const allBanks = await getMasterBloodBanks();
+  if (!allBanks || allBanks.length === 0) {
+    return "The national blood bank directory is temporarily unavailable. Please try again or visit [/directory](/directory).";
+  }
+
+  let results = [];
+
+  const hasCoords =
+    typeof userLat === "number" &&
+    typeof userLng === "number" &&
+    !isNaN(userLat) &&
+    !isNaN(userLng) &&
+    (userLat !== 0 || userLng !== 0);
+
+  if (hasCoords) {
+    results = allBanks
+      .filter((b) => b.lat && b.lng && !isNaN(parseFloat(b.lat)) && !isNaN(parseFloat(b.lng)))
+      .map((b) => ({
+        ...b,
+        distanceKm:
+          Math.round(haversineDistanceKm(userLat, userLng, parseFloat(b.lat), parseFloat(b.lng)) * 10) / 10,
+      }))
+      .sort((a, b) => a.distanceKm - b.distanceKm)
+      .slice(0, count);
+  } else if (hint) {
+    const cleanHint = hint.trim().toLowerCase();
+    const isPincode = /^\d{6}$/.test(cleanHint);
+
+    if (isPincode) {
+      const exactPin = allBanks.filter((b) => (b.pincode || "").trim() === cleanHint);
+      if (exactPin.length > 0 && exactPin.length < count) {
+        const cityOrDist = (exactPin[0].district || exactPin[0].city || "").toLowerCase();
+        const nearbyInDist = allBanks.filter(
+          (b) =>
+            (b.pincode || "").trim() !== cleanHint &&
+            ((b.district || "").toLowerCase() === cityOrDist ||
+              (b.city || "").toLowerCase() === cityOrDist)
+        );
+        results = [...exactPin, ...nearbyInDist].slice(0, count);
+      } else {
+        results = exactPin.slice(0, count);
+      }
+    } else {
+      results = allBanks
+        .filter(
+          (b) =>
+            (b.city || "").toLowerCase().includes(cleanHint) ||
+            (b.district || "").toLowerCase().includes(cleanHint) ||
+            (b.address || "").toLowerCase().includes(cleanHint) ||
+            (b.state || "").toLowerCase().includes(cleanHint)
+        )
+        .slice(0, count);
+    }
+  }
+
+  if (results.length === 0) {
+    return `No matching blood banks were found near "${hint || "your location"}". Please search by city, district, or 6-digit pincode in the [Blood Bank Directory](/directory).`;
+  }
+
+  const items = results.map((b, i) => {
+    const city = b.city || b.district || "";
+    const phone = b.contactNo || b.mobile || b.helpline || "Not listed";
+    const distLine = b.distanceKm != null ? `\n- **Distance:** ${b.distanceKm} km away` : "";
+    const addr = b.address || [b.city, b.state].filter(Boolean).join(", ") || "Address not listed";
+
+    return `${i + 1}. **${b.name}**${city ? ` (${city})` : ""}${distLine}\n- **Phone:** ${phone}\n- **Address:** ${addr}`;
+  });
+
+  const isJunkLocation = (s) =>
+    !s || s.length < 3 || /^\d|1st|2nd|3rd|floor|road|near|opp|hall|plot|bldg|survey|s\.no/i.test(s.trim());
+
+  const cleanHint = isJunkLocation(hint) ? "" : hint.trim();
+  const locationLabel =
+    cleanHint ||
+    (results[0]?.city && !isJunkLocation(results[0].city)
+      ? results[0].city
+      : results[0]?.district || "your location");
+
+  return [
+    `Here are verified blood bank facilities closest to your location (**${locationLabel}**):`,
+    items.join("\n\n"),
+    `*(Always call ahead to confirm blood group availability and staff before traveling. You can also explore all facilities in the [Blood Bank Directory](/directory).)*`,
+  ].join("\n\n");
+}
 
 export default function KarishmaOrbOverlay({ open, onClose }) {
   const { user } = useAuth();
   const navigate = useNavigate();
+  const { location, requestLocation } = useLocation();
+  const locationRef = useRef(location);
+  locationRef.current = location;
+  const submitTextRef = useRef(null);
   const [phase, setPhaseState] = useState("idle");
 
   const handleOverlayNavigate = useCallback(
-    (url) => {
+    async (url) => {
       if (!url) return;
+      if (url === "action:request-location") {
+        try {
+          const loc = await requestLocation();
+          if (loc && loc.latitude && loc.longitude) {
+            locationRef.current = loc;
+            submitTextRef.current?.("Find blood banks near me");
+          } else {
+            const runId = currentRunThreadIdRef.current || activeConvIdRef.current;
+            setConversations((prev) =>
+              prev.map((c) =>
+                c.id === runId
+                  ? {
+                      ...c,
+                      messages: [
+                        ...c.messages,
+                        {
+                          id: "asst-" + Date.now(),
+                          role: "assistant",
+                          content:
+                            "⚠️ **Location permission was not granted.**\n\nPlease ensure location access is allowed in your browser settings, or search directly by typing your **city**, **district**, or **6-digit pincode** (e.g. *Delhi*, *Mumbai*, or *110019*).",
+                          timestamp: Date.now(),
+                        },
+                      ],
+                    }
+                  : c
+              )
+            );
+          }
+        } catch (err) {
+          console.error("Location request failed:", err);
+        }
+        return;
+      }
       onClose?.();
       navigate(url);
     },
-    [onClose, navigate]
+    [onClose, navigate, requestLocation]
   );
   const [value, setValue] = useState("");
   const [lbl, setLbl] = useState({
@@ -616,10 +766,13 @@ export default function KarishmaOrbOverlay({ open, onClose }) {
     n: 0,
   });
   const [answer, setAnswer] = useState("");
+  const [revealingMsgId, setRevealingMsgId] = useState(null);
+  const lastUserMsgIdRef = useRef(null);
+  const revealClearTimerRef = useRef(0);
 
   // Modern AI Chat presentation state (Sidebar + Conversation Threads)
   const [conversations, setConversations] = useState([
-    { id: "current", title: "New question", time: "Active", messages: [] },
+    { id: "current", title: "New question", time: "Just now", messages: [] },
     {
       id: "conv-1",
       title: "B+ blood in Delhi",
@@ -761,9 +914,10 @@ Top Reporting Blood Banks in Delhi (B+ Stock)
   conversationsRef.current = conversations;
   const currentRunThreadIdRef = useRef("current");
   const scrollContainerRef = useRef(null);
-  const [sidebarOpen, setSidebarOpen] = useState(false);
-  const sidebarOpenRef = useRef(sidebarOpen);
-  sidebarOpenRef.current = sidebarOpen;
+  const [desktopSidebarOpen, setDesktopSidebarOpen] = useState(true);
+  const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
+  const mobileSidebarOpenRef = useRef(mobileSidebarOpen);
+  mobileSidebarOpenRef.current = mobileSidebarOpen;
 
   const activeConv =
     conversations.find((c) => c.id === activeConvId) || conversations[0];
@@ -835,23 +989,111 @@ Top Reporting Blood Banks in Delhi (B+ Stock)
           content: typeof m.content === "string" ? m.content.slice(0, 1200) : "",
         }));
 
-      // Verify active user session before invocation
-      const { data: sessionData } = await supabase.auth.getSession();
-      const session = sessionData?.session;
+      // Proximity query handler (Find blood banks near me / closest centers)
+      const isProximityQuery = /\b(near\s+me|nearest|nearby|closest|around\s+me|blood\s+near|banks?\s+near|find\s+blood\s+near)\b/i.test(text);
+      if (isProximityQuery) {
+        const curLoc = locationRef.current;
+        const isFresh = curLoc && curLoc.timestamp && Date.now() - curLoc.timestamp < 10 * 60 * 1000;
+        if (curLoc && curLoc.latitude && curLoc.longitude && isFresh) {
+          setProviderMeta({
+            provider: "karishma",
+            model: "proximity",
+            fallback: false,
+            earliestRetry: null,
+          });
+          return await getNearestBloodBanksMarkdown(
+            curLoc.latitude,
+            curLoc.longitude,
+            curLoc.city || "your current location"
+          );
+        }
 
+        // Location is not known yet - prompt the user explicitly in chat first!
+        setProviderMeta({
+          provider: "karishma",
+          model: "system",
+          fallback: false,
+          earliestRetry: null,
+        });
+        return [
+          "### Share your location to find nearest blood banks",
+          "To calculate real travel distances and show you the closest verified blood banks with live stock, please provide your location:",
+          "",
+          "[Share My Current Location](action:request-location)",
+          "",
+          "Or enter your **city**, **area**, or **6-digit pincode** (for example: **'Kalkaji, Delhi'** or **'110019'**).",
+        ].join("\n\n");
+      }
+
+      // Check if user provided a bare 6-digit pincode directory lookup (without stock/camp modifiers):
+      const pinMatch = text.match(/\b(\d{6})\b/);
+      const hasStockOrCampModifier =
+        /\b(stocks?|units?|available|availability|prbc|ffp|plasma|platelets?|sdp|rdp|cryo|whole\s*blood|camps?|drives?|a\+|a-|b\+|b-|o\+|o-|ab\+|ab-)\b/i.test(
+          text
+        );
+      if (pinMatch && !hasStockOrCampModifier) {
+        setProviderMeta({
+          provider: "karishma",
+          model: "proximity",
+          fallback: false,
+          earliestRetry: null,
+        });
+        return await getNearestBloodBanksMarkdown(null, null, pinMatch[1]);
+      }
+
+      // Check if user was previously prompted for location and replied with a city/area:
+      const lastAsstMsg = [...allMsgs].reverse().find((m) => m.role === "assistant");
+      const isAwaitingLocation =
+        lastAsstMsg &&
+        typeof lastAsstMsg.content === "string" &&
+        (lastAsstMsg.content.includes("Share your location to find nearest blood banks") ||
+          lastAsstMsg.content.includes("Precise Location Required") ||
+          lastAsstMsg.content.includes("provide your location"));
+
+      if (isAwaitingLocation && text.trim().length >= 2 && text.trim().length <= 50) {
+        const cleanQuery = text.trim();
+        const banks = await getMasterBloodBanks();
+        const matches = banks.filter(
+          (b) =>
+            (b.city || "").toLowerCase().includes(cleanQuery.toLowerCase()) ||
+            (b.district || "").toLowerCase().includes(cleanQuery.toLowerCase()) ||
+            (b.state || "").toLowerCase().includes(cleanQuery.toLowerCase()) ||
+            (b.address || "").toLowerCase().includes(cleanQuery.toLowerCase())
+        );
+        if (matches.length > 0) {
+          setProviderMeta({
+            provider: "karishma",
+            model: "proximity",
+            fallback: false,
+            earliestRetry: null,
+          });
+          return await getNearestBloodBanksMarkdown(null, null, cleanQuery);
+        }
+      }
+
+      // Use active user JWT when signed in, or public anon key for guest visitors
+      let session = (await supabase.auth.getSession())?.data?.session;
       if (!session || !session.access_token) {
-        return "Please sign in to chat with Karishma. Click 'Sign In' at the top of the page to access emergency blood coordination.";
+        try {
+          const refreshRes = await supabase.auth.refreshSession();
+          session = refreshRes?.data?.session;
+        } catch (_) {}
+      }
+
+      const authBearer = session?.access_token || import.meta.env.VITE_SUPABASE_ANON_KEY;
+      if (!authBearer) {
+        return "Service configuration error — please sign in or refresh the page.";
       }
 
       const res = await supabase.functions.invoke("karishma-gateway", {
         body: {
-          message: text,
+          message: text.trim(),
           history: recentHistory,
           thread_id: activeId !== "current" ? activeId : null,
           provenance_receipts: currentConv?.provenance_receipts || [],
         },
         headers: {
-          Authorization: `Bearer ${session.access_token}`,
+          Authorization: `Bearer ${authBearer}`,
         },
       });
 
@@ -905,6 +1147,52 @@ Top Reporting Blood Banks in Delhi (B+ Stock)
       }
       return d.text || "Unexpected response received.";
     } catch (err) {
+      console.error("Karishma gateway submission error:", err);
+      // Graceful offline directory fallback when the query specifies a location or pincode
+      try {
+        const pinFallback = text.match(/\b([1-9][0-9]{5})\b/);
+        if (pinFallback) {
+          const offlineReply = await getNearestBloodBanksMarkdown(null, null, pinFallback[1]);
+          if (offlineReply && !offlineReply.startsWith("No matching blood banks")) {
+            setProviderMeta({
+              provider: "karishma",
+              model: "offline-directory",
+              fallback: true,
+              earliestRetry: null,
+            });
+            return `${offlineReply}\n\n*(Showing verified offline directory records while live stock service reconnects.)*`;
+          }
+        }
+        const qTokens = (text || "")
+          .toLowerCase()
+          .replace(/[^a-z\s-]/g, " ")
+          .split(/\s+/)
+          .filter((w) => w.length >= 4 && !["blood", "bank", "banks", "find", "show", "need", "near", "stock", "units", "india", "center", "centre"].includes(w));
+        if (qTokens.length > 0) {
+          const banks = await getMasterBloodBanks();
+          const matchedHint = qTokens.find((tok) =>
+            banks.some(
+              (b) =>
+                (b.city || "").toLowerCase() === tok ||
+                (b.district || "").toLowerCase() === tok ||
+                (b.state || "").toLowerCase() === tok ||
+                (b.state || "").toLowerCase().includes(tok)
+            )
+          );
+          if (matchedHint) {
+            const offlineReply = await getNearestBloodBanksMarkdown(null, null, matchedHint);
+            if (offlineReply && !offlineReply.startsWith("No matching blood banks")) {
+              setProviderMeta({
+                provider: "karishma",
+                model: "offline-directory",
+                fallback: true,
+                earliestRetry: null,
+              });
+              return `${offlineReply}\n\n*(Showing verified offline directory records while live stock service reconnects.)*`;
+            }
+          }
+        }
+      } catch (_) {}
       return "Connection error — please retry.";
     }
   }, []);
@@ -965,6 +1253,14 @@ Top Reporting Blood Banks in Delhi (B+ Stock)
         setAnswer: (s) => setAnswer(s),
         commitAnswer: (b) => {
           const runId = currentRunThreadIdRef.current || activeConvIdRef.current;
+          const asstId = "asst-" + Date.now();
+          const targetUserId = lastUserMsgIdRef.current;
+          setRevealingMsgId(asstId);
+          window.clearTimeout(revealClearTimerRef.current);
+          revealClearTimerRef.current = window.setTimeout(() => {
+            setRevealingMsgId((prev) => (prev === asstId ? null : prev));
+          }, 950);
+
           setConversations((prev) =>
             prev.map((c) =>
               c.id === runId
@@ -973,7 +1269,7 @@ Top Reporting Blood Banks in Delhi (B+ Stock)
                     messages: [
                       ...c.messages,
                       {
-                        id: "asst-" + Date.now(),
+                        id: asstId,
                         role: "assistant",
                         content: b,
                         timestamp: Date.now(),
@@ -983,9 +1279,20 @@ Top Reporting Blood Banks in Delhi (B+ Stock)
                 : c
             )
           );
-          setTimeout(() => {
-            scrollToBottom("smooth");
-          }, 40);
+          requestAnimationFrame(() => {
+            requestAnimationFrame(() => {
+              const scroller = scrollContainerRef.current;
+              if (!scroller) return;
+              const userRow = targetUserId
+                ? scroller.querySelector(`[data-msg-id="${targetUserId}"]`)
+                : null;
+              if (userRow) {
+                userRow.scrollIntoView({ behavior: "smooth", block: "start" });
+              } else {
+                scrollToBottom("smooth");
+              }
+            });
+          });
         },
         clearInput: () => setValue(""),
         live: (s) => {
@@ -1010,8 +1317,8 @@ Top Reporting Blood Banks in Delhi (B+ Stock)
     const onKey = (e) => {
       if (e.key === "Escape") {
         e.preventDefault();
-        if (sidebarOpenRef.current) {
-          setSidebarOpen(false);
+        if (mobileSidebarOpenRef.current) {
+          setMobileSidebarOpen(false);
           return;
         }
         if (
@@ -1040,6 +1347,7 @@ Top Reporting Blood Banks in Delhi (B+ Stock)
       window.clearTimeout(timers.current.typing);
       window.clearTimeout(timers.current.shake);
       window.clearTimeout(timers.current.flash);
+      window.clearTimeout(revealClearTimerRef.current);
       rt.destroy();
       rtRef.current = null;
     };
@@ -1081,11 +1389,13 @@ Top Reporting Blood Banks in Delhi (B+ Stock)
       e.preventDefault();
   };
 
-  const onFormSubmit = (e) => {
-    e.preventDefault();
+  const submitText = useCallback((textToSend) => {
     const rt = rtRef.current;
-    if (!rt || rt.busy() || phaseRef.current !== "idle") return;
-    const text = value.trim();
+    if (!rt) return;
+    if (rt.busy() || phaseRef.current !== "idle") {
+      rt.hard();
+    }
+    const text = (textToSend || "").trim();
     if (!text) {
       shake();
       return;
@@ -1102,6 +1412,7 @@ Top Reporting Blood Banks in Delhi (B+ Stock)
       content: text,
       timestamp: Date.now(),
     };
+    lastUserMsgIdRef.current = userMsg.id;
 
     // Update active conversation: append user message, update title if first question
     setConversations((prev) =>
@@ -1128,11 +1439,26 @@ Top Reporting Blood Banks in Delhi (B+ Stock)
     }, 40);
 
     rt.start(text, makeCfg());
+  }, [makeCfg, scrollToBottom]);
+
+  submitTextRef.current = submitText;
+
+  const onFormSubmit = (e) => {
+    e.preventDefault();
+    submitText(value);
   };
 
   const onReset = () => {
     handleNewQuestionClick();
   };
+
+  const toggleSidebar = useCallback(() => {
+    if (typeof window !== "undefined" && window.innerWidth <= 768) {
+      setMobileSidebarOpen((prev) => !prev);
+    } else {
+      setDesktopSidebarOpen((prev) => !prev);
+    }
+  }, []);
 
   // Sidebar actions: start a genuinely new empty thread without deleting previous threads
   const handleNewQuestionClick = () => {
@@ -1143,7 +1469,7 @@ Top Reporting Blood Banks in Delhi (B+ Stock)
         rtRef.current?.hard();
       }
       setValue("");
-      setSidebarOpen(false);
+      setMobileSidebarOpen(false);
       setTimeout(() => {
         if (typeof window !== "undefined" && window.innerWidth > 768) {
           inputRef.current?.focus({ preventScroll: true });
@@ -1156,7 +1482,7 @@ Top Reporting Blood Banks in Delhi (B+ Stock)
     const newThread = {
       id: newId,
       title: "New question",
-      time: "Active",
+      time: "Just now",
       messages: [],
     };
 
@@ -1168,7 +1494,7 @@ Top Reporting Blood Banks in Delhi (B+ Stock)
       rtRef.current?.hard();
     }
     setValue("");
-    setSidebarOpen(false);
+    setMobileSidebarOpen(false);
     setTimeout(() => {
       if (typeof window !== "undefined" && window.innerWidth > 768) {
         inputRef.current?.focus({ preventScroll: true });
@@ -1181,7 +1507,7 @@ Top Reporting Blood Banks in Delhi (B+ Stock)
     setActiveConvId(conv.id);
     activeConvIdRef.current = conv.id;
     currentRunThreadIdRef.current = conv.id;
-    setSidebarOpen(false);
+    setMobileSidebarOpen(false);
     if (phaseRef.current !== "idle") {
       rtRef.current?.hard();
     }
@@ -1209,6 +1535,31 @@ Top Reporting Blood Banks in Delhi (B+ Stock)
         </span>
       </>
     );
+
+  // Lock background page scroll when Karishma overlay is open
+  useEffect(() => {
+    if (!open) return;
+    const originalBodyOverflow = document.body.style.overflow;
+    const originalHtmlOverflow = document.documentElement.style.overflow;
+    const originalBodyScrollbar = document.body.style.scrollbarWidth;
+    const originalHtmlScrollbar = document.documentElement.style.scrollbarWidth;
+
+    document.body.style.overflow = "hidden";
+    document.documentElement.style.overflow = "hidden";
+    document.body.style.scrollbarWidth = "none";
+    document.documentElement.style.scrollbarWidth = "none";
+    document.body.classList.add("karishma-modal-open");
+    document.documentElement.classList.add("karishma-modal-open");
+
+    return () => {
+      document.body.style.overflow = originalBodyOverflow;
+      document.documentElement.style.overflow = originalHtmlOverflow;
+      document.body.style.scrollbarWidth = originalBodyScrollbar;
+      document.documentElement.style.scrollbarWidth = originalHtmlScrollbar;
+      document.body.classList.remove("karishma-modal-open");
+      document.documentElement.classList.remove("karishma-modal-open");
+    };
+  }, [open]);
 
   // CRITICAL: Unconditional hooks order preserved. Guard is strictly AFTER all hooks.
   if (!open) return null;
@@ -1241,132 +1592,76 @@ Top Reporting Blood Banks in Delhi (B+ Stock)
           }
         }}
       >
-        {/* Left Sidebar */}
-        <aside
-          className={`mo-sidebar ${sidebarOpen ? "mo-sidebar-open" : ""}`}
-          aria-label="Karishma chat history"
-        >
-          <div className="mo-sidebar-header">
-            <div className="mo-sidebar-brand">
-              <div className="mo-brand-orb" aria-hidden="true">
-                <span className="mo-brand-core" />
-                <span className="mo-brand-ring" />
-              </div>
-              <div className="mo-brand-meta">
-                <div className="mo-brand-title">
-                  Karishma <span className="mo-brand-pill">AI</span>
-                </div>
-                <div className="mo-brand-subtitle">LifeLink Clinical Chat</div>
-              </div>
-            </div>
-
+        {/* Unified Top Header — single centered "Karishma AI" and sidebar toggle */}
+        <header className="mo-topbar">
+          <div className="mo-topbar-left">
             <button
               type="button"
-              className="mo-sidebar-close-mobile"
-              onClick={() => setSidebarOpen(false)}
-              aria-label="Close conversation sidebar"
-            >
-              ×
-            </button>
-          </div>
-
-          <div className="mo-sidebar-action">
-            <button
-              type="button"
-              className="mo-new-chat-btn"
-              onClick={handleNewQuestionClick}
+              className="mo-sidebar-toggle"
+              onClick={toggleSidebar}
+              aria-label="Toggle chats sidebar"
+              title={desktopSidebarOpen ? "Hide chats" : "Show chats"}
             >
               <svg
                 viewBox="0 0 24 24"
                 fill="none"
                 stroke="currentColor"
-                strokeWidth="2"
+                strokeWidth="1.8"
                 strokeLinecap="round"
                 strokeLinejoin="round"
                 aria-hidden="true"
               >
-                <line x1="12" y1="5" x2="12" y2="19" />
-                <line x1="5" y1="12" x2="19" y2="12" />
+                <rect x="3" y="3" width="18" height="18" rx="2.5" />
+                <line x1="9" y1="3" x2="9" y2="21" />
               </svg>
-              <span>New question</span>
             </button>
           </div>
 
-          <div className="mo-sidebar-section">
-            <div className="mo-section-heading">Recent conversations</div>
-            <div className="mo-conv-list" role="list">
-              {conversations.map((c) => {
-                const isSelected = activeConvId === c.id;
-                return (
-                  <button
-                    key={c.id}
-                    type="button"
-                    role="listitem"
-                    className={`mo-conv-item ${
-                      isSelected ? "mo-conv-item-selected" : ""
-                    }`}
-                    onClick={() => handleSelectConv(c)}
-                    aria-current={isSelected ? "true" : undefined}
-                  >
-                    <svg
-                      className="mo-conv-icon"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="1.8"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      aria-hidden="true"
-                    >
-                      <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
-                    </svg>
-                    <div className="mo-conv-meta">
-                      <span className="mo-conv-title">{c.title}</span>
-                      <span className="mo-conv-time">{c.time}</span>
-                    </div>
-                    {isSelected && <span className="mo-conv-active-dot" />}
-                  </button>
-                );
-              })}
-            </div>
+          <div className="mo-topbar-center">
+            <h1 className="mo-topbar-brand-title" aria-label="Karishma AI">
+              <SpecialText speed={20} repeatInterval={10} className="mo-topbar-special-text">
+                Karishma AI
+              </SpecialText>
+            </h1>
           </div>
 
-          <div className="mo-sidebar-footer">
-            <div className="mo-user-pill">
-              <span className="mo-user-avatar" aria-hidden="true">
-                {user?.email ? user.email.charAt(0).toUpperCase() : "U"}
-              </span>
-              <div className="mo-user-info">
-                <span className="mo-user-email">
-                  {user?.email || "Authenticated User"}
-                </span>
-                <span className="mo-user-status">Live Gemini Gateway</span>
-              </div>
-            </div>
+          <div className="mo-topbar-right">
+            <button
+              type="button"
+              className="mo-overlay-close"
+              onClick={onClose}
+              aria-label="Close Karishma"
+            >
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className="w-4 h-4 shrink-0 block pointer-events-none"
+              >
+                <line x1="18" y1="6" x2="6" y2="18" />
+                <line x1="6" y1="6" x2="18" y2="18" />
+              </svg>
+            </button>
           </div>
-        </aside>
+        </header>
 
-        {/* Mobile sidebar drawer backdrop */}
-        {sidebarOpen && (
-          <div
-            className="mo-sidebar-backdrop"
-            onClick={() => setSidebarOpen(false)}
-            aria-hidden="true"
-          />
-        )}
-
-        <main
-          className={`mo-stage ${activeConv.messages && activeConv.messages.length > 0 ? "mo-stage-has-messages" : ""}`}
-          aria-label="Karishma chat area"
-        >
-          {/* Top Bar with Clear Karishma Title & Thread Indication */}
-          <header className="mo-topbar">
-            <div className="mo-topbar-left">
+        <div className="mo-workspace">
+          {/* Collapsible Left Sidebar */}
+          <aside
+            className={`mo-sidebar ${desktopSidebarOpen ? "" : "mo-sidebar-collapsed"} ${mobileSidebarOpen ? "mo-sidebar-open" : ""}`}
+            aria-label="Karishma chat history"
+            aria-hidden={typeof window !== "undefined" && window.innerWidth > 768 ? !desktopSidebarOpen : undefined}
+          >
+            <div className="mo-sidebar-action">
               <button
                 type="button"
-                className="mo-sidebar-toggle"
-                onClick={() => setSidebarOpen((prev) => !prev)}
-                aria-label={sidebarOpen ? "Close sidebar" : "Open sidebar"}
+                className="mo-new-chat-btn"
+                onClick={handleNewQuestionClick}
               >
                 <svg
                   viewBox="0 0 24 24"
@@ -1377,37 +1672,72 @@ Top Reporting Blood Banks in Delhi (B+ Stock)
                   strokeLinejoin="round"
                   aria-hidden="true"
                 >
-                  <line x1="3" y1="12" x2="21" y2="12" />
-                  <line x1="3" y1="6" x2="21" y2="6" />
-                  <line x1="3" y1="18" x2="21" y2="18" />
+                  <line x1="12" y1="5" x2="12" y2="19" />
+                  <line x1="5" y1="12" x2="19" y2="12" />
                 </svg>
+                <span>New question</span>
               </button>
+            </div>
 
-              <div className="mo-topbar-brand">
-                <span className="mo-topbar-status-dot" aria-hidden="true" />
-                <h1 className="mo-topbar-name">Karishma</h1>
-                <span className="mo-topbar-pill">Online</span>
+            <div className="mo-sidebar-section">
+              <div className="mo-section-heading">Recent conversations</div>
+              <div className="mo-conv-list" role="list">
+                {conversations.map((c) => {
+                  const isSelected = activeConvId === c.id;
+                  return (
+                    <button
+                      key={c.id}
+                      type="button"
+                      role="listitem"
+                      className={`mo-conv-item ${
+                        isSelected ? "mo-conv-item-selected" : ""
+                      }`}
+                      onClick={() => handleSelectConv(c)}
+                      aria-current={isSelected ? "true" : undefined}
+                    >
+                      <svg
+                        className="mo-conv-icon"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="1.8"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        aria-hidden="true"
+                      >
+                        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+                      </svg>
+                      <div className="mo-conv-meta">
+                        <span className="mo-conv-title">{c.title}</span>
+                        <span className="mo-conv-time">{c.time}</span>
+                      </div>
+                      {isSelected && <span className="mo-conv-active-dot" />}
+                    </button>
+                  );
+                })}
               </div>
             </div>
+          </aside>
 
-            <div className="mo-topbar-thread" aria-live="polite">
-              <span className="mo-thread-label">Thread:</span>
-              <span className="mo-thread-name">{activeConv.title}</span>
-            </div>
+          {/* Mobile sidebar drawer backdrop */}
+          {mobileSidebarOpen && (
+            <div
+              className="mo-sidebar-backdrop"
+              onClick={() => setMobileSidebarOpen(false)}
+              aria-hidden="true"
+            />
+          )}
 
-            <div className="mo-topbar-right">
-              <button
-                type="button"
-                className="mo-overlay-close"
-                onClick={onClose}
-                aria-label="Close Karishma"
-              >
-                ×
-              </button>
-            </div>
-          </header>
+          <main
+            className={`mo-stage ${activeConv.messages && activeConv.messages.length > 0 ? "mo-stage-has-messages" : ""}`}
+            aria-label="Karishma chat area"
+          >
+            <Velaris
+              className="mo-stage-shader"
+              height="100%"
+            />
 
-          <div className="mo-halo" aria-hidden="true" />
+            <div className="mo-halo" aria-hidden="true" />
 
           {/* Vertically Scrollable Conversation History Container */}
           <div className="mo-chat-scroll" ref={scrollContainerRef}>
@@ -1442,12 +1772,12 @@ Top Reporting Blood Banks in Delhi (B+ Stock)
                 <div className="mo-messages-list">
                   {activeConv.messages.map((msg) =>
                     msg.role === "user" ? (
-                      <div key={msg.id} className="mo-msg-row mo-msg-user">
+                      <div key={msg.id} data-msg-id={msg.id} className="mo-msg-row mo-msg-user">
                         <div className="mo-user-bubble">{msg.content}</div>
                       </div>
                     ) : (
                       <div key={msg.id} className="mo-msg-row mo-msg-assistant">
-                        <div className="mo-history-card">
+                        <div className={`mo-history-card ${revealingMsgId === msg.id ? "mo-history-card--entering" : ""}`}>
                           <div className="mo-a-head">
                             <div className="mo-a-head-left">
                               <span className="mo-a-avatar" aria-hidden="true">
@@ -1583,12 +1913,18 @@ Top Reporting Blood Banks in Delhi (B+ Stock)
                         }`}
                         title={providerMeta.fallback ? "Served via automatic high-speed fallback provider" : "Served via primary intelligence model"}
                       >
-                        {providerMeta.fallback ? "🔄 Fallback: " : "⚡ "}
+                        {providerMeta.fallback ? "Fallback: " : "Active: "}
                         {providerMeta.provider === "gemini"
                           ? "Gemini"
                           : providerMeta.provider === "groq"
                           ? "Groq (Llama 3.3)"
-                          : "OpenRouter"}
+                          : providerMeta.provider === "lifelink-verified-db"
+                          ? "Verified Database"
+                          : providerMeta.provider === "lifelink-verified-rag"
+                          ? "Knowledge Base"
+                          : providerMeta.provider === "openrouter"
+                          ? "OpenRouter"
+                          : "LifeLink Assistant"}
                       </span>
                     )}
                   </div>
@@ -1640,7 +1976,8 @@ Top Reporting Blood Banks in Delhi (B+ Stock)
               {labelInner(lbl.cur)}
             </span>
           </div>
-        </main>
+          </main>
+        </div>
       </div>
 
       <div className="mo-live" ref={liveRef} role="status" aria-live="polite" />

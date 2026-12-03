@@ -3,11 +3,13 @@ import { useAuth } from '../../context/AuthContext';
 import { Button } from './Button';
 import { ThemeToggle } from './ThemeToggle';
 import { Badge } from './Badge';
+import { HeartPulseIcon } from '../ui/heart-pulse';
 
 const ROLE_LABELS = {
   donor: { text: 'Donor', variant: 'success' },
   requester: { text: 'Requester', variant: 'info' },
-  super_admin: { text: 'Super Admin', variant: 'danger' },
+  super_admin: { text: 'Admin', variant: 'danger' },
+  organizer: { text: 'Organizer', variant: 'warning' },
 };
 
 export const Navbar = () => {
@@ -29,16 +31,12 @@ export const Navbar = () => {
         <div className="flex justify-between items-center h-16">
           
           {/* Logo & Brand */}
-          <Link to="/" className="flex items-center space-x-3 group focus:outline-none">
-            <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-[#B91C1C] to-[#7F1D1D] p-0.5 flex items-center justify-center group-hover:scale-105 transition-transform">
-              <svg viewBox="0 0 24 24" fill="none" className="w-4 h-4 text-white" stroke="currentColor" strokeWidth="2.2">
-                <path d="M12 2C6.5 7.5 4 11.5 4 15a8 8 0 0 0 16 0c0-3.5-2.5-7.5-8-13z" fill="currentColor" fillOpacity="0.25" />
-                <path d="M12 2C6.5 7.5 4 11.5 4 15a8 8 0 0 0 16 0c0-3.5-2.5-7.5-8-13z" />
-                <path d="M12 9v6m-3-3h6" stroke="white" strokeWidth="2" strokeLinecap="round" />
-              </svg>
+          <Link to="/" className="flex items-center gap-2.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] rounded-lg">
+            <div className="w-8 h-8 rounded-lg bg-[var(--color-primary)] flex items-center justify-center">
+              <HeartPulseIcon size={18} className="text-white" />
             </div>
-            <span className="text-xl font-extrabold tracking-tight text-[var(--text-primary)]">
-              Life<span className="text-[var(--color-primary)]">Link</span>
+            <span className="text-lg font-semibold tracking-tight text-[var(--text-primary)]">
+              LifeLink
             </span>
           </Link>
 

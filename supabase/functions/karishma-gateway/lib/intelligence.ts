@@ -7,15 +7,28 @@ import {
   normalizeBloodGroup,
   ToolDispatchResult,
   ProvenancePayload,
+  findFuzzyCityMatch,
+  findFuzzyStateMatch,
+  COMMON_INDIAN_CITIES,
+  COMMON_STATES,
+  INDIAN_STATES_AND_UTS,
+  INDIA_LOCATION_SET,
 } from "./tools.ts";
 import { ChatTurn } from "../adapters/index.ts";
 
+export interface CityExtractionResult {
+  city: string;
+  original?: string;
+  wasCorrected: boolean;
+}
+
 export interface ResolvedIntent {
-  type: "stock" | "directory" | "camps" | "static_rag" | "provenance_verified" | "provenance_unverified";
+  type: "stock" | "directory" | "camps" | "static_rag" | "provenance_verified" | "provenance_unverified" | "easter_egg";
   toolName?: string;
   toolArgs?: Record<string, unknown>;
   extractedParams: {
     city?: string;
+    cityOriginal?: string;
     state?: string;
     pincode?: string;
     bloodGroup?: string;
@@ -23,35 +36,6 @@ export interface ResolvedIntent {
   };
   provenanceData?: ProvenancePayload;
 }
-
-const COMMON_INDIAN_CITIES = [
-  "pune", "mumbai", "delhi", "bangalore", "bengaluru", "chennai", "hyderabad",
-  "kolkata", "calcutta", "ahmedabad", "jaipur", "surat", "lucknow", "kanpur", "nagpur",
-  "indore", "thane", "bhopal", "visakhapatnam", "patna", "vadodara", "baroda", "ghaziabad",
-  "ludhiana", "agra", "nashik", "faridabad", "meerut", "rajkot", "varanasi",
-  "srinagar", "aurangabad", "dhanbad", "amritsar", "navi mumbai", "allahabad",
-  "prayagraj", "howrah", "ranchi", "gwalior", "jabalpur", "coimbatore",
-  "vijayawada", "jodhpur", "madurai", "raipur", "kota", "chandigarh", "guwahati",
-  "solapur", "hubli", "mysore", "mysuru", "gurgaon", "gurugram", "noida", "greater noida",
-  "kochi", "cochin", "dehradun", "kolhapur", "nanded", "jalgaon", "akola", "latur", "dhule",
-  "satara", "sangli", "ahmednagar", "chandrapur", "amravati", "kalyan", "dombivli", "panvel",
-  "vasai", "ulhasnagar", "bhiwandi", "udaipur", "ajmer", "bikaner", "gandhinagar", "jamnagar",
-  "bhavnagar", "ujjain", "bilaspur", "jamshedpur", "bhubaneswar", "cuttack", "rourkela",
-  "siliguri", "durgapur", "asansol", "warangal", "guntur", "tirupati", "nellore", "mangalore",
-  "mangaluru", "belgaum", "belagavi", "trichy", "tiruchirappalli", "salem", "tirunelveli",
-  "vellore", "thiruvananthapuram", "trivandrum", "kozhikode", "thrissur", "bareilly",
-  "aligarh", "moradabad", "gorakhpur", "haridwar", "roorkee", "jammu", "shimla", "panaji",
-  "margao", "pondicherry", "puducherry", "tezpur", "dimapur", "firozpur", "mohali", "panchkula",
-  "jalandhar", "patiala", "shillong", "imphal", "agartala", "secunderabad"
-];
-
-const COMMON_STATES = [
-  "maharashtra", "delhi", "karnataka", "tamil nadu", "telangana",
-  "gujarat", "rajasthan", "uttar pradesh", "madhya pradesh", "west bengal",
-  "bihar", "punjab", "haryana", "kerala", "odisha", "assam", "goa",
-  "jharkhand", "chhattisgarh", "uttarakhand", "himachal pradesh", "jammu and kashmir",
-  "tripura", "meghalaya", "manipur", "nagaland", "arunachal pradesh", "mizoram", "sikkim"
-];
 
 /**
  * Extracts a 6-digit Indian postal pincode.
@@ -61,76 +45,351 @@ function extractPincode(text: string): string | null {
   return match ? match[1] : null;
 }
 
-export function extractCity(text: string): string | null {
-  const lower = text.toLowerCase();
+const SUB_UT_CITY_COLLISIONS = new Set([
+  "jammu",
+  "daman",
+  "diu",
+  "silvassa",
+]);
+
+export function extractCityDetailed(text: string): CityExtractionResult | null {
+  if (!text) return null;
+
+  // Strip matched state/UT phrases before city extraction so multi-word states
+  // (e.g. "Tamil Nadu", "Madhya Pradesh", "Dadra and Nagar Haveli") never leak
+  // words like "tamil" or "nadu" into spatial preposition or fuzzy city matching.
+  const stateMatch = extractStateDetailed(text);
+  let scanText = text;
+  const rawLowerWords = text.toLowerCase().replace(/[^a-z0-9\s-]/g, " ").trim().split(/\s+/).filter(Boolean);
+  const matchedTextLower = stateMatch?.matchedText?.toLowerCase().trim();
+  const matchedInsideCompoundCity = (() => {
+    if (!matchedTextLower) return false;
+    for (let n = Math.min(4, rawLowerWords.length); n >= 2; n--) {
+      for (let i = 0; i <= rawLowerWords.length - n; i++) {
+        const phrase = rawLowerWords.slice(i, i + n).join(" ");
+        if (
+          phrase.includes(matchedTextLower) &&
+          (INDIA_LOCATION_SET.has(phrase) || INDIA_LOCATION_SET.has(phrase.replace(/-/g, " ")))
+        ) {
+          return true;
+        }
+      }
+    }
+    return false;
+  })();
+  if (
+    stateMatch?.matchedText &&
+    matchedTextLower &&
+    !SUB_UT_CITY_COLLISIONS.has(matchedTextLower) &&
+    !matchedInsideCompoundCity
+  ) {
+    const esc = stateMatch.matchedText.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    scanText = scanText.replace(new RegExp(`(?<![a-z0-9])${esc}(?![a-z0-9])`, "ig"), " ");
+  }
+
+  const lower = scanText.toLowerCase();
 
   if (lower.includes("pimpri-chinchwad") || (lower.includes("pimpri") && lower.includes("chinchwad"))) {
-    return "Pimpri-Chinchwad";
+    return { city: "Pimpri-Chinchwad", wasCorrected: false };
   }
   if (lower.includes("navi mumbai")) {
-    return "Navi Mumbai";
+    return { city: "Navi Mumbai", wasCorrected: false };
   }
   if (lower.includes("greater noida")) {
-    return "Greater Noida";
+    return { city: "Greater Noida", wasCorrected: false };
   }
   if (lower.includes("pimpri")) {
-    return "Pimpri";
+    return { city: "Pimpri", wasCorrected: false };
   }
   if (lower.includes("chinchwad")) {
-    return "Chinchwad";
+    return { city: "Chinchwad", wasCorrected: false };
   }
   if (lower.includes("hinjewadi")) {
-    return "Hinjewadi";
+    return { city: "Hinjewadi", wasCorrected: false };
   }
 
-  for (const c of COMMON_INDIAN_CITIES) {
-    const rx = new RegExp(`\\b${c}\\b`, "i");
-    if (rx.test(lower)) {
-      return c
-        .split(" ")
-        .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
-        .join(" ");
+  const stopWords = new Set([
+    "the", "my", "our", "a", "an", "all", "any", "this", "that", "hospital",
+    "bank", "banks", "city", "area", "units", "blood", "someone", "person",
+    "lifelink", "life-link", "india", "stock", "availability", "emergency",
+    "urgent", "surgery", "operation", "patient", "treatment", "donation",
+    "donating", "transfusion", "me", "you", "us", "him", "her", "them",
+    "here", "there", "record", "records", "database", "directory", "total",
+    "general", "case", "need", "needed", "help", "order", "process",
+    "organizing", "detail", "details", "time", "real-time", "realtime",
+    "days", "hours", "minutes", "night", "morning", "evening", "today", "tomorrow",
+    "whole", "plasma", "platelet", "platelets", "prbc", "ffp", "cryo", "cryoprecipitate",
+    "fresh", "frozen", "packed", "cells", "red", "component", "components",
+    "positive", "negative", "group", "type", "ab", "your", "their", "future",
+    "advance", "hindi", "english", "marathi", "detail", "brief", "state", "territory",
+    "how", "to", "register", "for", "camp", "camps", "safe", "donate",
+    "nearby", "nearest", "closest", "centers", "centres", "difference", "differences",
+    "between", "compare", "explain", "eligibility", "requirement", "requirements",
+    "mandal", "center", "centre", "rural", "urban", "north", "south", "east", "west",
+    "district", "dist", "taluk", "taluka", "tehsil", "town",
+    // Multi-word Indian state/UT tokens that must never parse as city names
+    "tamil", "nadu", "madhya", "uttar", "pradesh", "himachal", "arunachal", "andhra",
+    "west", "bengal", "dadra", "nagar", "haveli", "andaman", "nicobar", "jammu", "kashmir",
+    "uttarakhand", "uttaranchal", "chhattisgarh",
+    ...COMMON_STATES,
+    ...INDIAN_STATES_AND_UTS.flatMap((s) => s.aliases),
+  ]);
+
+  const formatLocationTitleCase = (value: string) =>
+    value
+      .split(/([\s-])/)
+      .map((part) => (part === " " || part === "-" || !part ? part : part.charAt(0).toUpperCase() + part.slice(1)))
+      .join("");
+
+  // Exact O(n-grams) lookup against major cities and the full national city/district gazetteer,
+  // checking longer phrases first (e.g. "sri ganganagar", "navi mumbai") before single tokens.
+  const rawTokens = lower
+    .replace(/[^a-z0-9\s-]/g, " ")
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean);
+
+  for (let n = Math.min(4, rawTokens.length); n >= 1; n--) {
+    for (let i = 0; i <= rawTokens.length - n; i++) {
+      const candidate = rawTokens.slice(i, i + n).join(" ");
+      const candidateNoHyphen = candidate.replace(/-/g, " ");
+      if (n === 1 && stopWords.has(candidate) && !SUB_UT_CITY_COLLISIONS.has(candidate)) continue;
+
+      const matched =
+        INDIA_LOCATION_SET.has(candidate) || COMMON_INDIAN_CITIES.includes(candidate)
+          ? candidate
+          : INDIA_LOCATION_SET.has(candidateNoHyphen) || COMMON_INDIAN_CITIES.includes(candidateNoHyphen)
+            ? candidateNoHyphen
+            : null;
+
+      if (matched) {
+        if (n === 1 && findFuzzyStateMatch(matched) && !SUB_UT_CITY_COLLISIONS.has(matched)) {
+          continue;
+        }
+        return {
+          city: formatLocationTitleCase(matched),
+          wasCorrected: false,
+        };
+      }
     }
   }
 
-  // Fallback for unlisted Indian cities ONLY after explicit spatial prepositions ("in/near/around <token>")
-  const prepMatch = text.match(/\b(?:in|near|around)\s+([a-zA-Z-]{3,25})\b/i);
-  if (prepMatch) {
-    const candidate = prepMatch[1].toLowerCase();
-    const stopWords = new Set([
-      "the", "my", "our", "a", "an", "all", "any", "this", "that", "hospital",
-      "bank", "banks", "city", "area", "units", "blood", "someone", "person",
-      "lifelink", "life-link", "india", "stock", "availability", "emergency",
-      "urgent", "surgery", "operation", "patient", "treatment", "donation",
-      "donating", "transfusion", "me", "you", "us", "him", "her", "them",
-      "here", "there", "record", "records", "database", "directory", "total",
-      "general", "case", "need", "needed", "help", "order", "process",
-      "organizing", "detail", "details", "time", "real-time", "realtime",
-      "days", "hours", "minutes", "whole", "plasma", "platelets", "prbc",
-      "positive", "negative", "group", "type", "ab", "your", "their", "future",
-      "advance", "hindi", "english", "marathi", "detail", "brief",
-      ...COMMON_STATES,
-    ]);
+  // Fallback 1: Spatial prepositions ("in/near/around/at <token>") or explicit district/tehsil suffix/prefix
+  const prepMatch = scanText.match(/\b(?:in|near|around|at)\s+([a-zA-Z-]{3,25})\b/i);
+  const adminMatch =
+    scanText.match(/\b([a-zA-Z-]{3,25})\s+(?:district|dist|taluk|taluka|tehsil)\b/i) ||
+    scanText.match(/\b(?:district|dist)\s+([a-zA-Z-]{3,25})\b/i);
+  const locMatch = prepMatch || adminMatch;
+
+  if (locMatch) {
+    const candidate = locMatch[1].toLowerCase();
+    // Guard: If candidate matches a state name or state alias, it is a state, NOT a city!
+    if (findFuzzyStateMatch(candidate)) {
+      return null;
+    }
     if (!stopWords.has(candidate)) {
-      return candidate.charAt(0).toUpperCase() + candidate.slice(1);
+      // Valid Indian towns that overlap common Hinglish/English words require an explicit
+      // spatial preposition ("in agar", "in pen") and must never be fuzzy-rewritten (e.g. agar -> agra).
+      const PREPOSITION_ONLY_TOWNS = new Set(["agar", "begun", "indi", "pen", "bid"]);
+      if (PREPOSITION_ONLY_TOWNS.has(candidate)) {
+        return {
+          city: formatLocationTitleCase(candidate),
+          wasCorrected: false,
+        };
+      }
+      const fuzzy = findFuzzyCityMatch(candidate);
+      if (fuzzy) {
+        return {
+          city: formatLocationTitleCase(fuzzy),
+          original: candidate,
+          wasCorrected: fuzzy !== candidate,
+        };
+      }
+      return {
+        city: candidate.charAt(0).toUpperCase() + candidate.slice(1),
+        wasCorrected: false,
+      };
+    }
+  }
+
+  // Fallback 2: Token scan for slight typos of known cities (e.g. "mumbaio blood banks", "punee blood")
+  const tokens = lower
+    .replace(/[^a-z\s-]/g, " ")
+    .split(/\s+/)
+    .filter((w) => w.length >= 4 && !stopWords.has(w));
+
+  for (const token of tokens) {
+    if (findFuzzyStateMatch(token)) continue;
+    const fuzzy = findFuzzyCityMatch(token);
+    if (fuzzy) {
+      return {
+        city: fuzzy
+          .split(" ")
+          .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+          .join(" "),
+        original: token,
+        wasCorrected: fuzzy !== token,
+      };
     }
   }
 
   return null;
 }
 
+export function extractCity(text: string): string | null {
+  return extractCityDetailed(text)?.city || null;
+}
+
+export interface StateExtractionResult {
+  state: string;
+  original?: string;
+  matchedText?: string;
+  wasCorrected: boolean;
+}
+
+const AMBIGUOUS_POSTAL_CODES = new Set([
+  "or", "an", "as", "am", "pm", "is", "in", "at", "to", "of",
+  "ok", "no", "so", "do", "go", "if", "it", "we", "he", "me",
+  "my", "on", "by", "la", "ml", "ct",
+]);
+
+// Unambiguous Indian state postal codes safe even without prepositions (e.g. "Chhindwara MP banks")
+const UNAMBIGUOUS_POSTAL_CODES = new Set([
+  "mp", "mh", "tn", "ka", "gj", "rj", "wb", "ts", "tg", "kl",
+  "pb", "br", "jh", "cg", "od", "hp", "jk", "tr", "mn", "mz",
+  "nl", "sk", "py", "dnh",
+]);
+
+// Postal codes that overlap with short words and therefore require explicit uppercase outside all-caps messages
+const EXPLICIT_UPPER_POSTAL_CODES = new Set([
+  "up", "ap", "ar", "hr", "dl", "uk", "ga", "ch", "dd", "ld", "ua",
+]);
+
+const UP_PHRASAL_VERBS = new Set([
+  "sign", "set", "follow", "pick", "check", "back", "wake", "clean",
+  "step", "warm", "speed", "open", "fill", "look", "top", "log",
+  "link", "gear", "stay", "show", "keep", "make", "take", "give", "get",
+]);
+
 /**
- * Extracts state name from text.
+ * Extracts state or union territory name from text with full typo-tolerance across India.
  */
-function extractState(text: string): string | null {
+export function extractStateDetailed(text: string): StateExtractionResult | null {
+  if (!text) return null;
   const lower = text.toLowerCase();
-  for (const s of COMMON_STATES) {
-    const rx = new RegExp(`\\b${s}\\b`, "i");
-    if (rx.test(lower)) {
-      return s.split(" ").map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(" ");
+
+  // 1. Multi-word and exact alias match first (longest alias first to avoid partial overlap)
+  const sortedAliases = INDIAN_STATES_AND_UTS.flatMap((entry) =>
+    entry.aliases.map((alias) => ({ canonical: entry.canonical, alias })),
+  ).sort((a, b) => b.alias.length - a.alias.length);
+
+  for (const { canonical, alias } of sortedAliases) {
+    const escaped = alias.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const rx = new RegExp(`(?<![a-z0-9])${escaped}(?![a-z0-9])`, "i");
+    const m = lower.match(rx);
+    if (m) {
+      return {
+        state: canonical,
+        original: alias,
+        matchedText: m[0],
+        wasCorrected: alias.toLowerCase() !== canonical.toLowerCase(),
+      };
     }
   }
+
+  // 2. Two-word & single-word preposition match ("in/across/for/of <state_candidate>")
+  const prepTwoWord = text.match(/\b(?:in|across|of|from|at|for|state\s+of)\s+([a-zA-Z-]{3,20}\s+[a-zA-Z-]{3,20})\b/i);
+  if (prepTwoWord) {
+    const phrase = prepTwoWord[1].toLowerCase().trim();
+    const state = findFuzzyStateMatch(phrase);
+    if (state) {
+      return {
+        state,
+        original: phrase,
+        matchedText: prepTwoWord[1],
+        wasCorrected: phrase !== state.toLowerCase(),
+      };
+    }
+  }
+
+  const prepMatch = text.match(/\b(?:in|across|of|from|at|for|state\s+of)\s+([a-zA-Z-]{2,25})\b/i);
+  if (prepMatch) {
+    const rawCandidate = prepMatch[1].trim();
+    const candidate = rawCandidate.toLowerCase();
+    const isExplicitUpperPostal =
+      rawCandidate.length <= 3 &&
+      rawCandidate === rawCandidate.toUpperCase() &&
+      /^[A-Z]{2,3}$/.test(rawCandidate) &&
+      !AMBIGUOUS_POSTAL_CODES.has(candidate);
+    const state = findFuzzyStateMatch(candidate, isExplicitUpperPostal || UNAMBIGUOUS_POSTAL_CODES.has(candidate));
+    if (state) {
+      return {
+        state,
+        original: candidate,
+        matchedText: rawCandidate,
+        wasCorrected: candidate !== state.toLowerCase(),
+      };
+    }
+  }
+
+  // 2.5 Standalone state postal code scan (e.g. "Chhindwara MP banks", "Lucknow UP blood")
+  const isAllCapsInput = /[A-Z]{2,}/.test(text) && text === text.toUpperCase();
+  for (const m of text.matchAll(/\b([a-zA-Z]{2,3})\b/g)) {
+    const rawCandidate = m[1];
+    const candidate = rawCandidate.toLowerCase();
+    if (AMBIGUOUS_POSTAL_CODES.has(candidate)) continue;
+
+    const prefix = text.slice(0, m.index ?? 0);
+    const isPrecededByDigit = /\d\s*$/.test(prefix);
+    if (isPrecededByDigit) continue;
+
+    const isUnambiguous = UNAMBIGUOUS_POSTAL_CODES.has(candidate);
+    const isExplicitUpper =
+      EXPLICIT_UPPER_POSTAL_CODES.has(candidate) &&
+      !isAllCapsInput &&
+      rawCandidate === rawCandidate.toUpperCase();
+
+    if (isExplicitUpper && candidate === "up") {
+      const prevWord = prefix.trim().split(/\s+/).pop()?.replace(/[^a-z]/gi, "").toLowerCase() || "";
+      if (UP_PHRASAL_VERBS.has(prevWord)) continue;
+    }
+
+    if (isUnambiguous || isExplicitUpper) {
+      const state = findFuzzyStateMatch(candidate, true);
+      if (state) {
+        return {
+          state,
+          original: candidate,
+          matchedText: rawCandidate,
+          wasCorrected: candidate !== state.toLowerCase(),
+        };
+      }
+    }
+  }
+
+  // 3. Token scan for typos of states (e.g. "karnatca", "maharastra", "telengana")
+  const tokens = lower
+    .replace(/[^a-z\s-]/g, " ")
+    .split(/\s+/)
+    .filter((w) => w.length >= 4);
+
+  for (const token of tokens) {
+    const state = findFuzzyStateMatch(token, false);
+    if (state) {
+      return {
+        state,
+        original: token,
+        matchedText: token,
+        wasCorrected: token !== state.toLowerCase(),
+      };
+    }
+  }
+
   return null;
+}
+
+export function extractState(text: string): string | null {
+  return extractStateDetailed(text)?.state || null;
 }
 
 /**
@@ -395,8 +654,30 @@ export function resolveIntent(
 
   // 1. Current query parameters (strictly extracted from the latest user message):
   const currentPincode = extractPincode(query);
-  const currentCity = extractCity(query);
-  const currentState = extractState(query);
+  const stateExtraction = extractStateDetailed(query);
+  const currentState = stateExtraction?.state || null;
+  const cityExtraction = extractCityDetailed(query);
+  let currentCity = cityExtraction?.city || null;
+  let cityTypoFrom = cityExtraction?.wasCorrected ? cityExtraction.original : undefined;
+
+  // Disambiguate: if city matches state or is a state alias, clear city so state routing takes precedence
+  // (except distinct sub-cities inside multi-city UTs/states like Jammu, Daman, Diu, Silvassa).
+  if (
+    currentCity &&
+    currentState &&
+    (currentCity.toLowerCase() === currentState.toLowerCase() || findFuzzyStateMatch(currentCity) === currentState) &&
+    !SUB_UT_CITY_COLLISIONS.has(currentCity.toLowerCase())
+  ) {
+    currentCity = null;
+    cityTypoFrom = undefined;
+  } else if (currentCity && !currentState) {
+    const maybeState = findFuzzyStateMatch(currentCity);
+    if (maybeState && !SUB_UT_CITY_COLLISIONS.has(currentCity.toLowerCase())) {
+      currentCity = null;
+      cityTypoFrom = undefined;
+    }
+  }
+
   const currentBloodGroup = normalizeBloodGroup(query);
   const currentComponent = extractComponent(query);
 
@@ -439,9 +720,18 @@ export function resolveIntent(
     }
   }
 
-  const city = currentCity || historyCity;
-  const state = currentState || historyState;
-  const pincode = currentPincode || historyPincode;
+  const hasCurrentLocation = Boolean(currentCity || currentState || currentPincode);
+  let city = hasCurrentLocation ? currentCity : historyCity;
+  const state = hasCurrentLocation ? currentState : historyState;
+  const pincode = hasCurrentLocation ? currentPincode : historyPincode;
+  if (
+    city &&
+    state &&
+    (city.toLowerCase() === state.toLowerCase() || findFuzzyStateMatch(city) === state) &&
+    !SUB_UT_CITY_COLLISIONS.has(city.toLowerCase())
+  ) {
+    city = null;
+  }
   const bloodGroup = currentBloodGroup || historyBloodGroup;
   const component = currentComponent || historyComponent;
 
@@ -467,11 +757,18 @@ export function resolveIntent(
   const hasExplicitDirectoryWords =
     /\b(directory|address|addresses|contact numbers?|phone numbers?|list of blood banks|verified blood banks|facilities)\b/i.test(qLower);
 
+  const isComponentComparisonOrEduFaq =
+    !Boolean(currentCity || currentState || currentPincode || hasExplicitDirectoryWords) &&
+    !/\b(find|search|stock|stocks|units|available|availability|near|nearest|where)\b/i.test(qLower) &&
+    /\b(difference\s+between|compare|versus|\bvs\.?\b|what\s+is\s+(?:a\s+|an\s+|the\s+)?(?:prbc|ffp|whole\s+blood|plasma|platelets?|sdp|rdp|cryo|cryoprecipitate)|when\s+(?:is|are)\s+(?:prbc|ffp|platelets?|plasma|whole\s+blood)\s+(?:used|needed|indicated)|explain)\b/i.test(
+      qLower,
+    );
+
   const hasCurrentStockKeywords =
     /\b(stocks?|units?|available|availability|quantity|shortage)\b/i.test(qLower) ||
     qLower.includes("how much") ||
     qLower.includes("how many units") ||
-    currentComponent !== null;
+    (currentComponent !== null && !isComponentComparisonOrEduFaq);
 
   const hasCampWord = /\b(camps?|drives?)\b/i.test(qLower);
 
@@ -483,6 +780,7 @@ export function resolveIntent(
 
   const isEligibilityOrFaq =
     isEligibilityOrCompat ||
+    isComponentComparisonOrEduFaq ||
     isCampRegistrationOrGuide ||
     /\b(how\s+many\s+(?:days|weeks|months|years|hours|minutes|times|ml|litres?|liters?)|interval|between\s+(?:blood\s+)?donations?|how\s+often|minimum\s+(?:age|weight|hemoglobin|hb)|eligibility\s+criteria|pledge|certificate|organize\s+a\s+camp|what\s+is\s+(?:lifelink|life-?link|karishma)|who\s+are\s+you|who\s+is\s+karishma|what\s+can\s+you\s+(?:help|do)|how\s+does\s+(?:lifelink|life-?link)\s+work|privacy\s+policy|cookie\s+(?:policy|settings?)|summarize|summarise|checklist)\b/i.test(
       qLower,
@@ -618,9 +916,11 @@ export function resolveIntent(
         blood_group: bloodGroup || undefined,
         component: component || undefined,
         limit: 10,
+        _typo_corrected_from: cityTypoFrom,
       },
       extractedParams: {
         city: city || undefined,
+        cityOriginal: cityTypoFrom,
         state: state || undefined,
         pincode: pincode || undefined,
         bloodGroup: bloodGroup || undefined,
@@ -631,7 +931,7 @@ export function resolveIntent(
 
   // 3. Directory / Blood Bank Search intent:
   // Mentions blood bank, blood banks, hospitals, centers, finding facilities, or city/pincode without stock
-  const hasFacilityNoun = /\b(blood\s*banks?|blood\s*centres?|blood\s*centers?|facilities|hospitals?|clinics?|centres?|centers?)\b/i.test(qLower);
+  const hasFacilityNoun = /\b(blood\s*banks?|blood\s*centres?|blood\s*centers?|facilities|hospitals?|clinics?|centres?|centers?|banks?)\b/i.test(qLower);
 
   const hasDirectoryKeywords =
     !isEligibilityOrFaq &&
@@ -639,6 +939,7 @@ export function resolveIntent(
     (qLower.includes("blood bank") ||
       qLower.includes("blood banks") ||
       qLower.includes("facilities") ||
+      (hasFacilityNoun && Boolean(city || state || pincode)) ||
       qLower.includes("directory") ||
       qLower.includes("locate") ||
       qLower.includes("address") ||
@@ -694,8 +995,14 @@ export function resolveIntent(
         state: state || undefined,
         pincode: pincode || undefined,
         limit: 10,
+        _typo_corrected_from: cityTypoFrom,
       },
-      extractedParams: { city: city || undefined, state: state || undefined, pincode: pincode || undefined },
+      extractedParams: {
+        city: city || undefined,
+        cityOriginal: cityTypoFrom,
+        state: state || undefined,
+        pincode: pincode || undefined,
+      },
     };
   }
 
@@ -766,6 +1073,10 @@ STRICT INSTRUCTION:
 
     const totalMatching = res.totalMatching || (res.banks ? res.banks.length : 0);
     const displayedCount = res.count || (res.banks ? res.banks.length : 0);
+    const typoFrom = (toolResult.args as any)?._typo_corrected_from;
+    const typoNote = typoFrom
+      ? `\n- AUTO-CORRECTION NOTE: The user typed '${typoFrom}', which was automatically recognized and corrected to '${res.city || (toolResult.args as any)?.city}'. Explicitly state in your opening line: "Here are verified blood banks in **${res.city || (toolResult.args as any)?.city}** (auto-corrected from '${typoFrom}'):".`
+      : "";
 
     return `VERIFIED LIVE LIFELINK DATABASE CONTEXT:
 Tool: Blood Bank Directory
@@ -775,7 +1086,7 @@ Facilities Retrieved & Displayed Below: ${displayedCount}
 Facility Details:
 ${bankList}
 
-MANDATORY INSTRUCTIONS FOR ANSWERING:
+MANDATORY INSTRUCTIONS FOR ANSWERING:${typoNote}
 - Answer with complete honesty regarding result counts:
   "Here are verified blood banks in ${res.city || "this location"} registered on Life-Link (showing ${displayedCount} of ${totalMatching} total matching facilities):"
 - Never say "found ${totalMatching} total facilities" without explicitly stating that ${displayedCount} are displayed below.
@@ -887,6 +1198,11 @@ Component-Wise Available Inventory Across ${checkedCount} Checked Facilities:
 - Cryoprecipitate: ${cryoUnits} units
 Gross Total Across All Distinct Components: ${res.totalUnitsAvailable} units`;
 
+    const typoFrom = (toolResult.args as any)?._typo_corrected_from;
+    const typoInstruction = typoFrom
+      ? `\n- AUTO-CORRECTION DISCLOSURE: The user typed '${typoFrom}', which was automatically recognized and corrected to '${res.location || (toolResult.args as any)?.city}'. Explicitly mention this in your opening line: "Showing available blood stock in **${res.location || (toolResult.args as any)?.city}** (auto-corrected from '${typoFrom}'):".`
+      : "";
+
     return `VERIFIED LIFELINK DATABASE CONTEXT (DAILY SYNC AT 03:30 AM IST):
 Tool: Daily-Synchronized Blood Stock Query (Refreshed 03:30 AM IST)
 Location: ${res.location}
@@ -899,7 +1215,7 @@ Facilities Unmapped or Unreported: ${res.unmappedFacilitiesCount}
 Facility Breakdown:
 ${facilityDetails}
 
-MANDATORY CLINICAL SAFETY, FORMATTING & HONESTY INSTRUCTIONS:
+MANDATORY CLINICAL SAFETY, FORMATTING & HONESTY INSTRUCTIONS:${typoInstruction}
 - Blood components (Packed Red Blood Cells, Fresh Frozen Plasma, Platelets, Whole Blood, Cryoprecipitate) have distinct clinical indications and are NEVER medically interchangeable.
 - Under NO circumstances present the gross sum across distinct components as interchangeable transfusion units.
 - Do NOT assume or state that Packed Red Blood Cells (PRBC) is the primary or required component when the user asks generically for "blood" without naming a component.
@@ -908,6 +1224,7 @@ MANDATORY CLINICAL SAFETY, FORMATTING & HONESTY INSTRUCTIONS:
   2. Explicitly ask the user to clarify which specific blood component the attending hospital physician has ordered (e.g. Packed Red Blood Cells, Fresh Frozen Plasma, or Platelets).
   3. State clearly that the patient's treating medical team determines the clinically appropriate component and dosage based on official requisition and laboratory crossmatching.
 - Quote exact numbers from above. Never invent, round up, or guess stock counts.
+- ${(res.totalUnitsAvailable || 0) === 0 ? "Never state or imply that stock is available when the database reports 0 units." : "Clearly note when individual facilities report 0 units vs unmapped inventory."}
 - Clearly distinguish facilities with confirmed 0 units from facilities whose stock is unmapped or unreported.
 - RESPONSE FORMATTING RULES (CRITICAL FOR UI):
   * Separate every ### heading and numbered list with a blank line before AND after it.
@@ -1030,12 +1347,16 @@ export function formatDirectVerifiedToolResponse(toolResult: ToolDispatchResult)
       return `${idx + 1}. **${f.bankName}**${cityTag}\n- **Available Units:** ${availLine}\n- **Phone:** ${phoneStr}${addrLine}`;
     });
 
+    const zeroUnitsBanner = (res.totalUnitsAvailable || 0) === 0
+      ? `\n\n> **No Positive Units Reported (0 units available):** None of the checked facilities currently report positive ${res.bloodGroup || "matching blood"} stock in today's daily sync. Please call nearby blood banks directly or submit an emergency request in the [Requester Dashboard](/dashboard/requester).`
+      : "";
+
     const footer = `---\n*Important: Inventory is synchronized daily at 03:30 AM IST from National Blood Registry records and fluctuates continuously. Always call the blood bank directly before traveling to verify physical refrigerator availability. You can also post an emergency donor alert in the [Requester Dashboard](/dashboard/requester).*`;
 
     return [
       `Here are the latest daily-synchronized stock records for **${bgLabel}** in **${locLabel}** (synced daily at 03:30 AM IST from National Blood Registry records):`,
       clinicalBanner,
-      overviewLines.join("\n"),
+      overviewLines.join("\n") + zeroUnitsBanner,
       `### Top Reporting Blood Banks in ${locLabel}`,
       facilityEntries.join("\n\n"),
       footer,
@@ -1044,6 +1365,9 @@ export function formatDirectVerifiedToolResponse(toolResult: ToolDispatchResult)
 
   if (tool === "blood_bank_search") {
     const res = data as any;
+    if (res.error && res.error.includes("Location required")) {
+      return `To find blood banks or donation camps near you, please allow browser location access, or tell me your city or pincode (for example: **"blood banks in Delhi"** or **"110019"**).`;
+    }
     if (!res.count) {
       return `No matching blood bank facilities were found in the Life-Link directory. Please verify the spelling or browse all facilities in the [Blood Bank Directory](/directory).`;
     }
@@ -1053,7 +1377,7 @@ export function formatDirectVerifiedToolResponse(toolResult: ToolDispatchResult)
       return `${i + 1}. **${b.name}**${cityTag}\n- **Phone:** ${b.phone || "Not listed"}\n- **Address:** ${b.address || loc || "Not listed"}`;
     });
     return [
-      `Here are verified blood bank facilities from the Life-Link directory (**${res.totalCount || res.count}** total matching facilities; showing top ${items.length}):`,
+      `Here are verified blood bank facilities from the Life-Link directory (**${res.totalMatching || res.count}** total matching facilities; showing top ${items.length}):`,
       items.join("\n\n"),
       `*(Explore all facilities and daily-synchronized stock details in the [Blood Bank Directory](/directory). Always call ahead before traveling.)*`,
     ].join("\n\n");
@@ -1176,7 +1500,7 @@ export function formatStaticKnowledgeFallbackResponse(
     if (isOrganizeCamp) {
       return [
         `### How to Organize a Blood Donation Camp on LifeLink`,
-        `1. **Register an Organizer Account:** Create an account via the [Registration page](/register) with the organizer role (or via [Sign In](/login)).\n2. **Create Your Camp Listing:** Open your [Organizer Dashboard](/dashboard/organizer) to submit your camp details, venue, date, and target capacity for verification.\n3. **Publish & Track Registrations:** Once verified, your drive appears on [Blood Donation Camps](/blood-camps) where donors and requesters can register directly, and you can track registrations from your [Organizer Dashboard](/dashboard/organizer).`,
+        `1. **Organizer Access Provisioning:** Camp Organizer accounts are verified and provisioned by LifeLink Super Admin (the self-service [Registration page](/register) is for Donor and Requester accounts).\n2. **Create Your Camp Listing:** Once signed in as an organizer, open your [Organizer Dashboard](/dashboard/organizer) to submit your camp details, venue, date, and target capacity.\n3. **Publish & Track Registrations:** Your drive appears on [Blood Donation Camps](/blood-camps) where donors and requesters can register directly, and you can track registrations from your [Organizer Dashboard](/dashboard/organizer).`,
       ].join("\n\n");
     }
 
@@ -1227,7 +1551,7 @@ export function formatStaticKnowledgeFallbackResponse(
       `### Who Can Donate Blood? (Standard Eligibility Criteria)`,
       `- **Age:** 18–65 years\n- **Weight:** Minimum **45 kg** for whole blood (50 kg for apheresis platelets)\n- **Hemoglobin:** Minimum **12.5 g/dL**\n- **Donation Interval:** At least **56 days (8 weeks)** — and typically **90 days (3 months)** — since your last whole blood donation\n- **General Health:** Good general health on donation day with normal vital signs and no active infections, recent tattoos/piercings within 6 months, or recent major surgery (final clearance is given by the blood centre medical officer).`,
       `### Explore LifeLink`,
-      `- Browse live blood banks & component stock: [Blood Bank Directory](/directory)\n- Find upcoming donation drives: [Blood Donation Camps](/blood-camps)\n- Take the digital donor pledge: [Blood Donation Pledge](/pledge)\n- Create a donor, requester, or organizer account: [Registration page](/register)`,
+      `- Browse live blood banks & component stock: [Blood Bank Directory](/directory)\n- Find upcoming donation drives: [Blood Donation Camps](/blood-camps)\n- Take the digital donor pledge: [Blood Donation Pledge](/pledge)\n- Create a donor or requester account: [Registration page](/register)`,
     ].join("\n\n");
   }
 
@@ -1235,7 +1559,7 @@ export function formatStaticKnowledgeFallbackResponse(
   if (/\b(directory|find\s+blood|search\s+bank|camp|camps|register|login|sign\s*in|dashboard|privacy)\b/i.test(qLower)) {
     return [
       `### LifeLink Platform Navigation`,
-      `- [Blood Bank Directory](/directory) — filter by state, district, city, blood group, and component stock\n- [Blood Donation Camps](/blood-camps) — browse upcoming drives and register to attend\n- [Blood Donation Pledge](/pledge) — sign the voluntary pledge and generate a certificate\n- [Registration page](/register) — create a donor, requester, or organizer account\n- [Sign In](/login) — log in to your existing account\n- [Requester Dashboard](/dashboard/requester) — create emergency blood requests\n- [Donor Dashboard](/dashboard/donor) — view your donor profile and registrations\n- [Organizer Dashboard](/dashboard/organizer) — manage blood donation camps`,
+      `- [Blood Bank Directory](/directory) — filter by state, district, city, blood group, and component stock\n- [Blood Donation Camps](/blood-camps) — browse upcoming drives and register to attend\n- [Blood Donation Pledge](/pledge) — sign the voluntary pledge and generate a certificate\n- [Registration page](/register) — create a donor or requester account\n- [Sign In](/login) — log in to your existing account\n- [Requester Dashboard](/dashboard/requester) — create emergency blood requests\n- [Donor Dashboard](/dashboard/donor) — view your donor profile and registrations\n- [Organizer Dashboard](/dashboard/organizer) — manage blood donation camps (for verified organizers)`,
     ].join("\n\n");
   }
 

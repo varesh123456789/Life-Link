@@ -93,7 +93,7 @@ export const ServicesTabs = () => {
     loadBloodBankData().then((data) => {
       if (!data || !mounted) return;
       setBloodBankData(data);
-      const totalRecords = data?.metadata?.totalRecords || 4615;
+      const totalRecords = data?.metadata?.totalRecords || 6552;
       const states = Object.keys(data?.stateStats || {});
       const citySet = new Set();
       (data?.bloodBanks || []).forEach((b) => { if (b.city && b.city.trim()) citySet.add(b.city.trim()); });
@@ -131,7 +131,7 @@ export const ServicesTabs = () => {
   }), []);
 
   const descriptions = useMemo(() => ({
-    directory: 'Verified blood banks across India — 4,615 facilities in 28 States + 8 Union Territories (36 total).',
+    directory: 'Verified blood banks across India — 6,500+ facilities in 28 States + 8 Union Territories (36 total).',
     request: 'Create urgent blood requests with automated compatibility matching.',
     donate: 'Become a voluntary donor. Your blood is the link.',
     camps: 'Discover and register for community donation drives.',
@@ -165,12 +165,12 @@ export const ServicesTabs = () => {
   const description = descriptions[activeTab] || '';
 
   return (
-    <section id="services" className="py-14 lg:py-24 bg-[var(--bg-canvas)]" aria-label="Services">
+    <section id="services" className="relative py-14 lg:py-24" aria-label="Services">
       <div className="max-w-[80rem] mx-auto px-6 sm:px-8 lg:px-12">
 
         <header className="mb-12 lg:mb-16">
           <div className="flex flex-col md:flex-row md:items-baseline md:justify-between gap-6">
-            <h2 className="text-[clamp(2.25rem,4vw,3.5rem)] font-extrabold text-[var(--text-primary)] tracking-tight leading-[1]" style={{ fontFamily: 'var(--font-display)' }}>
+            <h2 className="text-[clamp(2.25rem,4vw,3.25rem)] font-semibold text-[var(--text-primary)] tracking-tight leading-[1.05]" style={{ fontFamily: 'var(--font-display)' }}>
               Everything you need. <span className="text-[var(--text-muted)]">Connected.</span>
             </h2>
             <p className="text-base sm:text-lg text-[var(--text-secondary)] font-light max-w-xl">
@@ -197,11 +197,11 @@ export const ServicesTabs = () => {
                   tabIndex={isActive ? 0 : -1}
                   onClick={() => handleTabChange(tab.id)}
                   onKeyDown={handleKeyDown}
-                  className={`group flex items-center justify-between text-left w-full p-4 rounded-xl transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] focus-visible:ring-offset-2 shrink-0 ${isActive
-                      ? 'bg-[var(--bg-surface)] shadow-sm'
-                      : 'bg-transparent hover:bg-[var(--bg-surface-secondary)]/50 text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
-                    }`}
-                  style={{ transition: reducedMotion ? 'none' : 'background-color 200ms ease, transform 150ms ease' }}
+                  className={`group flex items-center justify-between text-left w-full p-4 rounded-xl border transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] focus-visible:ring-offset-2 shrink-0 cursor-pointer ${
+                    isActive
+                      ? 'bg-[var(--bg-surface)] border-[var(--border-subtle)]'
+                      : 'border-transparent bg-transparent hover:bg-[var(--bg-surface-secondary)]/50 text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                  }`}
                 >
                   <div className="flex items-center gap-4">
                     <span className={`flex items-center justify-center w-10 h-10 rounded-lg transition-colors duration-200 ${isActive ? 'bg-[var(--color-primary)] text-[var(--text-inverse)]' : 'bg-[var(--bg-surface-secondary)] text-[var(--text-muted)] group-hover:text-[var(--text-primary)]'}`}>
@@ -229,11 +229,11 @@ export const ServicesTabs = () => {
             className="flex-1 min-w-0 w-full lg:pt-2"
             style={{ transition: reducedMotion ? 'opacity 100ms ease' : 'opacity 200ms ease', opacity: 1 }}
           >
-            <div className="mb-10 pb-6 border-b border-[var(--border-subtle)]">
-              <h3 className="text-2xl sm:text-3xl font-extrabold text-[var(--text-primary)] tracking-tight leading-tight mb-4" style={{ fontFamily: 'var(--font-display)' }}>
+            <div className="mb-8 pb-6 border-b border-[var(--border-subtle)]">
+              <h3 className="text-2xl sm:text-3xl font-semibold text-[var(--text-primary)] tracking-tight leading-tight mb-3" style={{ fontFamily: 'var(--font-display)' }}>
                 {activeTabObj?.label} <span className="text-[var(--text-muted)] font-normal text-xl sm:text-2xl ml-2">{activeTabObj?.sub}</span>
               </h3>
-              <p className="text-lg text-[var(--text-secondary)] leading-relaxed font-light max-w-2xl">
+              <p className="text-base sm:text-lg text-[var(--text-secondary)] leading-relaxed max-w-2xl">
                 {description}
               </p>
             </div>
@@ -241,15 +241,24 @@ export const ServicesTabs = () => {
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 items-start">
               <div className="space-y-8">
                 <div>
-                  <h4 className="text-sm font-semibold tracking-wider text-[var(--text-primary)] mb-5">
-                    System Capabilities
+                  <h4 className="text-sm font-medium text-[var(--text-primary)] mb-4">
+                    System capabilities
                   </h4>
-                  <ul className="space-y-4" role="list">
+                  <ul className="space-y-3.5" role="list">
                     {capabilities.map((cap, idx) => (
-                      <li key={idx} className="flex items-start gap-4 text-base text-[var(--text-secondary)]">
-                        <span className="flex-shrink-0 w-6 h-6 rounded-full bg-[var(--bg-surface-secondary)] text-[var(--color-primary)] flex items-center justify-center text-xs font-bold mt-0.5">
-                          ✓
-                        </span>
+                      <li key={idx} className="flex items-start gap-3 text-sm sm:text-base text-[var(--text-secondary)]">
+                        <svg
+                          className="w-4 h-4 text-[var(--color-primary)] shrink-0 mt-1"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="1.5"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          aria-hidden="true"
+                        >
+                          <path d="M20 6 9 17l-5-5" />
+                        </svg>
                         <span className="leading-snug">{cap}</span>
                       </li>
                     ))}
@@ -257,25 +266,24 @@ export const ServicesTabs = () => {
                 </div>
 
                 {cta && (
-                  <div className="pt-4">
+                  <div className="pt-2">
                     <button
                       type="button"
                       onClick={cta.onClick}
-                      className="group inline-flex items-center gap-3 px-8 py-3.5 rounded-xl text-base font-bold bg-[var(--color-primary)] text-[var(--text-inverse)] hover:bg-[var(--color-primary-hover)] transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] focus-visible:ring-offset-2 active:scale-[0.98]"
-                      style={{ transition: reducedMotion ? 'none' : 'transform 100ms ease, background-color 200ms ease' }}
+                      className="inline-flex items-center gap-2.5 px-6 py-3 rounded-lg text-sm font-medium bg-[var(--color-primary)] text-[var(--text-inverse)] hover:bg-[var(--color-primary-hover)] transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] focus-visible:ring-offset-2 cursor-pointer"
                     >
                       <span>{cta.text}</span>
                       <svg
                         viewBox="0 0 24 24"
                         fill="none"
-                        className="w-5 h-5 transition-transform duration-200 group-hover:translate-x-1"
+                        className="w-4 h-4"
                         stroke="currentColor"
-                        strokeWidth="2.5"
+                        strokeWidth="1.5"
                         strokeLinecap="round"
                         strokeLinejoin="round"
                         aria-hidden="true"
                       >
-                        <path d="M5 12h14m-7-7l7 7-7 7" />
+                        <path d="M5 12h14m-7-7 7 7-7 7" />
                       </svg>
                     </button>
                   </div>
@@ -283,27 +291,31 @@ export const ServicesTabs = () => {
               </div>
 
               {activeTab === 'directory' && directoryStats && (
-                <div className="grid grid-cols-2 gap-px bg-[var(--border-subtle)] border border-[var(--border-subtle)] rounded-2xl overflow-hidden">
-                  <div className="bg-[var(--bg-surface)] p-6 sm:p-8 flex flex-col justify-center">
-                    <div className="font-mono text-4xl sm:text-5xl font-bold text-[var(--text-primary)] tracking-tight tabular-nums mb-2">
+                <div className="bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-xl divide-y divide-[var(--border-subtle)]">
+                  <div className="p-5 flex items-baseline justify-between gap-4">
+                    <div>
+                      <div className="text-sm font-medium text-[var(--text-primary)]">Verified facilities</div>
+                      <div className="text-xs text-[var(--text-muted)] mt-0.5">Blood banks and centers</div>
+                    </div>
+                    <div className="font-mono text-2xl font-semibold text-[var(--text-primary)] tabular-nums">
                       {directoryStats.totalRecords.toLocaleString()}
                     </div>
-                    <div className="text-sm font-medium text-[var(--text-secondary)]">Verified Facilities</div>
-                    <div className="text-xs text-[var(--text-muted)] mt-1">Blood banks & centers</div>
                   </div>
-                  <div className="bg-[var(--bg-surface)] p-6 sm:p-8 flex flex-col justify-center">
-                    <div className="font-mono text-4xl sm:text-5xl font-bold text-[var(--text-primary)] tracking-tight tabular-nums mb-2">
+                  <div className="p-5 flex items-baseline justify-between gap-4">
+                    <div>
+                      <div className="text-sm font-medium text-[var(--text-primary)]">States and UTs</div>
+                      <div className="text-xs text-[var(--text-muted)] mt-0.5">Nationwide coverage</div>
+                    </div>
+                    <div className="font-mono text-2xl font-semibold text-[var(--text-primary)] tabular-nums">
                       36
                     </div>
-                    <div className="text-sm font-medium text-[var(--text-secondary)]">States & UTs</div>
-                    <div className="text-xs text-[var(--text-muted)] mt-1">Nationwide Coverage</div>
                   </div>
-                  <div className="bg-[var(--bg-surface)] p-6 sm:p-8 col-span-2 flex items-center justify-between">
+                  <div className="p-5 flex items-baseline justify-between gap-4">
                     <div>
-                      <div className="text-sm font-medium text-[var(--text-secondary)]">Mapped Cities</div>
-                      <div className="text-xs text-[var(--text-muted)] mt-1">Active local networks</div>
+                      <div className="text-sm font-medium text-[var(--text-primary)]">Mapped cities</div>
+                      <div className="text-xs text-[var(--text-muted)] mt-0.5">Active local networks</div>
                     </div>
-                    <div className="font-mono text-xl sm:text-2xl font-bold text-[var(--text-primary)] tabular-nums">
+                    <div className="font-mono text-2xl font-semibold text-[var(--text-primary)] tabular-nums">
                       {directoryStats.cityCount.toLocaleString()}
                     </div>
                   </div>

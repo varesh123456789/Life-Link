@@ -1,4 +1,5 @@
 import React from "react";
+import { BloodBankLocationsMap } from "./widgets/BloodBankLocationsMap";
 
 const KNOWN_INTERNAL_ROUTE_RE = /^\/(?:directory|blood-camps|pledge(?:\/certificate\/[A-Za-z0-9_:-]+)?|login|register|privacy|terms|dashboard(?:\/[a-z0-9_-]+)?)$/i;
 const INLINE_ROUTE_FINDER_RE = /(^|[\s(['"])(\/(?:directory|blood-camps|pledge(?:\/certificate\/[A-Za-z0-9_:-]+)?|login|register|privacy|terms|dashboard(?:\/[a-z0-9_-]+)?))(?=['")]*(?:[.,;:!?)\s]|$))/gi;
@@ -188,6 +189,11 @@ function applyFacilityDetailLine(fac, rawLine) {
       if (val && !/not\s+available/i.test(val)) {
         fac.address = val;
       }
+      return true;
+    }
+
+    if (/^(?:distance|proximity)$/i.test(keyRaw) && val) {
+      fac.distance = val;
       return true;
     }
 
@@ -823,7 +829,7 @@ export function renderFormattedMarkdown(text, options = {}) {
 
   const handleLinkClick = (e, url) => {
     if (!url) return;
-    if (url.startsWith("/") && onNavigate) {
+    if ((url.startsWith("/") || url.startsWith("action:")) && onNavigate) {
       e.preventDefault();
       onNavigate(url);
     }
@@ -885,11 +891,11 @@ export function renderFormattedMarkdown(text, options = {}) {
     return <React.Fragment key={keyBase}>{inner}</React.Fragment>;
   };
 
-  // Parse inline markdown: [link](url), **bold**, *italic*, `code`, AND bare internal paths (/directory)
+  // Parse inline markdown: ![img](url), [link](url), **bold**, *italic*, `code`, AND bare internal paths (/directory)
   const parseInlineWords = (str, prefix) => {
     if (!str) return null;
     const parts = [];
-    const regex = /(\[([^\]]+)\]\(([^)]+)\))|(\*\*|__)(.*?)\4|(`)(.*?)\6|(\*|_)(.*?)\8/g;
+    const regex = /(!\[([^\]]*)\]\(([^)]+)\))|(\[([^\]]+)\]\(([^)]+)\))|(\*\*|__)(.*?)\7|(`)(.*?)\9|(\*|_)(.*?)\11/g;
     let lastIndex = 0;
     let match;
 
@@ -898,18 +904,20 @@ export function renderFormattedMarkdown(text, options = {}) {
         parts.push({ type: "text", text: str.slice(lastIndex, match.index) });
       }
       if (match[1]) {
-        parts.push({ type: "link", text: match[2], url: match[3] });
+        parts.push({ type: "image", alt: match[2], url: match[3] });
       } else if (match[4]) {
-        parts.push({ type: "bold", text: match[5] });
-      } else if (match[6]) {
-        const codeText = match[7].trim();
+        parts.push({ type: "link", text: match[5], url: match[6] });
+      } else if (match[7]) {
+        parts.push({ type: "bold", text: match[8] });
+      } else if (match[9]) {
+        const codeText = match[10].trim();
         if (KNOWN_INTERNAL_ROUTE_RE.test(codeText)) {
           parts.push({ type: "route_pill", text: codeText, url: codeText });
         } else {
-          parts.push({ type: "code", text: match[7] });
+          parts.push({ type: "code", text: match[10] });
         }
-      } else if (match[8]) {
-        parts.push({ type: "italic", text: match[9] });
+      } else if (match[11]) {
+        parts.push({ type: "italic", text: match[12] });
       }
       lastIndex = regex.lastIndex;
     }
@@ -918,7 +926,50 @@ export function renderFormattedMarkdown(text, options = {}) {
     }
 
     return parts.map((part, pIdx) => {
+      if (part.type === "image") {
+        return (
+          <span
+            key={`${prefix}-img-${pIdx}`}
+            className="mo-inline-img-wrap"
+            style={{
+              display: "block",
+              margin: "12px 0",
+              textAlign: "center",
+            }}
+          >
+            <img
+              src={part.url}
+              alt={part.alt || "image"}
+              style={{
+                maxWidth: "100%",
+                maxHeight: "360px",
+                borderRadius: "14px",
+                border: "1px solid rgba(255, 255, 255, 0.16)",
+                boxShadow: "0 8px 30px rgba(0, 0, 0, 0.45)",
+                display: "inline-block",
+                objectFit: "contain",
+              }}
+              loading="lazy"
+            />
+          </span>
+        );
+      }
       if (part.type === "link" || part.type === "route_pill") {
+        if (part.url && part.url.startsWith("action:")) {
+          return (
+            <button
+              key={`${prefix}-p${pIdx}`}
+              type="button"
+              onClick={(e) => {
+                e.preventDefault();
+                onNavigate?.(part.url);
+              }}
+              className="mo-action-btn cursor-pointer"
+            >
+              {part.text}
+            </button>
+          );
+        }
         const isInternalRouteLink =
           part.type === "route_pill" || (part.url && part.url.startsWith("/"));
         const displayLabel = isInternalRouteLink
@@ -1044,6 +1095,11 @@ export function renderFormattedMarkdown(text, options = {}) {
                     <span className="mo-facility-total-num">{fac.total}</span>
                     <span className="mo-facility-total-lbl">Total Units</span>
                   </div>
+                ) : fac.distance ? (
+                  <div className="mo-facility-distance-badge flex items-center gap-1">
+                    <svg className="w-3 h-3 text-[#ef4444] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                    <span>{fac.distance}</span>
+                  </div>
                 ) : fac.zeroOrStatus ? (
                   <div className="mo-facility-zero-badge">
                     <span>{fac.zeroOrStatus}</span>
@@ -1070,28 +1126,51 @@ export function renderFormattedMarkdown(text, options = {}) {
                 </div>
               )}
 
-              {(fac.phones.length > 0 || fac.phoneNote) && (
-                <div className="mo-facility-actions">
-                  {fac.phones.map((num, pIdx) => (
-                    <a
-                      key={pIdx}
-                      href={`tel:${num.replace(/[^0-9+]/g, "")}`}
-                      className="mo-facility-call-btn"
-                      title={`Call ${fac.name} (${num})`}
-                    >
-                      <svg className="w-3.5 h-3.5 shrink-0" viewBox="0 0 20 20" fill="currentColor">
-                        <path d="M2 3a1 1 0 011-1h2.153a1 1 0 01.986.836l.74 4.435a1 1 0 01-.54 1.06l-1.548.773a11.037 11.037 0 006.105 6.105l.774-1.548a1 1 0 011.059-.54l4.435.74a1 1 0 01.836.986V17a1 1 0 01-1 1h-2C7.82 18 2 12.18 2 4V3z" />
-                      </svg>
-                      <span>Call {num}</span>
-                    </a>
-                  ))}
-                  {fac.phones.length === 0 && fac.phoneNote && (
-                    <span className="mo-facility-phone-note">{fac.phoneNote}</span>
-                  )}
-                </div>
-              )}
+              <div className="mo-facility-actions">
+                {fac.phones.map((num, pIdx) => (
+                  <a
+                    key={pIdx}
+                    href={`tel:${num.replace(/[^0-9+]/g, "")}`}
+                    className="mo-facility-call-btn"
+                    title={`Call ${fac.name} (${num})`}
+                  >
+                    <svg className="w-3.5 h-3.5 shrink-0" viewBox="0 0 20 20" fill="currentColor">
+                      <path d="M2 3a1 1 0 011-1h2.153a1 1 0 01.986.836l.74 4.435a1 1 0 01-.54 1.06l-1.548.773a11.037 11.037 0 006.105 6.105l.774-1.548a1 1 0 011.059-.54l4.435.74a1 1 0 01.836.986V17a1 1 0 01-1 1h-2C7.82 18 2 12.18 2 4V3z" />
+                    </svg>
+                    <span>Call {num}</span>
+                  </a>
+                ))}
+                {fac.phones.length === 0 && fac.phoneNote && (
+                  <span className="mo-facility-phone-note">{fac.phoneNote}</span>
+                )}
+                <a
+                  href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(
+                    [
+                      fac.name,
+                      fac.address && !fac.address.toLowerCase().includes(fac.name.toLowerCase()) ? fac.address : null,
+                      fac.city,
+                      "India",
+                    ]
+                      .filter(Boolean)
+                      .join(", ")
+                  )}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mo-facility-directions-btn"
+                  title={`Get directions to ${fac.name} in Google Maps`}
+                >
+                  <svg className="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <polygon points="3 11 22 2 13 21 11 13 3 11" />
+                  </svg>
+                  <span>Directions</span>
+                </a>
+              </div>
             </div>
           ))}
+          <BloodBankLocationsMap
+            facilities={block.facilities}
+            targetCity={block.facilities.find((f) => f.city)?.city || ""}
+          />
         </div>
       );
     }

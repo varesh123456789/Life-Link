@@ -1,6 +1,10 @@
 import { Link } from 'react-router-dom';
 import { useHomeNav } from './useHomeNav';
 import { usePwaInstall } from '../../hooks/usePwaInstall';
+import { HeartPulseIcon } from '../ui/heart-pulse';
+
+// Toggle to show/hide the Developer attribution & profile links row in the footer
+const SHOW_DEVELOPER_SECTION = true;
 
 // Centralized Developer Profile Links
 const DEVELOPER_LINKS = [
@@ -54,23 +58,19 @@ export const HomeFooter = () => {
   };
 
   return (
-    <footer className="bg-[var(--bg-surface-sunken)] text-[var(--text-secondary)] border-t border-[var(--border-subtle)] pt-16 pb-12">
+    <footer className="relative bg-[var(--bg-surface-sunken)] text-[var(--text-secondary)] border-t border-[var(--border-subtle)] pt-16 pb-12">
       <div className="max-w-content-fluid mx-auto">
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-10 pb-12 border-b border-[var(--border-subtle)]">
 
           {/* Col 1 & 2: Brand & Mission */}
           <div className="lg:col-span-2 space-y-4">
-            <Link to="/" className="flex items-center space-x-3 group inline-flex focus:outline-none">
-              <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#B91C1C] to-[#7F1D1D] p-0.5 flex items-center justify-center">
-                <svg viewBox="0 0 24 24" fill="none" className="w-5 h-5 text-white" stroke="currentColor" strokeWidth="2.2">
-                  <path d="M12 2C6.5 7.5 4 11.5 4 15a8 8 0 0 0 16 0c0-3.5-2.5-7.5-8-13z" fill="currentColor" fillOpacity="0.25" />
-                  <path d="M12 2C6.5 7.5 4 11.5 4 15a8 8 0 0 0 16 0c0-3.5-2.5-7.5-8-13z" />
-                  <path d="M12 9v6m-3-3h6" stroke="white" strokeWidth="2" strokeLinecap="round" />
-                </svg>
+            <Link to="/" className="inline-flex items-center gap-2.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] rounded-lg">
+              <div className="w-8 h-8 rounded-lg bg-[var(--color-primary)] flex items-center justify-center">
+                <HeartPulseIcon size={18} className="text-white" />
               </div>
-              <span className="text-xl font-bold tracking-tight text-[var(--text-primary)]">
-                Life<span className="text-[var(--color-primary)]">Link</span>
+              <span className="text-lg font-semibold tracking-tight text-[var(--text-primary)]">
+                LifeLink
               </span>
             </Link>
 
@@ -78,15 +78,15 @@ export const HomeFooter = () => {
               Connecting blood. Connecting lives. A verified public healthcare coordination platform for donors, patients, and accredited blood centers.
             </p>
 
-            <div className="text-xs text-[var(--text-muted)]">
-              <span className="text-[var(--color-success)]">●</span> 4,600+ Blood banks catalogued across India.
+            <div className="text-xs text-[var(--text-muted)] tabular-nums">
+              <span className="text-[var(--color-success)]">●</span> 6,552 blood banks catalogued across India.
             </div>
           </div>
 
           {/* Col 3: Navigation */}
           <div>
-            <h4 className="text-xs font-bold text-[var(--text-primary)] uppercase tracking-wider mb-4">
-              Explore Services
+            <h4 className="text-xs font-semibold text-[var(--text-primary)] mb-4">
+              Explore services
             </h4>
             <ul className="space-y-2.5 text-sm">
               <li>
@@ -121,8 +121,8 @@ export const HomeFooter = () => {
 
           {/* Col 4: Trust & Support */}
           <div>
-            <h4 className="text-xs font-bold text-[var(--text-primary)] uppercase tracking-wider mb-4">
-              Trust & Guidance
+            <h4 className="text-xs font-semibold text-[var(--text-primary)] mb-4">
+              Trust and guidance
             </h4>
             <ul className="space-y-2.5 text-sm">
               <li>
@@ -144,8 +144,8 @@ export const HomeFooter = () => {
                 </a>
               </li>
               <li>
-                <Link to="/login" className="text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors">
-                  Staff / Admin Login
+                <Link to="/blood-camps" className="text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors">
+                  Donation Camps & Drives
                 </Link>
               </li>
             </ul>
@@ -153,8 +153,8 @@ export const HomeFooter = () => {
 
           {/* Col 5: Account Access */}
           <div>
-            <h4 className="text-xs font-bold text-[var(--text-primary)] uppercase tracking-wider mb-4">
-              Account Access
+            <h4 className="text-xs font-semibold text-[var(--text-primary)] mb-4">
+              Account access
             </h4>
             <div className="flex flex-col space-y-2">
               {isLoggedIn ? (
@@ -162,7 +162,7 @@ export const HomeFooter = () => {
                   <button
                     type="button"
                     onClick={handleDashboard}
-                    className="w-full py-2 px-3 text-center text-xs font-bold rounded-md bg-[var(--color-primary)] text-[var(--text-inverse)] hover:bg-[var(--color-primary-hover)] transition-colors cursor-pointer"
+                    className="w-full py-2 px-3 text-center text-xs font-semibold rounded-md bg-[var(--color-primary)] text-[var(--text-inverse)] hover:bg-[var(--color-primary-hover)] transition-colors cursor-pointer"
                   >
                     My Dashboard
                   </button>
@@ -178,7 +178,7 @@ export const HomeFooter = () => {
                 <>
                   <Link
                     to="/register"
-                    className="w-full py-2 px-3 text-center text-xs font-bold rounded-md bg-[var(--color-primary)] text-[var(--text-inverse)] hover:bg-[var(--color-primary-hover)] transition-colors"
+                    className="w-full py-2 px-3 text-center text-xs font-semibold rounded-md bg-[var(--color-primary)] text-[var(--text-inverse)] hover:bg-[var(--color-primary-hover)] transition-colors"
                   >
                     Register Now
                   </Link>
@@ -196,62 +196,68 @@ export const HomeFooter = () => {
         </div>
 
         {/* Connect with the Developer */}
-        <div className="py-6 border-b border-[var(--border-subtle)] flex flex-col sm:flex-row items-center justify-between gap-4">
-          <div className="flex items-center gap-2 text-center sm:text-left flex-wrap justify-center sm:justify-start">
-            <span className="text-xs font-bold uppercase tracking-wider text-[var(--text-primary)]">
-              Connect with the Developer
-            </span>
-            <span className="inline-block w-1.5 h-1.5 rounded-full bg-[var(--color-primary)] opacity-80" />
-            <span className="text-xs font-medium text-[var(--text-secondary)]">
-              Varesh Dongre
-            </span>
-          </div>
-
-          <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-3">
-            {isInstallable && (
-              <button
-                type="button"
-                onClick={installApp}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold text-white bg-[var(--color-primary)] hover:bg-[#B91C1C] transition-all shadow-xs cursor-pointer focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]/40"
-              >
-                <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden="true">
-                  <path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2" strokeLinecap="round" strokeLinejoin="round" />
-                </svg>
-                <span>Install LifeLink</span>
-              </button>
-            )}
-            {DEVELOPER_LINKS.map((link) => (
-              <a
-                key={link.name}
-                href={link.href}
-                {...(link.isExternal ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-                aria-label={link.label}
-                className="inline-flex items-center gap-2 px-3 py-1.5 rounded-md text-xs font-medium text-[var(--text-secondary)] bg-[var(--bg-surface)] hover:text-[var(--text-primary)] border border-[var(--border-subtle)] hover:border-[var(--color-primary)] transition-all duration-200 group shadow-xs focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]/40"
-              >
-                <span className="w-4 h-4 flex items-center justify-center text-[var(--text-muted)] group-hover:text-[var(--color-primary)] transition-colors">
-                  {link.icon}
+        {(SHOW_DEVELOPER_SECTION || isInstallable) && (
+          <div className="py-6 border-b border-[var(--border-subtle)] flex flex-col sm:flex-row items-center justify-between gap-4">
+            {SHOW_DEVELOPER_SECTION ? (
+              <div className="flex items-center gap-2 text-center sm:text-left flex-wrap justify-center sm:justify-start">
+                <span className="text-xs font-medium text-[var(--text-secondary)]">
+                  Contact developer
                 </span>
-                <span>{link.name}</span>
-                {link.isExternal && (
-                  <svg
-                    className="w-2.5 h-2.5 text-[var(--text-muted)] opacity-60 group-hover:opacity-100 group-hover:text-[var(--color-primary)] transition-all"
-                    viewBox="0 0 12 12"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.75"
-                    aria-hidden="true"
-                  >
-                    <path d="M3.5 8.5L8.5 3.5M8.5 3.5H4.5M8.5 3.5V7.5" strokeLinecap="round" strokeLinejoin="round" />
+                <span className="inline-block w-1.5 h-1.5 rounded-full bg-[var(--color-primary)] opacity-80" />
+                <span className="text-xs font-medium text-[var(--text-primary)]">
+                  Varesh Dongre
+                </span>
+              </div>
+            ) : (
+              <div />
+            )}
+
+            <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-3">
+              {isInstallable && (
+                <button
+                  type="button"
+                  onClick={installApp}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-white bg-[var(--color-primary)] hover:bg-[#B91C1C] transition-colors cursor-pointer focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]/40"
+                >
+                  <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+                    <path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2" strokeLinecap="round" strokeLinejoin="round" />
                   </svg>
-                )}
-              </a>
-            ))}
+                  <span>Install LifeLink</span>
+                </button>
+              )}
+              {SHOW_DEVELOPER_SECTION && DEVELOPER_LINKS.map((link) => (
+                <a
+                  key={link.name}
+                  href={link.href}
+                  {...(link.isExternal ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+                  aria-label={link.label}
+                  className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium text-[var(--text-secondary)] bg-[var(--bg-surface)] hover:text-[var(--text-primary)] border border-[var(--border-subtle)] hover:border-[var(--color-primary)] transition-colors duration-200 group focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]/40"
+                >
+                  <span className="w-4 h-4 flex items-center justify-center text-[var(--text-muted)] group-hover:text-[var(--color-primary)] transition-colors">
+                    {link.icon}
+                  </span>
+                  <span>{link.name}</span>
+                  {link.isExternal && (
+                    <svg
+                      className="w-3 h-3 text-[var(--text-muted)] opacity-60 group-hover:opacity-100 group-hover:text-[var(--color-primary)] transition-colors"
+                      viewBox="0 0 12 12"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.5"
+                      aria-hidden="true"
+                    >
+                      <path d="M3.5 8.5L8.5 3.5M8.5 3.5H4.5M8.5 3.5V7.5" strokeLinecap="round" strokeLinejoin="round" />
+                    </svg>
+                  )}
+                </a>
+              ))}
+            </div>
           </div>
-        </div>
+        )}
 
         {/* Footer Bottom Bar */}
         <div className="pt-8 flex flex-col sm:flex-row items-center justify-between text-xs text-[var(--text-muted)] gap-4 text-center sm:text-left">
-          <p>© 2026 LifeLink. Community Engineering Project (CEP). All rights reserved.</p>
+          <p>© 2026 LifeLink. All rights reserved.</p>
           <div className="flex flex-wrap items-center justify-center sm:justify-end gap-x-4 gap-y-1 text-[11px] text-[var(--text-muted)]">
             <span>Strictly voluntary &amp; non-commercial public health initiative.</span>
             <span className="hidden sm:inline text-[var(--border-subtle)]">·</span>

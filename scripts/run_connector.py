@@ -225,6 +225,10 @@ def main() -> None:
         help="Skip comparison with current Supabase staging row count",
     )
     parser.add_argument(
+        "--skip-directory-sync", action="store_true", default=False,
+        help="Skip e-RaktKosh Blood Center Directory auto-sync before stock import",
+    )
+    parser.add_argument(
         "--run-id", default=None,
         help="Custom run ID (defaults to timestamp-based unique ID)",
     )
@@ -361,6 +365,20 @@ def main() -> None:
         publish_github_step_summary(run_record)
         print("\nScrape-only completed successfully.")
         sys.exit(0)
+
+    # -------------------------------------------------------------------------
+    # STEP 2.5: Sync Newly Registered e-RaktKosh Blood Banks & BSUs
+    # -------------------------------------------------------------------------
+    if not args.state and not args.skip_directory_sync:
+        dir_cmd = [sys.executable, str(SCRIPTS_DIR / "sync_eraktkosh_directory_ci.py")]
+        if args.dry_run:
+            dir_cmd.append("--dry-run")
+        dir_rc = run_step(dir_cmd, "e-RaktKosh Directory Auto-Sync")
+        if dir_rc != 0:
+            print(
+                f"WARNING: Directory auto-sync exited with code {dir_rc}; proceeding with daily blood stock import.",
+                file=sys.stderr,
+            )
 
     # -------------------------------------------------------------------------
     # STEP 3: Import into Supabase Staging

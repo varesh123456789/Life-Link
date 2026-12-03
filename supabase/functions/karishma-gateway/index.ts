@@ -206,74 +206,108 @@ Deno.serve(async (req: Request): Promise<Response> => {
       }
     }
 
-    const orch = new AIOrchestrator(
-      { primary: "gemini", fallbackOrder: ["gemini", "groq", "openrouter"] },
-      supabaseClient
-    );
+    const FAST_DETERMINISTIC_TOOLS = new Set([
+      "blood_bank_search",
+      "blood_stock_query",
+      "blood_camps_list",
+    ]);
+    const isAnalyticalOrReasoningQuery =
+      /\b(why|explain|difference|compare|compatible|compatib|safe\s+to|should\s+i|recommend|which\s+(?:should|one|three)|alternative|interchange)\b/i.test(
+        msgSanitized,
+      );
 
-    let liveDataContext: string | undefined = undefined;
-    if (toolDispatchResult && toolDispatchResult.executed) {
-      liveDataContext = formatLiveDataContext(toolDispatchResult);
-    }
-    // Skip heavyweight static project RAG chunks when live database tool results already answer the query,
-    // keeping prompt tokens lean and avoiding free-tier TPM rate limits on fallback LLMs.
-    const ragResult = liveDataContext
-      ? undefined
-      : await retrieveKnowledge(msgSanitized, { supabaseClient });
-
-    const normalized = orch.buildContext(msgSanitized, 3, ragResult, {
-      history: sanitizedHistory,
-      liveDataContext,
-    });
-    normalized.intentHint = toolDispatchResult?.tool || body.intent_hint || "general";
-    normalized.roleContext = userRole || "public";
-
-    const r = await orch.route(normalized);
-
-    let result = {
-      status: r.status,
-      text: r.text,
-      providerUsed: r.providerUsed,
-      model: r.model,
-      fallbackOccurred: Boolean(r.fallback_occurred),
-      earliestRetrySeconds: r.earliest_retry_seconds || null,
-      tokenUsage: r.tokenUsage,
-      citations: r.citations,
-      error: r.error,
-      confirmation_required: r.confirmation_required || null,
-    };
-
-    const needsVerifiedToolFallback =
+    let result: any;
+    const fastDirectText =
       toolDispatchResult?.executed &&
       toolDispatchResult.data &&
-      (result.status === "graceful_failure" ||
-        (result.status === "success" && !isResponseGroundedInToolResult(result.text, toolDispatchResult)));
+      FAST_DETERMINISTIC_TOOLS.has(toolDispatchResult.tool) &&
+      !isAnalyticalOrReasoningQuery
+        ? formatDirectVerifiedToolResponse(toolDispatchResult)
+        : null;
 
-    if (needsVerifiedToolFallback) {
-      const directVerifiedText = formatDirectVerifiedToolResponse(toolDispatchResult!);
-      if (directVerifiedText) {
-        result = {
-          ...result,
-          status: "success",
-          text: directVerifiedText,
-          providerUsed: "lifelink-verified-db",
-          model: "deterministic-formatter",
-          fallbackOccurred: true,
-          error: undefined,
-        };
+    if (fastDirectText) {
+      result = {
+        status: "success",
+        text: fastDirectText,
+        providerUsed: "lifelink-verified-db",
+        model: "deterministic-formatter",
+        fallbackOccurred: false,
+        earliestRetrySeconds: null,
+        tokenUsage: null,
+        citations: [],
+        error: undefined,
+        confirmation_required: null,
+      };
+    } else {
+      const orch = new AIOrchestrator(
+        { primary: "gemini", fallbackOrder: ["gemini", "groq", "openrouter"] },
+        supabaseClient
+      );
+
+      let liveDataContext: string | undefined = undefined;
+      if (toolDispatchResult && toolDispatchResult.executed) {
+        liveDataContext = formatLiveDataContext(toolDispatchResult);
       }
-    } else if (result.status === "graceful_failure" && !toolDispatchResult?.executed) {
-      const staticKnowledgeText = formatStaticKnowledgeFallbackResponse(msgSanitized, ragResult);
-      if (staticKnowledgeText) {
-        result = {
-          ...result,
-          status: "success",
-          text: staticKnowledgeText,
-          providerUsed: "lifelink-verified-rag",
-          model: "deterministic-formatter",
-          fallbackOccurred: true,
-          error: undefined,
-        };
+      // Skip heavyweight static project RAG chunks when live database tool results already answer the query,
+      // keeping prompt tokens lean and avoiding free-tier TPM rate limits on fallback LLMs.
+      const ragResult = liveDataContext
+        ? undefined
+        : await retrieveKnowledge(msgSanitized, { supabaseClient });
+
+      const normalized = orch.buildContext(msgSanitized, 3, ragResult, {
+        history: sanitizedHistory,
+        liveDataContext,
+      });
+      normalized.intentHint = toolDispatchResult?.tool || body.intent_hint || "general";
+      normalized.roleContext = userRole || "public";
+
+      const r = await orch.route(normalized);
+
+      result = {
+        status: r.status,
+        text: r.text,
+        providerUsed: r.providerUsed,
+        model: r.model,
+        fallbackOccurred: Boolean(r.fallback_occurred),
+        earliestRetrySeconds: r.earliest_retry_seconds || null,
+        tokenUsage: r.tokenUsage,
+        citations: r.citations,
+        error: r.error,
+        confirmation_required: r.confirmation_required || null,
+      };
+
+      const needsVerifiedToolFallback =
+        toolDispatchResult?.executed &&
+        toolDispatchResult.data &&
+        (result.status === "graceful_failure" ||
+          (result.status === "success" && !isResponseGroundedInToolResult(result.text, toolDispatchResult)));
+
+      if (needsVerifiedToolFallback) {
+        const directVerifiedText = formatDirectVerifiedToolResponse(toolDispatchResult!);
+        if (directVerifiedText) {
+          result = {
+            ...result,
+            status: "success",
+            text: directVerifiedText,
+            providerUsed: "lifelink-verified-db",
+            model: "deterministic-formatter",
+            fallbackOccurred: true,
+            error: undefined,
+          };
+        }
+      } else if (result.status === "graceful_failure" && !toolDispatchResult?.executed) {
+        const staticKnowledgeText = formatStaticKnowledgeFallbackResponse(msgSanitized, ragResult);
+        if (staticKnowledgeText) {
+          result = {
+            ...result,
+            status: "success",
+            text: staticKnowledgeText,
+            providerUsed: "lifelink-verified-rag",
+            model: "deterministic-formatter",
+            fallbackOccurred: true,
+            error: undefined,
+          };
+        }
       }
     }
 

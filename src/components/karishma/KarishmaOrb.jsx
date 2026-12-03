@@ -119,7 +119,7 @@ export const launchTracks = (g) => [
   T("h", BALL_SMALL, FLY_D, 620, 1300, E.grow),
   T("w", FLY_D, ORB_D, 1300, 1500, E.out),
   T("h", FLY_D, ORB_D, 1300, 1500, E.out),
-  T("cHalo", 0, 0.6, 620, 1500, E.out),
+  T("cHalo", 0, 0.95, 620, 1500, E.out),
   T("trail", 0, 1, 700, 800, E.out),
   T("trail", 1, 0, 1300, 1500, E.in),
 ];
@@ -168,11 +168,28 @@ export const unfoldTracks = (g, tw) => [
   T("oGreen", 1, 0, 200, 560, E.out),
   T("oCard", 0, 1, 200, 560, E.out),
   T("oHalo", 0.35, 0, 300, 700, E.out),
-  T("cHalo", 0.6, 0.22, 300, 700, E.out),
+  T("cHalo", 0.95, 0.22, 300, 700, E.out),
   T("hOp", 0, 1, 520, 840, E.out),
   T("dotS", 0, 1, 520, 840, E.spring),
   T("wp", 0, 1, 600, 600 + tw, E.lin),
   T("bloom", 1, 0.625, 700, 1200, E.io),
+];
+
+export const condenseToPillTracks = (g) => [
+  T("u", 1, 0, 0, 440, E.out),
+  T("w", ORB_D, g.pw, 40, 460, E.out),
+  T("h", ORB_D, PILL_H, 40, 460, E.out),
+  T("r", ORB_D / 2, 999, 40, 400, E.out),
+  T("oGreen", 1, 0, 0, 260, E.out),
+  T("gs", 1, 0.7, 0, 260, E.out),
+  T("oHalo", 0.35, 0, 0, 300, E.out),
+  T("cHalo", 0.95, 0, 0, 380, E.out),
+  T("oPill", 0, 1, 140, 440, E.out),
+  T("oGlow", 0, 1, 160, 460, E.out),
+  T("oAur", 0, 1, 160, 460, E.out),
+  T("oRing", 0, 1, 160, 440, E.out),
+  T("oInput", 0, 1, 220, 480, E.out),
+  T("inScale", 0.92, 1, 220, 480, E.out),
 ];
 
 export const R_OUT = [
@@ -291,9 +308,9 @@ export const COLORS = (() => {
   const out = [];
   for (let gi = 0; gi <= G_STEPS; gi++) {
     const g = gi / G_STEPS;
-    const r = Math.round(lerp(235, 52, g)),
-      gg = Math.round(lerp(235, 211, g)),
-      b = Math.round(lerp(235, 153, g));
+    const r = Math.round(lerp(255, 110, g)),
+      gg = Math.round(lerp(255, 245, g)),
+      b = Math.round(lerp(255, 190, g));
     for (let ai = 0; ai <= A_STEPS; ai++)
       out.push(`rgba(${r},${gg},${b},${(ai / A_STEPS).toFixed(3)})`);
   }
@@ -474,13 +491,13 @@ export function createOrb(canvas, getSpeed = () => 1, isReduced = () => false) {
 
       const g = clamp01((P.sweep * 1.4 - u) / 0.4);
       let a =
-        0.1 +
-        0.035 * Math.sin(DS[n] + time * 1.6) * (1 - g) +
-        0.32 * depth * depth +
-        0.75 * l * (1 - g) +
-        g * (0.55 + 0.4 * depth) +
-        2 * g * (1 - g);
-      a = Math.max(a, P.floor * (0.7 + 0.3 * depth));
+        0.26 +
+        0.05 * Math.sin(DS[n] + time * 1.6) * (1 - g) +
+        0.44 * depth * depth +
+        0.85 * l * (1 - g) +
+        g * (0.65 + 0.35 * depth) +
+        2.1 * g * (1 - g);
+      a = Math.max(a, P.floor * (0.78 + 0.22 * depth));
       if (a > 1) a = 1;
       a *= eo * P.alpha;
 
@@ -488,9 +505,9 @@ export function createOrb(canvas, getSpeed = () => 1, isReduced = () => false) {
       SY[n] = C0 + oy;
       SD[n] = depth;
       SR[n] =
-        (1.15 * (0.45 + 0.75 * depth) * f + 0.9 * l + g * 0.25) *
+        (1.45 * (0.55 + 0.8 * depth) * f + 1.05 * l + g * 0.3) *
         (1 + P.rad) *
-        (0.4 + 0.6 * eo);
+        (0.45 + 0.55 * eo);
       const ai = Math.round(a * A_STEPS),
         gi = Math.round(g * G_STEPS);
       SC[n] = ai <= 0 ? -1 : gi * (A_STEPS + 1) + ai;

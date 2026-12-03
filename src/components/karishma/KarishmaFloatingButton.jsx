@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import KarishmaOrbOverlay from './KarishmaOrbOverlay';
+import { BotMessageSquareIcon } from '@/components/ui/bot-message-square';
 
 /**
  * KarishmaFloatingButton - The original floating chatbot launcher.
@@ -94,43 +95,15 @@ export const KarishmaFloatingButton = () => {
         aria-label="Open Karishma AI Assistant"
         title="Ask Karishma"
         style={hasCookieBanner && bannerOffsetPx ? { bottom: `${bannerOffsetPx}px` } : undefined}
-        className={`fixed right-6 md:right-8 flex items-center justify-center w-12 h-12 md:w-14 md:h-14 rounded-full bg-gradient-to-br from-[#B91C1C] to-[#7F1D1D] text-white shadow-xl hover:shadow-[0_0_24px_rgba(185,28,28,0.55)] hover:scale-105 active:scale-95 transition-all duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B91C1C] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-canvas)] cursor-pointer group ${hasCookieBanner
+        className={`fixed right-6 md:right-8 flex items-center justify-center w-12 h-12 md:w-14 md:h-14 rounded-full bg-black text-[#F59E0B] border-2 border-[#D97706]/70 shadow-[0_4px_20px_rgba(217,119,6,0.25)] hover:border-[#F59E0B] hover:shadow-[0_6px_25px_rgba(245,158,11,0.4)] hover:bg-[#0A0A0A] transition-all duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F59E0B] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-canvas)] cursor-pointer group ${hasCookieBanner
             ? 'z-[65] bottom-[225px] sm:bottom-[96px] md:bottom-[88px]'
             : 'z-50 bottom-6 md:bottom-8'
           }`}
       >
-        {/* Subtle breathing glow */}
-        <span
-          className="absolute -inset-1 rounded-full bg-gradient-to-r from-[#B91C1C] to-[#7F1D1D] opacity-40 blur-sm group-hover:opacity-75 transition duration-300 -z-10 animate-pulse pointer-events-none"
-          aria-hidden="true"
+        <BotMessageSquareIcon
+          size={24}
+          className="text-[#F59E0B] drop-shadow-[0_0_8px_rgba(245,158,11,0.5)] group-hover:text-[#FBBF24] group-hover:scale-110 transition-all duration-300"
         />
-
-        {/* Original Karishma Droplet Logo SVG (NOT a smiley) */}
-        <svg
-          viewBox="0 0 24 24"
-          fill="none"
-          className="w-6 h-6 md:w-7 md:h-7 text-white transition-transform duration-200 group-hover:scale-110"
-          stroke="currentColor"
-          strokeWidth="2.2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          aria-hidden="true"
-        >
-          <path
-            d="M12 2C6.5 7.5 4 11.5 4 15a8 8 0 0 0 16 0c0-3.5-2.5-7.5-8-13z"
-            fill="currentColor"
-            fillOpacity="0.25"
-          />
-          <path
-            d="M12 2C6.5 7.5 4 11.5 4 15a8 8 0 0 0 16 0c0-3.5-2.5-7.5-8-13z"
-          />
-          <path
-            d="M12 9v6m-3-3h6"
-            stroke="white"
-            strokeWidth="2"
-            strokeLinecap="round"
-          />
-        </svg>
       </button>
 
       {/* Karishma Fullscreen MorphOrb Overlay */}

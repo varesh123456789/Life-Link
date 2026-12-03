@@ -69,8 +69,8 @@ Deno.test("TC-262-02: System prompt contains complete 6-step emergency hospital 
   assertEquals(req.systemPrompt.includes("Confirm the exact blood group, required blood component (e.g. PRBC, platelets, plasma), and quantity of units needed"), true);
 
   // Step 4: LifeLink directory & requester workflow as coordination aids
-  assertEquals(req.systemPrompt.includes("Use LifeLink's directory (/directory) to search for nearby licensed blood banks"), true);
-  assertEquals(req.systemPrompt.includes("requester workflow (/dashboard/requester) as coordination aids"), true);
+  assertEquals(req.systemPrompt.includes("Link users to LifeLink's [Blood Bank Directory](/directory) to search for nearby licensed blood banks"), true);
+  assertEquals(req.systemPrompt.includes("[Requester Dashboard](/dashboard/requester) as coordination aids"), true);
 
   // Step 5: Direct facility verification before travel
   assertEquals(req.systemPrompt.includes("Advise direct phone confirmation with the target facility to verify current stock availability and handover requirements before traveling"), true);

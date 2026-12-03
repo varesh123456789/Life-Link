@@ -77,18 +77,13 @@ export const RequesterRegistrationForm = ({ onBack }) => {
     <div className="bg-[var(--bg-surface)] rounded-2xl border border-[var(--border-subtle)] shadow-[var(--modal-shadow)] p-7 sm:p-9 max-w-2xl mx-auto text-[var(--text-primary)]">
 
       <div className="flex items-center justify-between pb-6 border-b border-[var(--border-subtle)] mb-8">
-        <div className="flex items-center space-x-3.5">
-          <div className="w-12 h-12 rounded-lg app-status-info flex items-center justify-center text-2xl">
-            🆘
-          </div>
-          <div>
-            <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-[var(--text-primary)]">
-              Requester Registration
-            </h2>
-            <p className="text-xs text-[var(--text-muted)] mt-0.5">
-              Register to locate blood banks and request urgent donor assistance
-            </p>
-          </div>
+        <div>
+          <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-[var(--text-primary)]">
+            Requester Registration
+          </h2>
+          <p className="text-xs text-[var(--text-muted)] mt-0.5">
+            Register to locate blood banks and request urgent donor assistance
+          </p>
         </div>
 
         <button

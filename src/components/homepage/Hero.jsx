@@ -2,7 +2,7 @@ import { useNavigate } from 'react-router-dom';
 import { useHomeNav } from './useHomeNav';
 import { HeroMetricsCarousel } from './HeroMetricsCarousel';
 
-export const Hero = ({ stats, bloodBankTotal = 4600, loading = false }) => {
+export const Hero = ({ stats, bloodBankTotal = 6500, loading = false }) => {
   const navigate = useNavigate();
   const { isLoggedIn, handleDashboard, handleFindBlood } = useHomeNav();
 
@@ -27,30 +27,21 @@ export const Hero = ({ stats, bloodBankTotal = 4600, loading = false }) => {
   return (
     <section
       id="hero"
-      className="relative min-h-[88vh] pt-28 pb-16 lg:pt-32 lg:pb-20 flex flex-col justify-center overflow-hidden bg-[var(--bg-canvas)]"
+      className="relative min-h-[88vh] pt-28 pb-16 lg:pt-32 lg:pb-20 flex flex-col justify-center overflow-hidden"
     >
       <div className="max-w-content-fluid mx-auto w-full">
         <div className="grid lg:grid-cols-12 gap-12 lg:gap-8 items-center">
 
           {/* ── Left column: copy & CTAs ────────────────────────────────── */}
           <div className="lg:col-span-7 text-center lg:text-left">
-            {/* Eyebrow */}
-            <div className="inline-flex items-center gap-2 mb-6">
-              <span className="w-1.5 h-1.5 rounded-full bg-[var(--color-primary)]" />
-              <span className="text-[11px] font-semibold tracking-widest uppercase text-[var(--text-muted)]">
-                Connected by blood
-              </span>
-            </div>
-
             {/* Headline */}
             <h1
-              className="text-[var(--text-primary)] font-extrabold tracking-tight leading-[1.08] mb-6"
+              className="text-[var(--text-primary)] font-semibold tracking-tight leading-[1.08] mb-6 pt-2"
               style={{ fontSize: 'clamp(2.25rem, 5vw, 3.75rem)' }}
             >
-              Every{' '}
-              <span className="text-[var(--color-primary)]">blood</span> has a
+              Every <span className="text-[var(--color-primary)]">donation</span> has a
               <br />
-              <span className="text-[var(--color-primary)]">destination.</span>
+              destination.
             </h1>
 
             {/* Subhead */}
@@ -90,22 +81,6 @@ export const Hero = ({ stats, bloodBankTotal = 4600, loading = false }) => {
                   </button>
                 </>
               )}
-            </div>
-
-            {/* Trust micro-row */}
-            <div className="pt-6 border-t border-[var(--border-subtle)] flex flex-wrap items-center justify-center lg:justify-start gap-x-6 gap-y-2 text-xs text-[var(--text-muted)]">
-              <span className="inline-flex items-center gap-1.5">
-                <svg className="w-3.5 h-3.5 text-[var(--color-success)]" viewBox="0 0 20 20" fill="currentColor"><path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" /></svg>
-                Direct volunteer matching
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <svg className="w-3.5 h-3.5 text-[var(--color-success)]" viewBox="0 0 20 20" fill="currentColor"><path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" /></svg>
-                Protected by database RLS
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <svg className="w-3.5 h-3.5 text-[var(--color-success)]" viewBox="0 0 20 20" fill="currentColor"><path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" /></svg>
-                Verified national directory
-              </span>
             </div>
           </div>
 

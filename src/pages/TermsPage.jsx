@@ -13,7 +13,7 @@ export const TermsPage = () => (
           <h2 className="text-lg font-bold text-[var(--text-primary)] mt-8">Role Obligations</h2>
           <p>Donors maintain accurate availability and donation records. Requesters create blood requests linked to verified blood-bank facilities. Organizers submit accurate camp information. Super admins manage platform oversight.</p>
           <h2 className="text-lg font-bold text-[var(--text-primary)] mt-8">Directory Disclaimer</h2>
-          <p>The national blood-bank directory provides facility location and contact information only. Live blood inventory must be confirmed directly with the facility.</p>
+          <p>The national blood-bank directory provides facility locations, contact information, and daily-synchronized blood unit stock updated at 03:30 AM IST. Physical blood inventory must be confirmed directly with the facility before traveling.</p>
           <p>LifeLink reserves the right to update these terms and to restrict access to users who violate platform rules.</p>
         </div>
       </main>

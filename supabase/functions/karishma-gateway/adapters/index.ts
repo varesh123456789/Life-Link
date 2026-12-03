@@ -58,23 +58,23 @@ export interface NormalizedResponse {
 export const DEFAULT_CONFIGS: Record<string, AdaptorConfig> = {
   gemini: {
     name: "gemini",
-    modelId: "gemini-3.5-flash",
+    modelId: "gemini-2.5-flash",
     endpoint: "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
-    timeoutMs: 25000,
+    timeoutMs: 8000,
     maxRetries: 1,
   },
   groq: {
     name: "groq",
-    modelId: "llama-3.1-8b-instant",
+    modelId: "llama-3.3-70b-versatile",
     endpoint: "https://api.groq.com/openai/v1/chat/completions",
-    timeoutMs: 20000,
+    timeoutMs: 8000,
     maxRetries: 1,
   },
   openrouter: {
     name: "openrouter",
-    modelId: "meta-llama/llama-3.2-3b-instruct:free",
+    modelId: "meta-llama/llama-3.3-70b-instruct:free",
     endpoint: "https://openrouter.ai/api/v1/chat/completions",
-    timeoutMs: 30000,
+    timeoutMs: 15000,
     maxRetries: 1,
   },
 };

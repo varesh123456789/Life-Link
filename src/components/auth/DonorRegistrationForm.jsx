@@ -96,18 +96,13 @@ export const DonorRegistrationForm = ({ onBack }) => {
     <div className="bg-[var(--bg-surface)] rounded-2xl border border-[var(--border-subtle)] shadow-[var(--modal-shadow)] p-7 sm:p-9 text-[var(--text-primary)]">
 
       <div className="flex items-center justify-between pb-6 border-b border-[var(--border-subtle)] mb-8">
-        <div className="flex items-center space-x-3.5">
-          <div className="w-12 h-12 rounded-lg app-status-success flex items-center justify-center text-2xl">
-            👤
-          </div>
-          <div>
-            <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-[var(--text-primary)]">
-              Donor Registration
-            </h2>
-            <p className="text-xs text-[var(--text-muted)] mt-0.5">
-              Join the voluntary network to help patients during emergencies
-            </p>
-          </div>
+        <div>
+          <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-[var(--text-primary)]">
+            Donor Registration
+          </h2>
+          <p className="text-xs text-[var(--text-muted)] mt-0.5">
+            Join the voluntary network to help patients during emergencies
+          </p>
         </div>
 
         <button

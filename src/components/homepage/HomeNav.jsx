@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useHomeNav } from './useHomeNav';
 import { ThemeToggle } from '../common/ThemeToggle';
+import { HeartPulseIcon } from '../ui/heart-pulse';
 
 export const HomeNav = () => {
   const [isScrolled, setIsScrolled] = useState(false);
@@ -48,46 +49,43 @@ export const HomeNav = () => {
 
   return (
     <header
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-200 ${
+      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
         isScrolled
-          ? 'backdrop-blur-md border-b border-[var(--border-subtle)] py-3'
+          ? 'py-2.5 bg-[var(--bg-navbar)] backdrop-blur-md border-b border-[var(--border-subtle)] shadow-[var(--card-shadow)]'
           : 'bg-transparent py-4 sm:py-5'
       }`}
-      style={isScrolled ? { backgroundColor: 'color-mix(in srgb, var(--bg-surface) 88%, transparent)' } : undefined}
     >
       <div className="max-w-content-fluid mx-auto">
         <div className="flex items-center justify-between">
           {/* Brand Mark & Name */}
           <Link
             to="/"
-            className="flex items-center space-x-3 group focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)] rounded-lg p-1"
+            className="flex items-center gap-2.5 group focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] rounded-lg p-1"
             aria-label="LifeLink Home"
           >
-            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#B91C1C] to-[#7F1D1D] p-0.5 flex items-center justify-center group-hover:scale-105 transition-transform">
-              <svg viewBox="0 0 24 24" fill="none" className="w-5 h-5 text-white" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M12 2C6.5 7.5 4 11.5 4 15a8 8 0 0 0 16 0c0-3.5-2.5-7.5-8-13z" fill="currentColor" fillOpacity="0.25" />
-                <path d="M12 2C6.5 7.5 4 11.5 4 15a8 8 0 0 0 16 0c0-3.5-2.5-7.5-8-13z" />
-                <path d="M12 9v6m-3-3h6" stroke="white" strokeWidth="2" strokeLinecap="round" />
-              </svg>
+            <div className="w-8 h-8 rounded-lg bg-[var(--color-primary)] flex items-center justify-center">
+              <HeartPulseIcon size={18} className="text-white" />
             </div>
             <div className="flex flex-col">
-              <span className="text-xl font-bold tracking-tight text-[var(--text-primary)] flex items-center gap-1">
-                Life<span className="text-[var(--color-primary)]">Link</span>
+              <span className="text-lg font-semibold tracking-tight text-[var(--text-primary)] leading-tight">
+                LifeLink
               </span>
-              <span className="text-[10px] tracking-wider uppercase text-[var(--text-muted)] font-semibold -mt-1">
-                Blood Network
+              <span className="text-[11px] text-[var(--text-muted)] font-normal leading-tight">
+                Blood network
               </span>
             </div>
           </Link>
 
           {/* Desktop Navigation Links */}
-          <nav className="hidden md:flex items-center space-x-1 lg:space-x-2 px-2 py-1 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)]">
+          <nav
+            className="hidden md:flex items-center space-x-1 lg:space-x-2 px-2.5 py-1.5 rounded-full bg-[var(--bg-surface)]/80 dark:bg-white/[0.04] backdrop-blur-md border border-[var(--border-subtle)] dark:border-white/10 shadow-sm dark:shadow-[0_8px_32px_rgba(0,0,0,0.35)]"
+          >
             {navLinks.map((link) => (
               <a
                 key={link.href}
                 href={link.href}
                 onClick={(e) => handleNavClick(e, link.href)}
-                className="text-xs lg:text-sm font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] px-3 py-1.5 rounded-full hover:bg-[var(--bg-surface-secondary)] transition-colors focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]"
+                className="text-xs lg:text-sm font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] dark:hover:text-white px-3.5 py-1.5 rounded-full hover:bg-[var(--bg-surface-secondary)] dark:hover:bg-white/10 transition-colors focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]"
               >
                 {link.label}
               </a>

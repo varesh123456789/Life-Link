@@ -159,7 +159,7 @@ export default function ChatPage() {
               >
                 {m.providerInfo?.provider && m.providerInfo.provider !== "none" && (
                   <div className="mb-2 text-[10px] font-semibold text-gray-400 border-b pb-1">
-                    {m.providerInfo.fallback ? "🔄 Fallback: " : "⚡ Primary: "}
+                    {m.providerInfo.fallback ? "Fallback: " : "Primary: "}
                     <span className="uppercase text-red-600 font-bold">{m.providerInfo.provider}</span>
                     {m.providerInfo.model && ` (${m.providerInfo.model})`}
                   </div>

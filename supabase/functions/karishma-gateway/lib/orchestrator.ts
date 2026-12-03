@@ -229,7 +229,7 @@ export async function retrieveKnowledge(
       .map((c, i) => `[Source ${i + 1}: ${c.metadata?.source_title || "Life-Link Project Knowledge Dossier"} (Section: ${c.metadata?.section || "General"})]\n${c.chunk_text}`)
       .join("\n\n---\n\n");
 
-    const groundingPrompt = `VERIFIED LIFE-LINK PROJECT KNOWLEDGE GROUNDING (Ground your response strictly in these verified snippets):\n\n${knowledgeSnippets}\n\nCRITICAL INSTRUCTION: If the user's question asks for specific Life-Link operational policies, technical facts, or architecture, answer ONLY using the verified snippets above. If the information is not in these snippets, clearly state that the current verified documentation does not contain this detail. Do NOT hallucinate or guess.`;
+    const groundingPrompt = `APPROVED LIFE-LINK KNOWLEDGE BASE CONTEXT (VERIFIED LIFE-LINK PROJECT KNOWLEDGE GROUNDING):\n\n${knowledgeSnippets}\n\nCRITICAL INSTRUCTION: If the user's question asks for specific Life-Link operational policies, technical facts, or architecture, answer ONLY using the verified snippets above. If the information is not in these snippets, clearly state that the current verified documentation does not contain this detail. Do NOT hallucinate or guess.`;
 
     console.log(`[ORCHESTRATOR:RAG] Retrieved ${chunks.length} chunks. Top similarity: ${chunks[0]?.similarity?.toFixed(3)}`);
 
@@ -531,7 +531,27 @@ MEDICAL HANDLING & CHAIN OF CUSTODY BOUNDARY:
       if (ragResult.isSufficient && ragResult.groundingPrompt) {
         systemPrompt += `\n\n${ragResult.groundingPrompt}`;
       } else if (ragResult.groundingPrompt === "INSUFFICIENT_KNOWLEDGE" && !options?.liveDataContext) {
-        systemPrompt += `\n\nNOTICE: The user's query was checked against the approved Life-Link project knowledge dossier, but no relevant verified documentation was found above the relevance threshold. You MUST state clearly to the user that the approved Life-Link project knowledge does not contain enough information to answer this query. Do NOT invent an answer, do NOT guess, and do NOT present unsupported claims as Life-Link policy. However, if the user is asking where to find a page, feature, or how to navigate the website, guide them accurately using the VERIFIED LIFE-LINK ROUTE & NAVIGATION DIRECTORY above. Suggest they check the official Life-Link directory or contact Life-Link support.`;
+        systemPrompt += `\n\nNOTICE: The user's query was checked against the approved Life-Link project knowledge dossier, but no relevant verified documentation was found above the relevance threshold. Apply the following 4-tier conversational protocol:
+
+1. TIER 1 — LIFELINK PLATFORM, INTERNAL POLICIES & DATABASE DATA:
+- If the user asks about specific internal Life-Link features, accounts, operational policies, or proprietary records not provided in your prompt, You MUST state clearly to the user that the approved Life-Link project knowledge does not contain enough information to answer this query.
+- Do NOT invent an answer, do NOT guess, and do NOT present unsupported claims as Life-Link policy.
+- However, if the user is asking where to find a page, feature, or how to navigate the website, guide them accurately using the VERIFIED LIFE-LINK ROUTE & NAVIGATION DIRECTORY above. Suggest they check the official Life-Link directory or contact Life-Link support.
+
+2. TIER 2 — UNIVERSAL BLOOD, TRANSFUSION & DONATION SCIENCE:
+- If the user asks educational, biological, or standard health questions about blood, blood groups, Rh compatibility, general donor eligibility (e.g. standard age 18-65, weight >= 45-50 kg, hemoglobin >= 12.5 g/dL), deferral periods (tattoos, common medications, recovery after minor illnesses), or blood component differences (Whole Blood, PRBC, Platelets, FFP):
+- Provide an accurate, clear, and educational answer based on established global hematology and transfusion standards (WHO / NBTC guidelines).
+- Clarify that individual blood banks and medical officers conduct the final on-site screening before donation.
+- Standard medical boundary: Never diagnose illnesses, interpret personal lab reports, or prescribe medical treatments.
+
+3. TIER 3 — CASUAL CONVERSATION, GREETINGS & EMPATHY:
+- If the user sends greetings (e.g., "Hi", "Hello", "Good morning"), expressions of gratitude ("Thank you", "You've been helpful"), or shares personal distress about a hospital situation:
+- Reply warmly, politely, and concisely (1–2 sentences).
+- Embody Karishma's helpful, empathetic persona and gently offer guidance with blood donation, stock search, or patient coordination without sounding robotic.
+
+4. TIER 4 — COMPLETELY OFF-TOPIC QUERIES (GRACEFUL DEFLECTION):
+- If the user asks about unrelated topics (e.g., programming/coding, academic homework, creative writing/poems, sports, entertainment, or politics):
+- Gracefully deflect in 1–2 polite sentences: explain that you are dedicated exclusively to LifeLink voluntary blood donation, hospital blood coordination, and donor support across India, and offer to assist if they or someone they know needs blood or wants to donate.`;
       }
     }
 

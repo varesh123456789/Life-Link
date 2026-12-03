@@ -124,7 +124,8 @@ Deno.serve(async (req: Request): Promise<Response> => {
     const recipientName = pledgeData.full_name;
     const certificateNumber = pledgeData.certificate_number;
     const deliveryAttemptId = pledgeData.delivery_attempt_id;
-    const certificateUrl = `${appUrl}/pledge/certificate/${certificateNumber}`;
+    const normalizedAppUrl = appUrl.replace(/\/+$/, "");
+    const certificateUrl = `${normalizedAppUrl}/pledge/certificate/${certificateNumber}`;
 
     const emailHtml = `
 <!DOCTYPE html>

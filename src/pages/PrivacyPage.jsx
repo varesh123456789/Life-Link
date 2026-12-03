@@ -19,7 +19,7 @@ export const PrivacyPage = () => {
             <h2 className="text-lg font-bold text-[var(--text-primary)] mt-8">Data Use</h2>
             <p>Data is used solely to match donors with compatible blood requests, manage blood donation camps, and deliver pledge certificates. Donor phone numbers are revealed only after a donor accepts a match.</p>
             <h2 className="text-lg font-bold text-[var(--text-primary)] mt-8">Public Directory</h2>
-            <p>The blood-bank directory (4,615+ records) is drawn from official public health records and does not expose private donor or requester information.</p>
+            <p>The blood-bank directory (6,500+ records) is drawn from official public health records and does not expose private donor or requester information.</p>
             <p>For questions: contact the LifeLink team.</p>
           </div>
         </main>

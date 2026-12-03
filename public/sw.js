@@ -1,5 +1,5 @@
 // LifeLink Service Worker
-const CACHE_NAME = 'lifelink-v1';
+const CACHE_NAME = 'lifelink-v2';
 
 // Core static shell assets to precache on install
 const PRECACHE_ASSETS = [
@@ -23,8 +23,12 @@ const BYPASS_PATTERNS = [
   /\/realtime\/v1\//,
   /\/functions\/v1\//,
   /\/@vite/,
+  /\/@react-refresh/,
+  /\/@id\//,
   /\/@fs/,
   /\/__vite/,
+  /\/src\//,
+  /\/node_modules\//,
   /hot-update/,
   /trycloudflare\.com\/__vite/,
 ];
@@ -139,7 +143,7 @@ self.addEventListener('fetch', (event) => {
             }
             return networkResponse;
           })
-          .catch(() => cachedResponse);
+          .catch(() => cachedResponse || Response.error());
 
         return cachedResponse || fetchPromise;
       })
@@ -147,9 +151,9 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // 6. Default: network with cache fallback
+  // 6. Default: network with cache fallback (always resolve to a valid Response)
   event.respondWith(
-    fetch(req).catch(() => caches.match(req))
+    fetch(req).catch(async () => (await caches.match(req)) || Response.error())
   );
 });
 

@@ -18,13 +18,13 @@ Stack:
 |------|---------|
 | `src/pages/` | Public pages (`HomePage`, `BloodBankDirectoryPage`, `BloodCampsPage`, `PledgePage`, etc.) and `dashboard/` role pages |
 | `src/components/` | `auth/`, `common/`, `homepage/`, `karishma/`, and `pledge/` UI modules |
-| `src/context/` | React Context providers (`AuthContext`, `ThemeContext`, `ToastContext`) |
+| `src/context/` | React Context providers (`AuthContext`, `ThemeContext`, `ToastContext`, `LocationContext`) |
 | `src/hooks/` | Custom React hooks (`usePwaInstall`) |
 | `src/lib/` | `supabaseClient.js` initialization |
 | `src/utils/` | `ageCalculator`, `bloodGroups`, `cities`, `indianStatesDistricts`, `reliability` |
-| `supabase/migrations/` | `35` SQL migrations (core schema, RLS hardening, stock staging, Karishma RAG & cooldowns) |
+| `supabase/migrations/` | `41` SQL migrations (core schema, RLS hardening, stock staging, Karishma RAG & cooldowns) |
 | `supabase/functions/` | Deno Edge Functions (`karishma-gateway/`, `send-pledge-certificate/`) |
-| `public/` | PWA `manifest.json`, `sw.js`, `icons/`, and `data/blood_banks.json` (`4,615` records) |
+| `public/` | PWA `manifest.json`, `sw.js`, `icons/`, and `data/blood_banks.json` (`6,552` records) |
 | `scripts/` | Python National Blood Registry ETL/connector, `seed/`, RAG ingestion (`ingest-rag-knowledge.mjs`), and PWA scripts |
 | `tests/` | `e2e/`, `security/`, `karishma-advanced/`, and Python connector unit tests |
 | `docs/` | Knowledge Dossier, connector spec, snapshots, and `ai-chatbot/` design docs |

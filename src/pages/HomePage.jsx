@@ -11,6 +11,7 @@ import { TrustSection } from '../components/homepage/TrustSection';
 import { FAQSection } from '../components/homepage/FAQSection';
 import { FinalCTA } from '../components/homepage/FinalCTA';
 import { HomeFooter } from '../components/homepage/HomeFooter';
+import { FloatingPathsBackdrop } from '../components/common/FloatingPaths';
 
 export const HomePage = () => {
   const [stats, setStats] = useState({
@@ -20,28 +21,7 @@ export const HomePage = () => {
     requests_fulfilled: 0,
   });
   const [loading, setLoading] = useState(true);
-  const [bloodBankTotal, setBloodBankTotal] = useState(4600);
-
-  // Lightweight fetch of the national blood-bank directory count
-  useEffect(() => {
-    let isMounted = true;
-    const load = async () => {
-      try {
-        const res = await fetch('/data/blood_banks.json');
-        if (!res.ok) return;
-        const json = await res.json();
-        if (isMounted && json?.metadata?.totalRecords) {
-          setBloodBankTotal(json.metadata.totalRecords);
-        }
-      } catch {
-        // Silent fallback — Hero keeps the default 4,600
-      }
-    };
-    load();
-    return () => {
-      isMounted = false;
-    };
-  }, []);
+  const bloodBankTotal = 6552;
 
   useEffect(() => {
     const fetchPublicStats = async () => {
@@ -75,12 +55,15 @@ export const HomePage = () => {
   }, []);
 
   return (
-    <div className="min-h-screen selection:bg-[var(--color-primary)] selection:text-[var(--text-inverse)] flex flex-col justify-between overflow-x-hidden w-full">
+    <div className="relative min-h-screen bg-[var(--bg-canvas)] text-[var(--text-primary)] selection:bg-[var(--color-primary)] selection:text-[var(--text-inverse)] flex flex-col justify-between overflow-x-hidden w-full">
+      {/* Subtle fixed ambient background lines */}
+      <FloatingPathsBackdrop variant="ambient" fadeStart="82%" />
+
       {/* 0. Top Navigation */}
       <HomeNav />
 
-      {/* Main Content Area - Single semantic <main> container */}
-      <main id="main-content" tabIndex="-1" className="flex-1 w-full focus:outline-none overflow-x-hidden">
+      {/* Main Content Area - Single semantic <main> container (relative without z-index so modals escape freely) */}
+      <main id="main-content" tabIndex="-1" className="relative flex-1 w-full focus:outline-none overflow-x-hidden">
         {/* 1. Hero Section - Phase 1 Direction & Visual */}
         <Hero stats={stats} bloodBankTotal={bloodBankTotal} loading={loading} />
 

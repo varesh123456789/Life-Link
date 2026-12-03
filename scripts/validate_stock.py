@@ -128,24 +128,23 @@ def get_current_staging_count(project_root: Path) -> int:
     if not url or not key:
         return -1
 
-    try:
-        headers = {
-            "apikey": key,
-            "Authorization": f"Bearer {key}",
-            "Prefer": "count=exact",
-        }
-        r = requests.get(
-            f"{url.rstrip('/')}/rest/v1/{STAGING_TABLE}?select=*&limit=1",
-            headers=headers,
-            timeout=15,
-        )
-        cr = r.headers.get("content-range", "")
-        if "/" in cr:
-            total_str = cr.split("/")[1].strip()
-            if total_str.isdigit():
-                return int(total_str)
-    except Exception:
-        pass
+    headers = {
+        "apikey": key,
+        "Authorization": f"Bearer {key}",
+        "Prefer": "count=exact",
+    }
+    endpoint = f"{url.rstrip('/')}/rest/v1/{STAGING_TABLE}?select=bank_id&limit=1"
+    for attempt in range(2):
+        try:
+            r = requests.get(endpoint, headers=headers, timeout=25)
+            cr = r.headers.get("content-range", "")
+            if "/" in cr:
+                total_str = cr.split("/")[1].strip()
+                if total_str.isdigit():
+                    return int(total_str)
+        except Exception:
+            if attempt == 0:
+                continue
     return -1
 
 

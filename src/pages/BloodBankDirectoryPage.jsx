@@ -7,11 +7,13 @@ import { useTheme } from '../context/ThemeContext';
 // ─── Constants ────────────────────────────────────────────────────────────────
 const BLOOD_GROUPS = ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'];
 const COMPONENTS = [
-  { key: 'WB',   label: 'Whole Blood',             short: 'Whole Blood' },
-  { key: 'PRBC', label: 'Packed Red Blood Cells',  short: 'Packed RBC'  },
+  { key: 'WB',   label: 'Whole Blood',              short: 'Whole Blood' },
+  { key: 'PRBC', label: 'Packed Red Blood Cells',   short: 'Packed RBC'  },
   { key: 'FFP',  label: 'Fresh Frozen Plasma',      short: 'FFP'         },
+  { key: 'PL',   label: 'Plasma',                   short: 'Plasma'      },
   { key: 'PLT',  label: 'Platelet Concentrate',     short: 'Platelets'   },
   { key: 'SDP',  label: 'Single Donor Platelets',   short: 'SDP'         },
+  { key: 'RDP',  label: 'Random Donor Platelets',   short: 'RDP'         },
   { key: 'CP',   label: 'Cryoprecipitate',          short: 'Cryo'        },
 ];
 
@@ -59,7 +61,7 @@ function getAddress(bank) {
 }
 
 // ─── Stock Matrix Modal ────────────────────────────────────────────────────────
-function StockModal({ bank, stockData, onClose, colors }) {
+function StockModal({ bank, stockData, onClose }) {
   useEffect(() => {
     const esc = (e) => e.key === 'Escape' && onClose();
     document.addEventListener('keydown', esc);
@@ -73,77 +75,65 @@ function StockModal({ bank, stockData, onClose, colors }) {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4"
-      style={{ backgroundColor: 'rgba(0,0,0,0.75)' }}
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70"
       onClick={onClose}
+      role="dialog"
+      aria-modal="true"
+      aria-label={`Stock details for ${cleanName}`}
     >
       <div
-        className="w-full max-w-4xl max-h-[90vh] overflow-y-auto flex flex-col"
-        style={{
-          backgroundColor: colors.surface,
-          border: `1px solid ${colors.border}`,
-        }}
+        className="w-full max-w-4xl max-h-[90vh] overflow-y-auto flex flex-col bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-xl"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Modal header */}
-        <div
-          className="px-6 py-4 flex items-start justify-between gap-4"
-          style={{ borderBottom: `1px solid ${colors.border}` }}
-        >
-          <div>
-            <div className="flex items-center gap-2 mb-1">
-              <span
-                className="text-[10px] font-mono font-bold tracking-widest px-1.5 py-0.5"
-                style={{ border: `1px solid ${colors.border}`, color: colors.textMuted }}
-              >
-                [{categoryLabel}]
+        <div className="px-6 py-4 flex items-start justify-between gap-4 border-b border-[var(--border-subtle)]">
+          <div className="min-w-0">
+            <div className="flex items-center gap-2.5 mb-1.5 flex-wrap">
+              <span className="text-xs font-medium text-[var(--text-secondary)] bg-[var(--bg-surface-secondary)] border border-[var(--border-subtle)] rounded-md px-2 py-0.5">
+                {categoryLabel}
               </span>
-              {bank.phone && (
-                <span className="text-xs" style={{ color: colors.textMuted }}>
-                  Phone: {bank.phone}
+              {bank.phone && bank.phone !== '-' && (
+                <span className="text-xs font-mono tabular-nums text-[var(--text-muted)]">
+                  {bank.phone}
                 </span>
               )}
             </div>
-            <h2 className="text-lg font-bold" style={{ color: colors.textPrimary }}>
+            <h2 className="text-lg font-semibold text-[var(--text-primary)] leading-snug">
               {cleanName}
             </h2>
             {address && (
-              <p className="text-xs mt-0.5" style={{ color: colors.textMuted }}>
+              <p className="text-xs text-[var(--text-muted)] mt-1">
                 {address}
               </p>
             )}
             {(cityDisplay || bank.state) && (
-              <p className="text-xs mt-0.5" style={{ color: colors.textSecondary }}>
+              <p className="text-xs text-[var(--text-secondary)] mt-0.5">
                 {[cityDisplay, bank.state].filter(Boolean).join(', ')}
               </p>
             )}
           </div>
           <button
+            type="button"
             onClick={onClose}
-            className="text-xs px-3 py-1.5 font-bold"
-            style={{
-              color: colors.textMuted,
-              border: `1px solid ${colors.border}`,
-              backgroundColor: colors.surfaceSecondary,
-            }}
+            className="w-8 h-8 rounded-lg flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-secondary)] transition-colors duration-150 shrink-0 cursor-pointer"
+            aria-label="Close stock details"
           >
-            CLOSE ✕
+            <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M18 6 6 18M6 6l12 12" />
+            </svg>
           </button>
         </div>
 
         {/* Matrix */}
-        <div className="px-6 py-4">
-          <div className="flex items-center justify-between mb-3">
-            <p
-              className="text-[11px] font-bold uppercase tracking-widest"
-              style={{ color: colors.textMuted }}
-            >
-              Blood Component Availability Matrix
+        <div className="px-6 py-5">
+          <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <p className="text-xs font-medium text-[var(--text-secondary)]">
+              Blood component availability
             </p>
             {stockData?.lastUpdated && (
-              <p className="text-xs" style={{ color: colors.textMuted }}>
-                Last Updated:{' '}
-                <span style={{ color: colors.textSecondary, fontWeight: 600 }}>
+              <p className="text-xs text-[var(--text-muted)]">
+                Updated{' '}
+                <span className="font-medium tabular-nums text-[var(--text-secondary)]">
                   {new Date(stockData.lastUpdated).toLocaleDateString('en-IN', {
                     day: '2-digit',
                     month: 'short',
@@ -158,37 +148,26 @@ function StockModal({ bank, stockData, onClose, colors }) {
           <div className="overflow-x-auto">
             <table className="w-full text-xs border-collapse">
               <thead>
-                <tr style={{ borderBottom: `1px solid ${colors.border}` }}>
-                  <th
-                    className="text-left py-2 pr-4 font-bold uppercase tracking-wider text-[10px]"
-                    style={{ color: colors.textMuted }}
-                  >
+                <tr className="border-b border-[var(--border-subtle)]">
+                  <th className="text-left py-2.5 pr-4 font-medium text-[var(--text-muted)]">
                     Component
                   </th>
                   {BLOOD_GROUPS.map((g) => (
                     <th
                       key={g}
-                      className="text-center py-2 px-2 font-bold uppercase tracking-wider text-[10px]"
-                      style={{ color: colors.brand }}
+                      className="text-center py-2.5 px-2 font-semibold text-[var(--color-primary)]"
                     >
                       {g}
                     </th>
                   ))}
                 </tr>
               </thead>
-              <tbody>
+              <tbody className="divide-y divide-[var(--border-subtle)]">
                 {COMPONENTS.map((comp) => {
                   const compData = stockData?.byComponent?.[comp.label] || stockData?.byComponent?.[comp.short] || {};
-                  const hasAny = Object.values(compData).some((v) => Number(v) > 0);
                   return (
-                    <tr
-                      key={comp.key}
-                      style={{ borderBottom: `1px solid ${colors.borderSubtle}` }}
-                    >
-                      <td
-                        className="py-2.5 pr-4 font-semibold"
-                        style={{ color: colors.textSecondary }}
-                      >
+                    <tr key={comp.key}>
+                      <td className="py-2.5 pr-4 font-medium text-[var(--text-secondary)]">
                         {comp.label}
                       </td>
                       {BLOOD_GROUPS.map((g) => {
@@ -196,14 +175,11 @@ function StockModal({ bank, stockData, onClose, colors }) {
                         return (
                           <td key={g} className="text-center py-2.5 px-2">
                             {units > 0 ? (
-                              <span
-                                className="font-bold text-xs px-1.5 py-0.5"
-                                style={{ color: '#4ADE80', backgroundColor: 'rgba(74,222,128,0.08)' }}
-                              >
+                              <span className="inline-block font-medium font-mono tabular-nums text-xs px-2 py-0.5 rounded-md text-emerald-700 dark:text-emerald-400 bg-emerald-500/10">
                                 {units}
                               </span>
                             ) : (
-                              <span style={{ color: colors.textMuted }}>—</span>
+                              <span className="text-[var(--text-muted)]">—</span>
                             )}
                           </td>
                         );
@@ -216,28 +192,26 @@ function StockModal({ bank, stockData, onClose, colors }) {
           </div>
 
           {!stockData && (
-            <div
-              className="mt-4 p-3 text-center text-xs"
-              style={{ color: colors.textMuted, border: `1px solid ${colors.borderSubtle}` }}
-            >
-              NO CURRENT STOCK DATA · No current availability reported.
+            <div className="mt-4 p-3.5 text-center text-xs text-[var(--text-muted)] bg-[var(--bg-surface-secondary)] rounded-lg border border-[var(--border-subtle)]">
+              No current stock data reported for this facility
             </div>
           )}
         </div>
 
         {/* Footer */}
-        <div
-          className="px-6 py-3 flex items-center justify-between text-xs"
-          style={{ borderTop: `1px solid ${colors.border}`, color: colors.textMuted }}
-        >
-          <span>National Helpline: <strong style={{ color: colors.textSecondary }}>104 / 1910</strong></span>
-          {bank.phone && (
+        <div className="px-6 py-3.5 flex flex-wrap items-center justify-between gap-3 text-xs border-t border-[var(--border-subtle)] text-[var(--text-muted)]">
+          <span>
+            National helpline <span className="font-medium tabular-nums text-[var(--text-secondary)]">104 / 1910</span>
+          </span>
+          {bank.phone && bank.phone !== '-' && (
             <a
               href={`tel:${bank.phone}`}
-              className="font-bold px-4 py-2 text-white text-xs"
-              style={{ backgroundColor: colors.brand }}
+              className="inline-flex items-center gap-1.5 font-medium px-4 py-2 rounded-lg bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] text-white text-xs transition-colors duration-150"
             >
-              CALL FACILITY →
+              <span>Call facility</span>
+              <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M5 12h14m-7-7 7 7-7 7" />
+              </svg>
             </a>
           )}
         </div>
@@ -305,19 +279,36 @@ export const BloodBankDirectoryPage = () => {
       setLoading(true);
       setLoadError(null);
       try {
-        const slices = [[0,999],[1000,1999],[2000,2999],[3000,3999],[4000,4999]];
-        const reqs = slices.map(([from, to]) =>
-          supabase
-            .from('blood_banks')
-            .select('id,source_id,name,city,district,state,address,pincode,phone,category,facility_type,component_enabled,verified')
-            .not('name', 'eq', '-, -')
-            .order('name')
-            .range(from, to)
-        );
-        const results = await Promise.all(reqs);
-        const combined = results
-          .flatMap(r => r.data || [])
-          .filter(b => b.name && !/^[-,\s]*$/.test(b.name));
+        const PAGE_SIZE = 1000;
+        const { data: firstPage, count, error: firstErr } = await supabase
+          .from('blood_banks')
+          .select('id,source_id,name,city,district,state,address,pincode,phone,category,facility_type,component_enabled,verified,latitude,longitude', { count: 'exact' })
+          .not('name', 'eq', '-, -')
+          .order('name')
+          .range(0, PAGE_SIZE - 1);
+        if (firstErr) throw firstErr;
+
+        const allRows = [...(firstPage || [])];
+        if (count && count > PAGE_SIZE && alive) {
+          const remainingOffsets = [];
+          for (let offset = PAGE_SIZE; offset < count; offset += PAGE_SIZE) {
+            remainingOffsets.push(offset);
+          }
+          const restPages = await Promise.all(
+            remainingOffsets.map((offset) =>
+              supabase
+                .from('blood_banks')
+                .select('id,source_id,name,city,district,state,address,pincode,phone,category,facility_type,component_enabled,verified,latitude,longitude')
+                .not('name', 'eq', '-, -')
+                .order('name')
+                .range(offset, offset + PAGE_SIZE - 1)
+            )
+          );
+          restPages.forEach(({ data }) => {
+            if (data?.length) allRows.push(...data);
+          });
+        }
+        const combined = allRows.filter(b => b.name && !/^[-,\s]*$/.test(b.name));
 
         if (alive) { setAllBanks(combined); setLoading(false); }
       } catch (err) {
@@ -408,21 +399,28 @@ export const BloodBankDirectoryPage = () => {
         const mappedSourceIds = mappings.map(m => m.source_bank_id).filter(Boolean);
         if (!mappedSourceIds.length) return;
 
-        // Batch source IDs to avoid 1000-row truncation limit in Supabase and prevent timeouts
+        // Batch source IDs to avoid 1000-row truncation limit in Supabase and fetch in parallel
         const CHUNK_SIZE = 5;
         const chunks = [];
         for (let i = 0; i < mappedSourceIds.length; i += CHUNK_SIZE) {
           chunks.push(mappedSourceIds.slice(i, i + CHUNK_SIZE));
         }
-        
-        const stgReqs = chunks.map(chunk => 
-          supabase
-            .from('blood_stock_import_staging')
-            .select('bank_id, component, blood_group, blood_group_canonical, stock_count, last_updated')
-            .in('bank_id', chunk)
+
+        const chunkResults = await Promise.all(
+          chunks.map(async (chunk) => {
+            try {
+              const { data, error } = await supabase
+                .from('blood_stock_import_staging')
+                .select('bank_id, component, blood_group, blood_group_canonical, stock_count, last_updated')
+                .in('bank_id', chunk);
+              return !error && data ? data : [];
+            } catch (e) {
+              console.warn('Staging batch fetch warning:', e);
+              return [];
+            }
+          })
         );
-        const stgResults = await Promise.all(stgReqs);
-        const stagingData = stgResults.flatMap(r => r.data || []);
+        const stagingData = chunkResults.flat();
 
         // 3. Build mapping dictionary: source_bank_id -> blood_bank_id (UUID)
         const srcToBloodId = {};
@@ -497,7 +495,7 @@ export const BloodBankDirectoryPage = () => {
           .eq('bank_id', sourceBankId);
         if (!stagingData || !alive) return;
         const bid = activeModal.id;
-        const bankStock = { total: 0, byComponent: {}, lastUpdated: null, hasStock: true };
+        const bankStock = { total: 0, byComponent: {}, lastUpdated: null, hasStock: false };
         stagingData.forEach(row => {
           const comp = (row.component || '').trim() || 'Whole Blood';
           const rawGrp = row.blood_group_canonical || row.blood_group || 'Unknown';
@@ -513,6 +511,7 @@ export const BloodBankDirectoryPage = () => {
             }
           }
         });
+        bankStock.hasStock = bankStock.total > 0;
         setStockMap(prev => ({ ...prev, [bid]: bankStock }));
       } catch {
         /* silent */
@@ -552,548 +551,469 @@ export const BloodBankDirectoryPage = () => {
 
   // ─── Render ───────────────────────────────────────────────────────────────────
   return (
-    <div style={{ minHeight: '100vh', backgroundColor: colors.bg, color: colors.textPrimary }}>
-      <Navbar />
+    <div className="min-h-screen bg-[var(--bg-canvas)] text-[var(--text-primary)] flex flex-col justify-between transition-colors duration-150">
+      <div>
+        <Navbar />
 
-      <main style={{ width: '100%', padding: '0 0 80px' }}>
+        <main className="max-w-7xl mx-auto px-4 sm:px-6 py-8 md:py-10 space-y-6">
+          {/* Page Header */}
+          <header className="space-y-1">
+            <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-[var(--text-primary)]">
+              Blood bank directory
+            </h1>
+            <p className="text-sm text-[var(--text-secondary)]">
+              Accredited blood centers and live component availability across India
+            </p>
+          </header>
 
-        {/* ── Filter bar — full viewport width ─────────────────────────────────── */}
-        <div
-          style={{
-            backgroundColor: colors.surface,
-            borderTop: `3px solid ${colors.brand}`,
-            borderBottom: `1px solid ${colors.border}`,
-            padding: '14px 24px',
-          }}
-        >
-          {/* Row 1: Search + State */}
-          <div className="flex flex-col sm:flex-row gap-2 mb-2">
-            <div className="relative flex-1">
-              <input
-                type="text"
-                placeholder="Search blood bank, hospital, city or pincode..."
-                value={searchQuery}
-                onChange={e => { setSearchQuery(e.target.value); setCurrentPage(1); }}
-                style={inputStyle}
-              />
-              {searchQuery && (
-                <button
-                  onClick={() => { setSearchQuery(''); setCurrentPage(1); }}
-                  style={{
-                    position: 'absolute', right: 10, top: '50%', transform: 'translateY(-50%)',
-                    color: colors.textMuted, background: 'none', border: 'none', cursor: 'pointer',
-                    fontSize: '13px',
-                  }}
-                >✕</button>
-              )}
+          {/* Filter bar */}
+          <div className="bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-xl p-4 sm:p-5 space-y-3">
+            {/* Row 1: Search + State */}
+            <div className="flex flex-col sm:flex-row gap-2.5">
+              <div className="relative flex-1">
+                <svg
+                  className="w-4 h-4 text-[var(--text-muted)] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <circle cx="11" cy="11" r="8" />
+                  <path d="m21 21-4.3-4.3" />
+                </svg>
+                <input
+                  type="text"
+                  placeholder="Search facility, city, or PIN"
+                  value={searchQuery}
+                  onChange={e => { setSearchQuery(e.target.value); setCurrentPage(1); }}
+                  className="w-full h-10 pl-10 pr-9 bg-[var(--bg-surface-secondary)] border border-[var(--border-subtle)] rounded-lg text-sm text-[var(--text-primary)] placeholder-[var(--text-muted)] focus:ring-2 focus:ring-[var(--color-primary)]/20 focus:border-[var(--color-primary)] outline-none transition-colors duration-150"
+                />
+                {searchQuery && (
+                  <button
+                    type="button"
+                    onClick={() => { setSearchQuery(''); setCurrentPage(1); }}
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 w-6 h-6 rounded-md flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"
+                    aria-label="Clear search"
+                  >
+                    <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <path d="M18 6 6 18M6 6l12 12" />
+                    </svg>
+                  </button>
+                )}
+              </div>
+
+              <select
+                value={selectedState}
+                onChange={e => handleStateChange(e.target.value)}
+                className="w-full sm:w-56 h-10 px-3 bg-[var(--bg-surface-secondary)] border border-[var(--border-subtle)] rounded-lg text-xs font-medium text-[var(--text-primary)] focus:border-[var(--color-primary)] outline-none cursor-pointer"
+              >
+                <option value="">All states &amp; UTs</option>
+                {availableStates.map(s => <option key={s} value={s}>{s}</option>)}
+              </select>
             </div>
 
-            <select
-              value={selectedState}
-              onChange={e => handleStateChange(e.target.value)}
-              style={{ ...inputStyle, width: 'auto', minWidth: '220px', flex: '0 0 28%', cursor: 'pointer' }}
-              className="w-full sm:w-auto"
-            >
-              <option value="">All States & UTs</option>
-              {availableStates.map(s => <option key={s} value={s}>{s}</option>)}
-            </select>
-          </div>
-
-          {/* Row 2: City + Category + Reset */}
-          <div className="flex flex-col sm:flex-row gap-2 items-stretch sm:items-center">
-            <select
-              value={selectedCity}
-              disabled={!selectedState}
-              onChange={e => { setSelectedCity(e.target.value); setCurrentPage(1); }}
-              style={{
-                ...inputStyle,
-                flex: '1 1 auto',
-                cursor: selectedState ? 'pointer' : 'not-allowed',
-                opacity: selectedState ? 1 : 0.45,
-              }}
-              className="w-full sm:w-auto"
-            >
-              <option value="">
-                {selectedState ? `All cities in ${selectedState}` : 'Select a State first'}
-              </option>
-              {availableCities.map(c => <option key={c} value={c}>{c}</option>)}
-            </select>
-
-            <select
-              value={selectedCategory}
-              onChange={e => { setSelectedCategory(e.target.value); setCurrentPage(1); }}
-              style={{ ...inputStyle, width: 'auto', minWidth: '200px', flex: '0 0 28%', cursor: 'pointer' }}
-              className="w-full sm:w-auto"
-            >
-              <option value="All">All Types</option>
-              <option value="Government">Government</option>
-              <option value="Charitable">Charitable / Voluntary</option>
-              <option value="Private">Private</option>
-              <option value="Red Cross">Red Cross</option>
-            </select>
-
-            <button
-              onClick={reset}
-              style={{
-                padding: '8px 20px',
-                fontSize: '13px',
-                color: colors.brand,
-                background: 'none',
-                border: `1px solid ${colors.border}`,
-                borderRadius: '4px',
-                cursor: 'pointer',
-                fontWeight: '600',
-                whiteSpace: 'nowrap',
-                flexShrink: 0,
-              }}
-            >
-              Reset
-            </button>
-          </div>
-        </div>
-
-        {/* ── Result count bar ─────────────────────────────────────────────────── */}
-        {!loading && !loadError && (
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              padding: '8px 24px 9px',
-              fontSize: '12px',
-              color: colors.textMuted,
-              borderBottom: `1px solid ${colors.border}`,
-            }}
-          >
-            <span>
-              <strong style={{ color: colors.textPrimary, fontWeight: 700, fontSize: '13px' }}>
-                {filtered.length.toLocaleString()}
-              </strong>
-              {' '}blood banks {resultDesc}
-            </span>
-            <span>Page {currentPage} of {totalPages}</span>
-          </div>
-        )}
-
-        {/* ── Column header row (Desktop only) ────────────────────────────────── */}
-        {!loading && !loadError && (
-          <div
-            className="hidden md:grid"
-            style={{
-              gridTemplateColumns: '2.6fr 1.1fr 1.6fr 0.9fr 0.6fr',
-              padding: '7px 24px',
-              borderBottom: `1px solid ${colors.border}`,
-              backgroundColor: colors.headerBg,
-            }}
-          >
-            {['BANK / ADDRESS', 'LOCATION', 'AVAILABILITY', 'UPDATED', 'ACTION'].map((col, i) => (
-              <div
-                key={col}
-                style={{
-                  fontSize: '10px',
-                  fontWeight: 700,
-                  letterSpacing: '0.1em',
-                  color: colors.textMuted,
-                  textTransform: 'uppercase',
-                  paddingLeft: i === 0 ? '0' : '16px',
-                  textAlign: i === 4 ? 'right' : 'left',
-                }}
+            {/* Row 2: City + Category + Reset */}
+            <div className="flex flex-col sm:flex-row gap-2.5 items-stretch sm:items-center">
+              <select
+                value={selectedCity}
+                disabled={!selectedState}
+                onChange={e => { setSelectedCity(e.target.value); setCurrentPage(1); }}
+                className="flex-1 h-10 px-3 bg-[var(--bg-surface-secondary)] border border-[var(--border-subtle)] rounded-lg text-xs font-medium text-[var(--text-primary)] focus:border-[var(--color-primary)] outline-none cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
               >
-                {col}
+                <option value="">
+                  {selectedState ? `All cities in ${selectedState}` : 'Select a state first'}
+                </option>
+                {availableCities.map(c => <option key={c} value={c}>{c}</option>)}
+              </select>
+
+              <select
+                value={selectedCategory}
+                onChange={e => { setSelectedCategory(e.target.value); setCurrentPage(1); }}
+                className="w-full sm:w-56 h-10 px-3 bg-[var(--bg-surface-secondary)] border border-[var(--border-subtle)] rounded-lg text-xs font-medium text-[var(--text-primary)] focus:border-[var(--color-primary)] outline-none cursor-pointer"
+              >
+                <option value="All">All types</option>
+                <option value="Government">Government</option>
+                <option value="Charitable">Charitable / Voluntary</option>
+                <option value="Private">Private</option>
+                <option value="Red Cross">Red Cross</option>
+              </select>
+
+              {(searchQuery || selectedState || selectedCity || selectedCategory !== 'All') && (
+                <button
+                  type="button"
+                  onClick={reset}
+                  className="h-10 px-4 rounded-lg text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] border border-[var(--border-subtle)] hover:bg-[var(--bg-surface-secondary)] inline-flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer transition-colors duration-150 shrink-0"
+                >
+                  <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+                    <path d="M3 3v5h5" />
+                  </svg>
+                  <span>Reset</span>
+                </button>
+              )}
+            </div>
+          </div>
+
+          {/* Directory Ledger Container */}
+          <div className="bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-xl overflow-hidden">
+            {/* Result count bar */}
+            {!loading && !loadError && (
+              <div className="flex items-center justify-between px-5 py-3 text-xs text-[var(--text-muted)] border-b border-[var(--border-subtle)]">
+                <span className="tabular-nums">
+                  <span className="font-semibold text-[var(--text-primary)] text-sm">
+                    {filtered.length.toLocaleString()}
+                  </span>
+                  {' '}blood banks {resultDesc}
+                </span>
+                <span className="tabular-nums">Page {currentPage} of {totalPages}</span>
               </div>
-            ))}
-          </div>
-        )}
+            )}
 
-        {/* ── Loading ──────────────────────────────────────────────────────────── */}
-        {loading && (
-          <div style={{ padding: '64px', textAlign: 'center', color: colors.textMuted }}>
-            <div
-              style={{
-                display: 'inline-block', width: 28, height: 28, borderRadius: '50%',
-                border: `3px solid ${colors.border}`, borderTopColor: colors.brand,
-                animation: 'spin 0.8s linear infinite', marginBottom: 12,
-              }}
-            />
-            <p style={{ fontSize: 13, fontWeight: 600, color: colors.textSecondary }}>
-              Loading blood bank directory...
-            </p>
-          </div>
-        )}
+            {/* Column header row (Desktop only) */}
+            {!loading && !loadError && (
+              <div
+                className="hidden md:grid bg-[var(--bg-surface-secondary)] border-b border-[var(--border-subtle)] px-5 py-3 text-xs font-medium text-[var(--text-muted)]"
+                style={{ gridTemplateColumns: '2.6fr 1.1fr 1.5fr 0.9fr 0.7fr' }}
+              >
+                <div>Facility</div>
+                <div className="pl-4">Location</div>
+                <div className="pl-4">Availability</div>
+                <div className="pl-4">Updated</div>
+                <div className="pl-4 text-right">Action</div>
+              </div>
+            )}
 
-        {/* ── Error ────────────────────────────────────────────────────────────── */}
-        {loadError && !loading && (
-          <div style={{ padding: '48px', textAlign: 'center' }}>
-            <p style={{ color: colors.brand, marginBottom: 12 }}>{loadError}</p>
-            <button
-              onClick={() => window.location.reload()}
-              style={{ color: colors.textPrimary, border: `1px solid ${colors.border}`, padding: '8px 18px', background: 'none', cursor: 'pointer', fontSize: 13 }}
-            >
-              Reload
-            </button>
-          </div>
-        )}
+            {/* Loading */}
+            {loading && (
+              <div className="py-16 text-center text-[var(--text-muted)] space-y-3">
+                <div className="inline-block w-7 h-7 rounded-full border-2 border-[var(--border-subtle)] border-t-[var(--color-primary)] animate-spin" />
+                <p className="text-xs font-medium text-[var(--text-secondary)]">
+                  Loading blood bank directory
+                </p>
+              </div>
+            )}
 
-        {/* ── Bank rows ────────────────────────────────────────────────────────── */}
-        {!loading && !loadError && (
-          <>
-            {paginated.length === 0 ? (
-              <div style={{ padding: '64px', textAlign: 'center', color: colors.textMuted, fontSize: 13 }}>
-                No blood banks match your filters.{' '}
-                <button onClick={reset} style={{ color: colors.brand, background: 'none', border: 'none', cursor: 'pointer', fontWeight: 700, fontSize: 13 }}>
-                  Reset filters
+            {/* Error */}
+            {loadError && !loading && (
+              <div className="py-14 px-4 text-center space-y-3">
+                <p className="text-sm text-[var(--color-primary)]">{loadError}</p>
+                <button
+                  type="button"
+                  onClick={() => window.location.reload()}
+                  className="px-4 py-2 rounded-lg text-xs font-medium text-[var(--text-primary)] border border-[var(--border-subtle)] hover:bg-[var(--bg-surface-secondary)] cursor-pointer transition-colors duration-150"
+                >
+                  Reload
                 </button>
               </div>
-            ) : (
-              paginated.map((bank, idx) => {
-                const cleanName   = getCleanBankName(bank);
-                const cityDisplay = getCityDisplay(bank);
-                const address     = getAddress(bank);
-                const catLabel    = getCategoryLabel(bank.category || bank.facility_type);
-                const stock       = stockMap[bank.id];
-                const hasStock    = stock && stock.total > 0;
-                const isLastRow   = idx === paginated.length - 1;
+            )}
 
-                return (
-                  <div key={bank.id}>
-                    {/* ── Mobile Card View (< 768px) ── */}
-                    <div
-                      className="block md:hidden border-b p-4 space-y-3"
-                      style={{ borderBottomColor: colors.borderSubtle }}
+            {/* Bank rows */}
+            {!loading && !loadError && (
+              <>
+                {paginated.length === 0 ? (
+                  <div className="py-16 px-4 text-center text-[var(--text-muted)] text-xs space-y-2">
+                    <p className="text-sm font-medium text-[var(--text-primary)]">No blood banks match your filters</p>
+                    <button
+                      type="button"
+                      onClick={reset}
+                      className="text-xs font-medium text-[var(--color-primary)] hover:underline cursor-pointer"
                     >
-                      <div className="flex items-start justify-between gap-3">
-                        <div className="flex-1">
-                          <div className="flex items-center gap-2 mb-1 flex-wrap">
-                            <span
-                              style={{
-                                fontSize: 10,
-                                fontWeight: 700,
-                                fontFamily: 'monospace',
-                                letterSpacing: '0.06em',
-                                color: colors.textMuted,
-                                border: `1px solid ${colors.border}`,
-                                padding: '1px 5px',
-                              }}
-                            >
-                              [{catLabel}]
-                            </span>
-                            {bank.phone && bank.phone !== '-' && (
-                              <a
-                                href={`tel:${bank.phone}`}
-                                style={{ fontSize: 12, color: colors.brand, fontWeight: 600 }}
-                              >
-                                Phone: {bank.phone}
-                              </a>
-                            )}
-                          </div>
-                          <h3 style={{ fontWeight: 700, fontSize: 15, color: colors.textPrimary, lineHeight: 1.3 }}>
-                            {cleanName}
-                          </h3>
-                          {(cityDisplay || bank.state) && (
-                            <p style={{ fontSize: 12, color: colors.textSecondary, marginTop: 2 }}>
-                              {[cityDisplay, bank.state].filter(Boolean).join(', ')}
-                            </p>
-                          )}
-                          {address && (
-                            <p style={{ fontSize: 11, color: colors.textMuted, marginTop: 2, lineHeight: 1.4 }}>
-                              {address}
-                            </p>
-                          )}
-                        </div>
-                      </div>
+                      Reset filters
+                    </button>
+                  </div>
+                ) : (
+                  <div className="divide-y divide-[var(--border-subtle)]">
+                    {paginated.map((bank) => {
+                      const cleanName   = getCleanBankName(bank);
+                      const cityDisplay = getCityDisplay(bank);
+                      const address     = getAddress(bank);
+                      const catLabel    = getCategoryLabel(bank.category || bank.facility_type);
+                      const stock       = stockMap[bank.id];
+                      const hasStock    = stock && stock.total > 0;
 
-                      <div
-                        className="flex items-center justify-between pt-2 border-t gap-2"
-                        style={{ borderTopColor: colors.borderSubtle }}
-                      >
-                        <div className="flex-1">
-                          {stockLoading && !stock ? (
-                            <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                              <div
-                                style={{
-                                  width: 10, height: 10, borderRadius: '50%',
-                                  border: `2px solid ${colors.border}`, borderTopColor: colors.brand,
-                                  animation: 'spin 0.8s linear infinite'
-                                }}
-                              />
-                              <span style={{ fontSize: 11, fontWeight: 700, color: colors.textMuted }}>
-                                CHECKING UNITS...
-                              </span>
-                            </div>
-                          ) : hasStock ? (
-                            <div>
-                              <span style={{ fontSize: 12, fontWeight: 700, color: '#4ADE80' }}>
-                                ● {stock.total} units available
-                              </span>
-                              {stock?.lastUpdated && (
-                                <p style={{ fontSize: 10, color: colors.textMuted }}>
-                                  Updated {new Date(stock.lastUpdated).toLocaleDateString('en-IN', { day:'2-digit', month:'short', year:'numeric' })}
+                      return (
+                        <div key={bank.id}>
+                          {/* Mobile Card View (< 768px) */}
+                          <div className="block md:hidden p-4 space-y-3">
+                            <div className="space-y-1">
+                              <div className="flex items-center gap-2 flex-wrap">
+                                <span className="text-xs font-medium text-[var(--text-secondary)] bg-[var(--bg-surface-secondary)] border border-[var(--border-subtle)] rounded-md px-2 py-0.5">
+                                  {catLabel}
+                                </span>
+                                 {bank.phone && bank.phone !== '-' && (
+                                  <a
+                                    href={`tel:${bank.phone}`}
+                                    className="text-xs font-mono tabular-nums text-[var(--color-primary)] font-medium hover:underline"
+                                  >
+                                    {bank.phone}
+                                  </a>
+                                )}
+                                {bank._distanceKm != null && (
+                                  <span className="text-xs font-mono tabular-nums text-[var(--color-primary)] font-medium">
+                                    {bank._distanceKm} km away
+                                  </span>
+                                )}
+                              </div>
+                              <h2 className="font-medium text-sm text-[var(--text-primary)] leading-snug pt-0.5">
+                                {cleanName}
+                              </h2>
+                              {(cityDisplay || bank.state) && (
+                                <p className="text-xs text-[var(--text-secondary)]">
+                                  {[cityDisplay, bank.state].filter(Boolean).join(', ')}
+                                </p>
+                              )}
+                              {address && (
+                                <p className="text-xs text-[var(--text-muted)] leading-relaxed">
+                                  {address}
                                 </p>
                               )}
                             </div>
-                          ) : (
-                            <span style={{ fontSize: 11, color: colors.textMuted }}>
-                              No current stock data
-                            </span>
-                          )}
-                        </div>
 
-                        <button
-                          onClick={() => setActiveModal(bank)}
-                          style={{
-                            backgroundColor: colors.surfaceSecondary,
-                            border: `1px solid ${colors.border}`,
-                            borderRadius: '6px',
-                            color: colors.brand,
-                            padding: '6px 12px',
-                            fontSize: 12,
-                            fontWeight: 700,
-                            cursor: 'pointer',
-                            whiteSpace: 'nowrap',
-                          }}
-                        >
-                          VIEW UNITS →
-                        </button>
-                      </div>
-                    </div>
+                            <div className="flex items-center justify-between pt-2.5 border-t border-[var(--border-subtle)] gap-2">
+                              <div className="flex-1 min-w-0">
+                                {stockLoading && !stock ? (
+                                  <div className="flex items-center gap-2">
+                                    <div className="w-3 h-3 rounded-full border-2 border-[var(--border-subtle)] border-t-[var(--color-primary)] animate-spin" />
+                                    <span className="text-xs text-[var(--text-muted)]">Checking units…</span>
+                                  </div>
+                                ) : hasStock ? (
+                                  <div>
+                                    <span className="inline-flex items-center gap-1.5 text-xs font-medium tabular-nums text-emerald-600 dark:text-emerald-400">
+                                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                                      {stock.total} units available
+                                    </span>
+                                    {stock?.lastUpdated && (
+                                      <p className="text-xs tabular-nums text-[var(--text-muted)] mt-0.5">
+                                        Updated {new Date(stock.lastUpdated).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })}
+                                      </p>
+                                    )}
+                                  </div>
+                                ) : (
+                                  <span className="text-xs text-[var(--text-muted)]">
+                                    No current stock data
+                                  </span>
+                                )}
+                              </div>
 
-                    {/* ── Desktop Row View (>= 768px) ── */}
-                    <div
-                      className="hidden md:grid"
-                      style={{
-                        gridTemplateColumns: '2.6fr 1.1fr 1.6fr 0.9fr 0.6fr',
-                        borderBottom: isLastRow ? 'none' : `1px solid ${colors.borderSubtle}`,
-                        padding: '18px 24px',
-                        transition: 'background 0.12s',
-                        cursor: 'default',
-                      }}
-                      onMouseEnter={e => e.currentTarget.style.backgroundColor = colors.rowHover}
-                      onMouseLeave={e => e.currentTarget.style.backgroundColor = 'transparent'}
-                    >
-                      {/* ── Col 1: Bank / Address ──────────────────────────── */}
-                      <div style={{ paddingRight: 20 }}>
-                        <p
-                          style={{
-                            fontWeight: 700,
-                            fontSize: 15,
-                            color: colors.textPrimary,
-                            marginBottom: 3,
-                            lineHeight: 1.3,
-                          }}
-                        >
-                          {cleanName}
-                        </p>
-                        {address && (
-                          <p
-                            style={{
-                              fontSize: 12,
-                              color: colors.textSecondary,
-                              lineHeight: 1.5,
-                              marginBottom: 6,
-                            }}
-                          >
-                            {address}
-                          </p>
-                        )}
-                        <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '8px' }}>
-                          <span
-                            style={{
-                              fontSize: 10,
-                              fontWeight: 700,
-                              fontFamily: 'monospace',
-                              letterSpacing: '0.06em',
-                              color: colors.textMuted,
-                              border: `1px solid ${colors.border}`,
-                              padding: '1px 5px',
-                            }}
-                          >
-                            [{catLabel}]
-                          </span>
-                          {bank.phone && bank.phone !== '-' && (
-                            <span style={{ fontSize: 12, color: colors.textSecondary }}>
-                              Phone: {bank.phone}
-                            </span>
-                          )}
-                        </div>
-                      </div>
-
-                      {/* ── Col 2: Location ────────────────────────────────── */}
-                      <div style={{ paddingLeft: 16 }}>
-                        {cityDisplay && (
-                          <p style={{ fontWeight: 600, fontSize: 14, color: colors.textPrimary, marginBottom: 2 }}>
-                            {cityDisplay}
-                          </p>
-                        )}
-                        {bank.state && (
-                          <p style={{ fontSize: 12, color: colors.textSecondary }}>
-                            {bank.state}
-                          </p>
-                        )}
-                      </div>
-
-                      {/* ── Col 3: Availability ────────────────────────────── */}
-                      <div style={{ paddingLeft: 16 }}>
-                        {stockLoading && !stock ? (
-                          <>
-                            <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 4 }}>
-                              <div
-                                style={{
-                                  width: 12, height: 12, borderRadius: '50%',
-                                  border: `2px solid ${colors.border}`, borderTopColor: colors.brand,
-                                  animation: 'spin 0.8s linear infinite'
-                                }}
-                              />
-                              <p style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.08em', color: colors.textMuted }}>
-                                CHECKING UNITS...
-                              </p>
+                              <button
+                                type="button"
+                                onClick={() => setActiveModal(bank)}
+                                className="inline-flex items-center gap-1.5 bg-[var(--bg-surface-secondary)] border border-[var(--border-subtle)] hover:border-[var(--color-primary)] rounded-lg text-[var(--text-primary)] px-3 py-1.5 text-xs font-medium cursor-pointer whitespace-nowrap transition-colors duration-150"
+                              >
+                                <span>View units</span>
+                                <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                  <path d="M5 12h14m-7-7 7 7-7 7" />
+                                </svg>
+                              </button>
                             </div>
-                            <p style={{ fontSize: 12, color: colors.textMuted }}>
-                              Retrieving live data
-                            </p>
-                          </>
-                        ) : hasStock ? (
-                          <>
-                            <p style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.08em', color: '#4ADE80', marginBottom: 3 }}>
-                              STOCK AVAILABLE
-                            </p>
-                            <p style={{ fontSize: 12, color: colors.textSecondary }}>
-                              {stock.total} units available
-                            </p>
-                          </>
-                        ) : (
-                          <>
-                            <p style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.08em', color: colors.textMuted, marginBottom: 3 }}>
-                              NO CURRENT STOCK DATA
-                            </p>
-                            <p style={{ fontSize: 12, color: colors.textMuted }}>
-                              No current availability reported.
-                            </p>
-                          </>
-                        )}
-                      </div>
+                          </div>
 
-                      {/* ── Col 4: Updated ─────────────────────────────────── */}
-                      <div style={{ paddingLeft: 16 }}>
-                        <p style={{ fontSize: 12, color: colors.textSecondary, marginBottom: 2 }}>Updated</p>
-                        {stockLoading && !stock ? (
-                          <p style={{ fontSize: 12, color: colors.textMuted }}>...</p>
-                        ) : stock?.lastUpdated ? (
-                          <p style={{ fontSize: 12, color: colors.textMuted }}>
-                            {new Date(stock.lastUpdated).toLocaleDateString('en-IN', { day:'2-digit', month:'short', year:'numeric' })}
-                          </p>
-                        ) : (
-                          <p style={{ fontSize: 12, color: colors.textMuted }}>Not reported</p>
-                        )}
-                      </div>
+                          {/* Desktop Row View (>= 768px) */}
+                          <div
+                            className="hidden md:grid px-5 py-4 hover:bg-[var(--bg-surface-secondary)]/60 transition-colors duration-150 items-start"
+                            style={{ gridTemplateColumns: '2.6fr 1.1fr 1.5fr 0.9fr 0.7fr' }}
+                          >
+                            {/* Col 1: Bank / Address */}
+                            <div className="pr-5 space-y-1.5">
+                              <p className="font-medium text-sm text-[var(--text-primary)] leading-snug">
+                                {cleanName}
+                              </p>
+                              {address && (
+                                <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
+                                  {address}
+                                </p>
+                              )}
+                              <div className="flex items-center flex-wrap gap-2.5 pt-0.5">
+                                <span className="text-xs font-medium text-[var(--text-secondary)] bg-[var(--bg-surface-secondary)] border border-[var(--border-subtle)] rounded-md px-2 py-0.5">
+                                  {catLabel}
+                                </span>
+                                {bank.phone && bank.phone !== '-' && (
+                                  <a
+                                    href={`tel:${bank.phone}`}
+                                    className="text-xs font-mono tabular-nums text-[var(--text-secondary)] hover:text-[var(--color-primary)] hover:underline"
+                                  >
+                                    {bank.phone}
+                                  </a>
+                                )}
+                              </div>
+                            </div>
 
-                      {/* ── Col 5: Action ──────────────────────────────────── */}
-                      <div style={{ paddingLeft: 16, textAlign: 'right' }}>
-                        <button
-                          onClick={() => setActiveModal(bank)}
-                          style={{
-                            background: 'none',
-                            border: 'none',
-                            cursor: 'pointer',
-                            fontSize: 12,
-                            fontWeight: 700,
-                            letterSpacing: '0.06em',
-                            color: colors.brand,
-                            padding: 0,
-                            lineHeight: 1.4,
-                          }}
-                        >
-                          VIEW UNITS<br />→
-                        </button>
-                      </div>
+                            {/* Col 2: Location */}
+                            <div className="pl-4 space-y-0.5">
+                              {cityDisplay && (
+                                <p className="font-medium text-sm text-[var(--text-primary)]">
+                                  {cityDisplay}
+                                </p>
+                              )}
+                                {bank.state && (
+                                  <p className="text-xs text-[var(--text-secondary)]">
+                                    {bank.state}
+                                  </p>
+                                )}
+                                {bank._distanceKm != null && (
+                                  <p className="text-xs font-mono tabular-nums text-[var(--color-primary)] font-medium">
+                                    {bank._distanceKm} km away
+                                  </p>
+                                )}
+                            </div>
+
+                            {/* Col 3: Availability */}
+                            <div className="pl-4 space-y-0.5">
+                              {stockLoading && !stock ? (
+                                <div className="flex items-center gap-2">
+                                  <div className="w-3 h-3 rounded-full border-2 border-[var(--border-subtle)] border-t-[var(--color-primary)] animate-spin" />
+                                  <span className="text-xs text-[var(--text-muted)]">Checking units…</span>
+                                </div>
+                              ) : hasStock ? (
+                                <>
+                                  <p className="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-600 dark:text-emerald-400">
+                                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                                    Stock available
+                                  </p>
+                                  <p className="text-xs tabular-nums text-[var(--text-secondary)]">
+                                    {stock.total} units available
+                                  </p>
+                                </>
+                              ) : (
+                                <>
+                                  <p className="text-xs font-medium text-[var(--text-muted)]">
+                                    No stock data
+                                  </p>
+                                  <p className="text-xs text-[var(--text-muted)]">
+                                    Not reported
+                                  </p>
+                                </>
+                              )}
+                            </div>
+
+                            {/* Col 4: Updated */}
+                            <div className="pl-4 space-y-0.5">
+                              <p className="text-xs text-[var(--text-muted)]">Updated</p>
+                              {stockLoading && !stock ? (
+                                <p className="text-xs text-[var(--text-muted)]">…</p>
+                              ) : stock?.lastUpdated ? (
+                                <p className="text-xs tabular-nums text-[var(--text-secondary)]">
+                                  {new Date(stock.lastUpdated).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })}
+                                </p>
+                              ) : (
+                                <p className="text-xs text-[var(--text-muted)]">—</p>
+                              )}
+                            </div>
+
+                            {/* Col 5: Action */}
+                            <div className="pl-4 text-right">
+                              <button
+                                type="button"
+                                onClick={() => setActiveModal(bank)}
+                                className="inline-flex items-center gap-1 text-xs font-medium text-[var(--color-primary)] hover:underline cursor-pointer"
+                              >
+                                <span>View units</span>
+                                <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                  <path d="M5 12h14m-7-7 7 7-7 7" />
+                                </svg>
+                              </button>
+                            </div>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+
+                {/* Pagination */}
+                {totalPages > 1 && (
+                  <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-3.5 border-t border-[var(--border-subtle)] text-xs text-[var(--text-secondary)]">
+                    <span className="tabular-nums">
+                      Showing {startRecord}–{endRecord} of {filtered.length.toLocaleString()} facilities
+                    </span>
+
+                    <div className="flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        disabled={currentPage <= 1}
+                        onClick={() => setCurrentPage(1)}
+                        className="h-8 px-2 rounded-lg border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:bg-[var(--bg-surface-secondary)] disabled:opacity-35 disabled:cursor-not-allowed cursor-pointer transition-colors duration-150 flex items-center justify-center"
+                        aria-label="First page"
+                      >
+                        <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                          <path d="m11 17-5-5 5-5M18 17l-5-5 5-5" />
+                        </svg>
+                      </button>
+                      <button
+                        type="button"
+                        disabled={currentPage <= 1}
+                        onClick={() => setCurrentPage(p => p - 1)}
+                        className="h-8 px-2.5 rounded-lg border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:bg-[var(--bg-surface-secondary)] disabled:opacity-35 disabled:cursor-not-allowed cursor-pointer transition-colors duration-150 inline-flex items-center gap-1"
+                      >
+                        <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                          <path d="m15 18-6-6 6-6" />
+                        </svg>
+                        <span>Prev</span>
+                      </button>
+
+                      {buildPageNumbers(currentPage, totalPages).map((p, i) =>
+                        p === '…' ? (
+                          <span key={`ellipsis-${i}`} className="px-1.5 text-[var(--text-muted)]">…</span>
+                        ) : (
+                          <button
+                            key={p}
+                            type="button"
+                            onClick={() => setCurrentPage(p)}
+                            className={`h-8 min-w-[32px] px-2 rounded-lg text-xs tabular-nums border cursor-pointer transition-colors duration-150 ${
+                              p === currentPage
+                                ? 'bg-[var(--color-primary)] border-[var(--color-primary)] text-white font-medium'
+                                : 'border-[var(--border-subtle)] text-[var(--text-secondary)] hover:bg-[var(--bg-surface-secondary)]'
+                            }`}
+                          >
+                            {p}
+                          </button>
+                        )
+                      )}
+
+                      <button
+                        type="button"
+                        disabled={currentPage >= totalPages}
+                        onClick={() => setCurrentPage(p => p + 1)}
+                        className="h-8 px-2.5 rounded-lg border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:bg-[var(--bg-surface-secondary)] disabled:opacity-35 disabled:cursor-not-allowed cursor-pointer transition-colors duration-150 inline-flex items-center gap-1"
+                      >
+                        <span>Next</span>
+                        <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                          <path d="m9 18 6-6-6-6" />
+                        </svg>
+                      </button>
+                      <button
+                        type="button"
+                        disabled={currentPage >= totalPages}
+                        onClick={() => setCurrentPage(totalPages)}
+                        className="h-8 px-2 rounded-lg border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:bg-[var(--bg-surface-secondary)] disabled:opacity-35 disabled:cursor-not-allowed cursor-pointer transition-colors duration-150 flex items-center justify-center"
+                        aria-label="Last page"
+                      >
+                        <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                          <path d="m6 17 5-5-5-5M13 17l5-5-5-5" />
+                        </svg>
+                      </button>
                     </div>
                   </div>
-                );
-              })
+                )}
+              </>
             )}
+          </div>
+        </main>
+      </div>
 
-            {/* ── Pagination ───────────────────────────────────────────────────── */}
-            {totalPages > 1 && (
-              <div
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  padding: '14px 24px',
-                  marginTop: '4px',
-                  borderTop: `1px solid ${colors.border}`,
-                  fontSize: 12,
-                  color: colors.textSecondary,
-                }}
-              >
-                <span>
-                  Showing {startRecord}–{endRecord} of {filtered.length.toLocaleString()} facilities
-                </span>
-
-                <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-                  <button
-                    disabled={currentPage <= 1}
-                    onClick={() => setCurrentPage(1)}
-                    style={{ ...paginBtnStyle(colors), opacity: currentPage <= 1 ? 0.3 : 1 }}
-                  >«</button>
-                  <button
-                    disabled={currentPage <= 1}
-                    onClick={() => setCurrentPage(p => p - 1)}
-                    style={{ ...paginBtnStyle(colors), opacity: currentPage <= 1 ? 0.3 : 1 }}
-                  >‹ Prev</button>
-
-                  {buildPageNumbers(currentPage, totalPages).map((p, i) =>
-                    p === '…' ? (
-                      <span key={`ellipsis-${i}`} style={{ padding: '0 6px', color: colors.textMuted }}>…</span>
-                    ) : (
-                      <button
-                        key={p}
-                        onClick={() => setCurrentPage(p)}
-                        style={{
-                          ...paginBtnStyle(colors),
-                          fontWeight: p === currentPage ? 700 : 400,
-                          backgroundColor: p === currentPage ? colors.brand : 'transparent',
-                          color: p === currentPage ? '#FFF' : colors.textSecondary,
-                          border: p === currentPage ? `1px solid ${colors.brand}` : `1px solid ${colors.border}`,
-                          minWidth: 30,
-                        }}
-                      >
-                        {p}
-                      </button>
-                    )
-                  )}
-
-                  <button
-                    disabled={currentPage >= totalPages}
-                    onClick={() => setCurrentPage(p => p + 1)}
-                    style={{ ...paginBtnStyle(colors), opacity: currentPage >= totalPages ? 0.3 : 1 }}
-                  >Next ›</button>
-                  <button
-                    disabled={currentPage >= totalPages}
-                    onClick={() => setCurrentPage(totalPages)}
-                    style={{ ...paginBtnStyle(colors), opacity: currentPage >= totalPages ? 0.3 : 1 }}
-                  >»</button>
-                </div>
-              </div>
-            )}
-          </>
-        )}
-      </main>
-
-      {/* ── Page Footer with Developer Attribution ────────────────────────── */}
       <HomeFooter />
 
-      {/* ── Stock Modal ─────────────────────────────────────────────────────────── */}
+      {/* Stock Modal */}
       {activeModal && (
         <StockModal
           bank={activeModal}
           stockData={stockMap[activeModal.id]}
           onClose={() => setActiveModal(null)}
-          colors={colors}
         />
       )}
-
-      {/* Spin animation */}
-      <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
     </div>
   );
 };

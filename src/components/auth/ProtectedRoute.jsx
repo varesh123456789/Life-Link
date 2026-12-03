@@ -7,6 +7,7 @@ const DASHBOARD_ROUTES = {
   donor:       '/dashboard/donor',
   requester:   '/dashboard/requester',
   super_admin: '/dashboard/super-admin',
+  organizer:   '/dashboard/organizer',
 };
 
 export const ProtectedRoute = ({ children, role }) => {

@@ -49,6 +49,123 @@ export function findStateGeo(stateName) {
 }
 
 /**
+ * Resolve SVG polygon name to canonical dataset stateStats key
+ * (maps split SVG paths for Dadra & Nagar Haveli and Daman & Diu to the merged UT name).
+ */
+export function resolveDatasetStateName(stateOrGeoName) {
+  if (!stateOrGeoName) return null;
+  const q = stateOrGeoName.trim().toLowerCase();
+  if (
+    q === 'dadra and nagar haveli' ||
+    q === 'daman and diu' ||
+    q === 'dadra and nagar haveli and daman and diu' ||
+    q === 'in-dadra-and-nagar-haveli' ||
+    q === 'in-daman-and-diu'
+  ) {
+    return 'Dadra and Nagar Haveli and Daman and Diu';
+  }
+  const found = findStateGeo(stateOrGeoName);
+  return found ? found.name : stateOrGeoName;
+}
+
+let cachedStatePolys = null;
+function parseSvgPolygons(d) {
+  return String(d || '')
+    .trim()
+    .split('Z')
+    .filter(Boolean)
+    .map((part) => part.replace(/^M/, '').split('L').map((pt) => pt.split(',').map(Number)))
+    .filter((ring) => ring.length >= 3 && ring.every(([x, y]) => !isNaN(x) && !isNaN(y)));
+}
+
+function pointInRing(x, y, ring) {
+  let inside = false;
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+    const xi = ring[i][0], yi = ring[i][1];
+    const xj = ring[j][0], yj = ring[j][1];
+    if (((yi > y) !== (yj > y)) && (x < ((xj - xi) * (y - yi)) / ((yj - yi) || 1e-12) + xi)) {
+      inside = !inside;
+    }
+  }
+  return inside;
+}
+
+function closestSegmentPoint(px, py, rings) {
+  let bestDist = Infinity;
+  let bestX = px;
+  let bestY = py;
+  for (const ring of rings) {
+    for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+      const x1 = ring[j][0], y1 = ring[j][1];
+      const x2 = ring[i][0], y2 = ring[i][1];
+      const dx = x2 - x1;
+      const dy = y2 - y1;
+      const len2 = dx * dx + dy * dy;
+      const t = len2 === 0 ? 0 : Math.max(0, Math.min(1, ((px - x1) * dx + (py - y1) * dy) / len2));
+      const cx = x1 + t * dx;
+      const cy = y1 + t * dy;
+      const d = Math.hypot(px - cx, py - cy);
+      if (d < bestDist) {
+        bestDist = d;
+        bestX = cx;
+        bestY = cy;
+      }
+    }
+  }
+  return { x: bestX, y: bestY, dist: bestDist };
+}
+
+function getPolygonsForState(stateName) {
+  if (!cachedStatePolys) {
+    cachedStatePolys = new Map();
+    for (const s of INDIA_STATES_DATA) {
+      cachedStatePolys.set(s.name.toLowerCase(), parseSvgPolygons(s.d));
+    }
+    const dadra = cachedStatePolys.get('dadra and nagar haveli') || [];
+    const daman = cachedStatePolys.get('daman and diu') || [];
+    cachedStatePolys.set('dadra and nagar haveli and daman and diu', [...dadra, ...daman]);
+  }
+  return cachedStatePolys.get(String(stateName || '').trim().toLowerCase()) || null;
+}
+
+/**
+ * Projects lat/lng to SVG coords and guarantees markers never plot inside another state
+ * or off-canvas due to coastal simplification / border rounding or outlier coords.
+ * Small border/coast quantization offsets (<= 3 SVG px) nudge inside the own state border;
+ * larger out-of-state outliers (> 3 SVG px) are rejected as unplottable.
+ */
+export function projectBankToSafeStateSvg(lat, lng, stateName) {
+  const pt = projectGeoToSvg(lat, lng);
+  if (!pt) return null;
+  if (!stateName) return pt;
+
+  const rings = getPolygonsForState(stateName);
+  if (!rings || rings.length === 0) return pt;
+
+  if (rings.some((r) => pointInRing(pt.x, pt.y, r))) {
+    return pt;
+  }
+
+  const nearest = closestSegmentPoint(pt.x, pt.y, rings);
+  if (nearest.dist > 3.0) {
+    return null;
+  }
+
+  // Nudge minimally (<= 0.6px) inward from the nearest boundary point so dots stay visibly inside the polygon
+  const vx = nearest.x - pt.x;
+  const vy = nearest.y - pt.y;
+  const mag = Math.hypot(vx, vy) || 1;
+  for (const step of [0.25, 0.5, 0.9, 1.4]) {
+    const cx = Number((nearest.x + (vx / mag) * step).toFixed(2));
+    const cy = Number((nearest.y + (vy / mag) * step).toFixed(2));
+    if (rings.some((r) => pointInRing(cx, cy, r))) {
+      return { x: cx, y: cy };
+    }
+  }
+  return { x: Number(nearest.x.toFixed(2)), y: Number(nearest.y.toFixed(2)) };
+}
+
+/**
  * Authentic geographic boundaries for all Indian States & Union Territories
  */
 export const INDIA_STATES_DATA = [
@@ -115,16 +232,18 @@ export const INDIA_STATES_DATA = [
   {
     "id": "IN-DADRA-AND-NAGAR-HAVELI",
     "name": "Dadra and Nagar Haveli",
+    "aliases": ["Dadra and Nagar Haveli and Daman and Diu"],
     "centroid": [
       193.39,
       661.25
     ],
-    "viewBox": "0 451 420 420",
+    "viewBox": "0 443 420 420",
     "d": "M197.603,663.593L197.674,664.087L197.532,664.652L196.325,665.71L195.971,665.216L195.332,665.075L194.835,665.075L194.481,665.005L194.055,664.722L193.558,664.511L192.423,665.428L191.997,665.075L191.358,664.158L191.216,663.452L191.287,663.099L191.074,663.029L190.933,663.593L190.862,663.664L189.868,663.311L190.294,662.393L190.294,661.758L190.01,661.617L189.797,660.487L189.939,660.416L189.939,660.063L188.804,658.015L189.088,657.803L189.442,658.015L190.152,658.58L191.429,657.52L191.287,657.096L191.358,657.026L191.642,657.45L192.139,657.873L192.281,657.45L192.281,657.026L192.99,656.672L193.416,656.602L193.629,656.672L193.842,656.39L193.984,655.683L194.339,657.45L194.835,657.379L195.19,657.238L195.9,657.026L196.113,657.096L196.396,657.238L196.325,657.591L196.184,658.156L196.113,658.156L196.042,658.015L195.687,658.085L195.616,658.368L195.403,658.227L195.261,658.651L195.119,658.933L194.835,659.004L194.339,659.428L193.984,659.993L193.345,659.851L193.203,659.922L192.777,660.84L192.99,661.052L193.132,661.193L193.061,661.758L193.345,662.393L193.984,662.182L194.055,662.323L194.339,662.323L194.693,662.393L195.474,660.769L195.971,660.911L196.255,660.911L196.751,660.911L196.964,661.052L198.029,661.476L197.958,661.758L196.964,662.393L196.964,662.958Z"
   },
   {
     "id": "IN-DAMAN-AND-DIU",
     "name": "Daman and Diu",
+    "aliases": ["Dadra and Nagar Haveli and Daman and Diu"],
     "centroid": [
       186.11,
       654.03

@@ -45,3 +45,9 @@ graphify-out/
 # Supabase local runtime temp & branches (may contain local start-secrets)
 supabase/.temp/
 supabase/.branches/
+
+# Local caches & run reports
+.pytest_cache/
+scripts/cache/
+.system_staging_banks_cache.json
+reports/
