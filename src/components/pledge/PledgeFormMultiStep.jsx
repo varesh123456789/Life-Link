@@ -6,8 +6,14 @@ import { supabase } from '../../lib/supabaseClient';
 import { useToast } from '../../context/ToastContext';
 import { Button } from '../common/Button';
 import { Input } from '../common/Input';
-import { getIndianStates, getDistrictsForState } from '../../utils/indianStatesDistricts';
-import { calculateAge } from '../../utils/ageCalculator';
+import {
+  getIndianStates,
+  getDistrictsForState,
+  getCitiesForDistrict,
+  isValidDistrictForState,
+  isValidCityForDistrict,
+} from '../../utils/indianStatesDistricts';
+import { validateDateOfBirth, getDobInputBounds } from '../../utils/ageCalculator';
 
 /**
  * Enhanced pledge form schema with all new fields
@@ -21,13 +27,15 @@ const pledgeSchema = z.object({
   gender: z.enum(['male', 'female', 'other'], {
     errorMap: () => ({ message: 'Please select your gender' })
   }),
-  dateOfBirth: z.string()
-    .refine((val) => {
-      if (!val) return false;
-      const date = new Date(val);
-      if (isNaN(date.getTime())) return false;
-      return calculateAge(date) >= 18;
-    }, 'You must be at least 18 years old'),
+  dateOfBirth: z.string().superRefine((val, ctx) => {
+    const check = validateDateOfBirth(val);
+    if (!check.valid) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: check.error,
+      });
+    }
+  }),
   email: z.string()
     .email('Invalid email address')
     .max(255, 'Email is too long')
@@ -44,7 +52,7 @@ const pledgeSchema = z.object({
     .min(1, 'Please select your district')
     .max(100, 'District name is too long'),
   city: z.string()
-    .min(2, 'City must be at least 2 characters')
+    .min(1, 'Please select your city')
     .max(255, 'City is too long')
     .trim(),
   pincode: z.string()
@@ -60,6 +68,21 @@ const pledgeSchema = z.object({
     .refine(val => val === true, {
       message: 'You must confirm your pledge to donate blood',
     }),
+}).superRefine((data, ctx) => {
+  if (data.state && data.district && !isValidDistrictForState(data.state, data.district)) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ['district'],
+      message: 'Please select a valid district for the chosen state',
+    });
+  }
+  if (data.state && data.district && data.city && !isValidCityForDistrict(data.state, data.district, data.city)) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ['city'],
+      message: 'Please select a city belonging to the chosen district',
+    });
+  }
 });
 
 /**
@@ -82,6 +105,7 @@ export const PledgeFormMultiStep = ({ onSuccess }) => {
     control,
     handleSubmit,
     watch,
+    setValue,
     formState: { errors, isValid, isDirty },
     reset,
     trigger,
@@ -106,9 +130,15 @@ export const PledgeFormMultiStep = ({ onSuccess }) => {
   // Watch form values for display and conditional rendering
   const formData = watch();
   const selectedState = watch('state');
+  const selectedDistrict = watch('district');
+  const dobBounds = useMemo(() => getDobInputBounds(), []);
   const availableDistricts = useMemo(
     () => selectedState ? getDistrictsForState(selectedState) : [],
     [selectedState]
+  );
+  const availableCities = useMemo(
+    () => (selectedState && selectedDistrict ? getCitiesForDistrict(selectedState, selectedDistrict) : []),
+    [selectedState, selectedDistrict]
   );
 
   // Determine which fields need validation for current step
@@ -392,6 +422,8 @@ export const PledgeFormMultiStep = ({ onSuccess }) => {
           </label>
           <input
             type="date"
+            min={dobBounds.min}
+            max={dobBounds.max}
             {...register('dateOfBirth')}
             disabled={submitLoading}
             className={`
@@ -449,7 +481,12 @@ export const PledgeFormMultiStep = ({ onSuccess }) => {
             राज्य / State <span className="text-[var(--color-danger)]">*</span>
           </label>
           <select
-            {...register('state')}
+            {...register('state', {
+              onChange: () => {
+                setValue('district', '', { shouldValidate: false });
+                setValue('city', '', { shouldValidate: false });
+              },
+            })}
             disabled={submitLoading}
             className={`
               w-full px-3 py-2 rounded-lg border text-sm
@@ -478,7 +515,11 @@ export const PledgeFormMultiStep = ({ onSuccess }) => {
             जिला / District <span className="text-[var(--color-danger)]">*</span>
           </label>
           <select
-            {...register('district')}
+            {...register('district', {
+              onChange: () => {
+                setValue('city', '', { shouldValidate: false });
+              },
+            })}
             disabled={submitLoading || !selectedState}
             className={`
               w-full px-3 py-2 rounded-lg border text-sm
@@ -506,13 +547,30 @@ export const PledgeFormMultiStep = ({ onSuccess }) => {
           <label className="block text-xs font-semibold text-[var(--text-secondary)] mb-1">
             शहर / City <span className="text-[var(--color-danger)]">*</span>
           </label>
-          <Input
-            type="text"
-            placeholder="Enter your city"
-            error={errors.city}
-            register={register('city')}
-            disabled={submitLoading}
-          />
+          <select
+            {...register('city')}
+            disabled={submitLoading || !selectedState || !selectedDistrict}
+            className={`
+              w-full px-3 py-2 rounded-lg border text-sm
+              bg-[var(--bg-canvas)] text-[var(--text-primary)]
+              border-[var(--border-medium)] focus:border-[var(--color-primary)] focus:ring-2
+              focus:ring-[var(--color-primary)]/20 transition-colors disabled:opacity-50
+            `}
+          >
+            <option value="">
+              {selectedDistrict ? 'Select your city' : 'Select district first'}
+            </option>
+            {availableCities.map((city) => (
+              <option key={city} value={city}>
+                {city}
+              </option>
+            ))}
+          </select>
+          {errors.city && (
+            <p className="text-xs font-semibold text-[var(--color-danger)] mt-1">
+              {errors.city.message}
+            </p>
+          )}
         </div>
 
         {/* Pincode */}

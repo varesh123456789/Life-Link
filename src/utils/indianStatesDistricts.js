@@ -1,3 +1,5 @@
+import { indianDistrictCities } from './indianDistrictCities.js';
+
 // Indian States and Union Territories District Directory
 // Canonical 28 States + 8 Union Territories aligned with LifeLink directory & India geo map
 
@@ -239,4 +241,24 @@ export const getIndianStates = () => {
 // Helper function to get sorted districts for a State or Union Territory
 export const getDistrictsForState = (state) => {
   return indianStatesDistricts[state] || [];
+};
+
+// Helper function to check whether a district belongs to the given state
+export const isValidDistrictForState = (state, district) => {
+  if (!state || !district) return false;
+  return getDistrictsForState(state).includes(district);
+};
+
+// Helper function to get sorted cities belonging to a state + district pair
+export const getCitiesForDistrict = (state, district) => {
+  if (!state || !district) return [];
+  return indianDistrictCities[state]?.[district] || [];
+};
+
+// Helper function to check whether a city belongs to the given state + district
+export const isValidCityForDistrict = (state, district, city) => {
+  if (!state || !district || !city) return false;
+  const cities = getCitiesForDistrict(state, district);
+  const normalized = city.trim().toLowerCase();
+  return cities.some((c) => c.toLowerCase() === normalized);
 };

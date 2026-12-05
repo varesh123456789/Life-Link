@@ -9,7 +9,7 @@ import { Select } from '../common/Select';
 import { Button } from '../common/Button';
 import { BLOOD_GROUPS } from '../../utils/bloodGroups';
 import { INDIAN_CITIES } from '../../utils/cities';
-import { calculateAge } from '../../utils/ageCalculator';
+import { validateDateOfBirth, getDobInputBounds } from '../../utils/ageCalculator';
 
 const donorSchema = z.object({
   name: z.string().min(2, 'Name must be at least 2 characters'),
@@ -25,20 +25,19 @@ const donorSchema = z.object({
   bloodGroup: z.enum(['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'], {
     errorMap: () => ({ message: 'Please select a blood group' }),
   }),
-  dateOfBirth: z.string().min(1, 'Date of birth is required'),
+  dateOfBirth: z.string().superRefine((val, ctx) => {
+    const check = validateDateOfBirth(val);
+    if (!check.valid) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: check.error,
+      });
+    }
+  }),
   lastDonationDate: z.string().optional(),
 }).refine((data) => data.password === data.confirmPassword, {
   message: "Passwords don't match",
   path: ['confirmPassword'],
-}).refine((data) => {
-  if (data.dateOfBirth) {
-    const age = calculateAge(data.dateOfBirth);
-    return age >= 18;
-  }
-  return true;
-}, {
-  message: 'You must be at least 18 years old to register as a donor',
-  path: ['dateOfBirth'],
 });
 
 export const DonorRegistrationForm = ({ onBack }) => {
@@ -47,6 +46,7 @@ export const DonorRegistrationForm = ({ onBack }) => {
   const [loading, setLoading] = useState(false);
   const { signUp } = useAuth();
   const navigate = useNavigate();
+  const dobBounds = getDobInputBounds();
 
   const {
     register,
@@ -195,6 +195,8 @@ export const DonorRegistrationForm = ({ onBack }) => {
           <Input
             label="Date of Birth"
             type="date"
+            min={dobBounds.min}
+            max={dobBounds.max}
             register={register('dateOfBirth')}
             error={errors.dateOfBirth}
             required
