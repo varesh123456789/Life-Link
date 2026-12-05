@@ -106,14 +106,10 @@ function App() {
               <Route
                 path="/dashboard/admin"
                 element={
-                  <ProtectedRoute role="super_admin">
+                  <ProtectedRoute role="admin">
                     <AdminDashboardPage />
                   </ProtectedRoute>
                 }
-              />
-              <Route
-                path="/dashboard/super-admin"
-                element={<Navigate to="/dashboard/admin" replace />}
               />
 
               {/* Developer route - design system reference (auth-gated) */}
@@ -125,7 +121,7 @@ function App() {
               <Route
                 path="/dashboard/organizer"
                 element={
-                  <ProtectedRoute role={['organizer', 'super_admin']}>
+                  <ProtectedRoute role={['organizer', 'admin']}>
                     <OrganizerDashboardPage />
                   </ProtectedRoute>
                 }

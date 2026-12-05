@@ -33,7 +33,7 @@ Stack:
 - **`donor`** — manages availability, 90-day cooldown, match responses, and donation history (`/dashboard/donor`)
 - **`requester`** — inspects regional stock, submits blood requisitions, and records donation outcomes (`/dashboard/requester`)
 - **`organizer`** — creates and manages blood donation camps (`/dashboard/organizer`)
-- **`super_admin` (Admin)** — platform oversight, directory stats, and camp verification (`/dashboard/admin`)
+- **`admin`** — platform oversight, directory stats, and camp verification (`/dashboard/admin`)
 
 ## Frontend Routes (`src/App.jsx`)
 - `/` → `HomePage`
@@ -49,7 +49,7 @@ Stack:
 - `/dashboard/donor` → `DonorDashboardPage` (`role="donor"`)
 - `/dashboard/requester` → `RequesterDashboardPage` (`role="requester"`)
 - `/dashboard/organizer` → `OrganizerDashboardPage` (any authenticated user)
-- `/dashboard/admin` → `AdminDashboardPage` (`role="super_admin"`)
+- `/dashboard/admin` → `AdminDashboardPage` (`role="admin"`)
 - `*` → Redirect to `/`
 
 *(Karishma AI assistant is mounted globally in `App.jsx` via `KarishmaFloatingButton` -> `KarishmaOrbOverlay`; `src/pages/ChatPage.jsx` is also present as a standalone page.)*

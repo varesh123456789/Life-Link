@@ -13,7 +13,7 @@ const DASHBOARD_ROUTES = {
   donor: '/dashboard/donor',
   requester: '/dashboard/requester',
   organizer: '/dashboard/organizer',
-  super_admin: '/dashboard/admin',
+  admin: '/dashboard/admin',
 };
 
 const loginSchema = z.object({

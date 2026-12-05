@@ -8,7 +8,7 @@ import { HeartPulseIcon } from '../ui/heart-pulse';
 const ROLE_LABELS = {
   donor: { text: 'Donor', variant: 'success' },
   requester: { text: 'Requester', variant: 'info' },
-  super_admin: { text: 'Admin', variant: 'danger' },
+  admin: { text: 'Admin', variant: 'danger' },
   organizer: { text: 'Organizer', variant: 'warning' },
 };
 

@@ -4,7 +4,7 @@ import { useAuth } from '../../context/AuthContext';
 const DASHBOARD_ROUTES = {
   donor: '/dashboard/donor',
   requester: '/dashboard/requester',
-  super_admin: '/dashboard/admin',
+  admin: '/dashboard/admin',
   organizer: '/dashboard/organizer',
 };
 
@@ -73,7 +73,7 @@ export const useHomeNav = () => {
   const handlePledgeClick = () => navigate('/pledge');
 
   const handleBloodCamps = () => {
-    if (user && (userProfile?.role === 'organizer' || userProfile?.role === 'super_admin')) {
+    if (user && (userProfile?.role === 'organizer' || userProfile?.role === 'admin')) {
       navigate('/dashboard/organizer');
     } else {
       navigate('/blood-camps');
@@ -83,7 +83,7 @@ export const useHomeNav = () => {
   const handleCreateCamp = () => {
     if (!user) {
       navigate('/login');
-    } else if (userProfile?.role === 'organizer' || userProfile?.role === 'super_admin') {
+    } else if (userProfile?.role === 'organizer' || userProfile?.role === 'admin') {
       navigate('/dashboard/organizer');
     } else {
       navigate('/blood-camps');

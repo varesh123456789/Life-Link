@@ -5,7 +5,7 @@ export interface RouteDefinition {
   path: string;
   name: string;
   access: "public" | "protected";
-  requiredRole?: "donor" | "requester" | "organizer" | "super_admin" | "authenticated";
+  requiredRole?: "donor" | "requester" | "organizer" | "admin" | "authenticated";
   description: string;
   userActions: string[];
 }
@@ -88,7 +88,7 @@ export const SITE_ROUTES: RouteDefinition[] = [
     path: "/dashboard/admin",
     name: "Admin Dashboard",
     access: "protected",
-    requiredRole: "super_admin",
+    requiredRole: "admin",
     description: "Administrative dashboard for platform management, verifying submitted blood camps, reviewing user metrics, and system auditing.",
     userActions: ["verify camps", "admin dashboard", "admin controls", "manage system"],
   },
@@ -141,7 +141,7 @@ STRICT NAVIGATION INSTRUCTIONS:
 1. When linking to a Life-Link page or feature, ALWAYS format it as a clickable Markdown link with a clear, human-readable page name (e.g., [Blood Bank Directory](/directory), [Blood Donation Camps](/blood-camps), [Requester Dashboard](/dashboard/requester)). Never display raw slash paths such as \`/blood-camps\` or \`/register\` as visible prose or code text.
 2. Clearly distinguish between Public and Protected routes:
    - For public features ([Blood Bank Directory](/directory), [Blood Donation Camps](/blood-camps), [Blood Donation Pledge](/pledge), [Privacy Policy](/privacy), [Terms and Conditions](/terms)), indicate they are directly accessible.
-   - For protected dashboards ([Donor Dashboard](/dashboard/donor), [Requester Dashboard](/dashboard/requester), [Organizer Dashboard](/dashboard/organizer), [Super-Admin Dashboard](/dashboard/super-admin)), ALWAYS mention that logging in with the appropriate role account is required.
+   - For protected dashboards ([Donor Dashboard](/dashboard/donor), [Requester Dashboard](/dashboard/requester), [Organizer Dashboard](/dashboard/organizer), [Admin Dashboard](/dashboard/admin)), ALWAYS mention that logging in with the appropriate role account is required.
 3. Be concise and direct in navigation responses. Example: "You can browse verified facilities in the [Blood Bank Directory](/directory)."
 4. Never invent routes that are not listed in this directory.`;
 }

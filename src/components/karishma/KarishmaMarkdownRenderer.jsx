@@ -17,7 +17,6 @@ const ROUTE_DISPLAY_LABELS = {
   "/dashboard/requester": "Requester Dashboard",
   "/dashboard/organizer": "Organizer Dashboard",
   "/dashboard/admin": "Admin Dashboard",
-  "/dashboard/super-admin": "Admin Dashboard",
 };
 
 function getFriendlyRouteLabel(routePath, customLabel) {
@@ -296,7 +295,7 @@ export function renderFormattedMarkdown(text, options = {}) {
 
   sanitized = sanitized
     .replace(
-      /(?:[ \t]*\n)*[ \t]*`{3,}[a-z0-9_-]*[ \t]*\n[ \t]*(\/(?:directory|blood-camps|pledge|login|register|dashboard\/(?:donor|requester|organizer|super-admin)|privacy|terms)[^\s`\n]*)[ \t]*\n[ \t]*`{3,}[ \t]*/gi,
+      /(?:[ \t]*\n)*[ \t]*`{3,}[a-z0-9_-]*[ \t]*\n[ \t]*(\/(?:directory|blood-camps|pledge|login|register|dashboard\/(?:donor|requester|organizer|admin)|privacy|terms)[^\s`\n]*)[ \t]*\n[ \t]*`{3,}[ \t]*/gi,
       " `$1`"
     )
     .replace(/`{2,}([^`\n]+?)`{2,}/g, "`$1`")
