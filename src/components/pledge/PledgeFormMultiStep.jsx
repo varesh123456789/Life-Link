@@ -194,20 +194,31 @@ export const PledgeFormMultiStep = ({ onSuccess }) => {
 
           // Send only certificateNumber and emailToken
           // Email and fullName come from server validation, NOT from client
-          const emailResponse = await fetch(
-            `${supabaseUrl}/functions/v1/send-pledge-certificate`,
-            {
-              method: 'POST',
-              headers: {
-                'Content-Type': 'application/json',
-                ...(supabaseAnonKey ? { Authorization: `Bearer ${supabaseAnonKey}` } : {}),
-              },
-              body: JSON.stringify({
-                certificateNumber: pledgeResult.certificate_number,
-                emailToken: emailToken,
-              }),
-            }
-          );
+          const payload = JSON.stringify({
+            certificateNumber: pledgeResult.certificate_number,
+            emailToken: emailToken,
+          });
+
+          let emailResponse = await fetch('/api/send-pledge-certificate', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: payload,
+          });
+
+          // Fallback for local vite dev server where /api/* serverless routes aren't mounted
+          if (emailResponse.status === 404 || emailResponse.status === 405) {
+            emailResponse = await fetch(
+              `${supabaseUrl}/functions/v1/send-pledge-certificate`,
+              {
+                method: 'POST',
+                headers: {
+                  'Content-Type': 'application/json',
+                  ...(supabaseAnonKey ? { Authorization: `Bearer ${supabaseAnonKey}` } : {}),
+                },
+                body: payload,
+              }
+            );
+          }
 
           console.log('[PLEDGE] Edge Function response status:', emailResponse.status);
 
