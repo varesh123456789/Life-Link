@@ -102,25 +102,41 @@ export async function POST(request) {
 
     const emailHtml = `
 <!DOCTYPE html>
-<html>
-  <body style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; color: #1c1917; line-height: 1.6; max-width: 560px; margin: 0 auto; padding: 24px;">
-    <h2 style="color: #c8102e; margin-bottom: 12px;">LifeLink Blood Donation Pledge</h2>
+<html lang="en">
+  <body style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; color: #1c1917; line-height: 1.65; max-width: 560px; margin: 0 auto; padding: 24px; background-color: #ffffff;">
+    <h2 style="color: #991b1b; margin: 0 0 16px;">Thank you for your blood donation pledge</h2>
     <p>Hi ${safeName},</p>
-    <p>Thank you for pledging to donate blood and save lives. Your official certificate is ready.</p>
-    <p style="background: #faf7f0; border: 1px solid #d6cec0; padding: 12px 16px; border-radius: 6px; font-family: monospace; font-size: 16px;">
-      <strong>Certificate No:</strong> ${safeCert}
-    </p>
-    <p style="margin: 24px 0;">
-      <a href="${safeUrl}" style="background: #c8102e; color: #ffffff; text-decoration: none; padding: 12px 20px; border-radius: 6px; font-weight: 600; display: inline-block;">
-        View My Certificate
+    <p>Your voluntary blood donation pledge has been recorded with LifeLink. You can view, print, or save a PDF copy of your official pledge certificate anytime using your certificate number below.</p>
+    <div style="background: #faf7f0; border: 1px solid #d6cec0; padding: 14px 16px; border-radius: 6px; margin: 16px 0;">
+      <div style="font-size: 12px; color: #57534e; margin-bottom: 4px;">Certificate Number</div>
+      <div style="font-family: monospace; font-size: 16px; font-weight: 600; color: #1c1917;">${safeCert}</div>
+    </div>
+    <p style="margin: 22px 0;">
+      <a href="${safeUrl}" style="background: #b91c1c; color: #ffffff; text-decoration: none; padding: 11px 20px; border-radius: 6px; font-weight: 600; display: inline-block;">
+        View Pledge Certificate
       </a>
     </p>
-    <p style="font-size: 12px; color: #57534e;">Or open this link: <a href="${safeUrl}">${safeUrl}</a></p>
+    <p style="font-size: 13px; color: #57534e;">
+      You can also open LifeLink and enter certificate number <strong>${safeCert}</strong> in the certificate lookup on the Pledge page.
+    </p>
+    <hr style="border: none; border-top: 1px solid #e7e5e4; margin: 24px 0 14px;" />
+    <p style="font-size: 12px; color: #78716c; margin: 0;">
+      You received this confirmation because this email address was submitted on the LifeLink Pledge page. If this was not you, you may safely ignore this message.
+    </p>
   </body>
 </html>
     `.trim();
 
-    const emailText = `Hi ${recipientName},\n\nThank you for your LifeLink blood donation pledge!\nCertificate No: ${resolvedCertNumber}\nView your certificate: ${certificateUrl}`;
+    const emailText = [
+      `Hi ${recipientName},`,
+      '',
+      'Thank you for recording your voluntary blood donation pledge with LifeLink.',
+      `Certificate Number: ${resolvedCertNumber}`,
+      '',
+      `View your certificate: ${certificateUrl}`,
+      '',
+      'You received this email because a pledge was submitted with this address on LifeLink.',
+    ].join('\n');
 
     const transporter = nodemailer.createTransport({
       host: 'smtp.gmail.com',
@@ -133,13 +149,15 @@ export async function POST(request) {
     });
 
     try {
-      await transporter.sendMail({
+      const info = await transporter.sendMail({
         from: `"LifeLink" <${gmailUser}>`,
+        replyTo: gmailUser,
         to: recipientEmail,
-        subject: 'Your LifeLink Blood Donation Pledge Certificate',
+        subject: `LifeLink Pledge Certificate (${resolvedCertNumber})`,
         html: emailHtml,
         text: emailText,
       });
+      console.log('[PLEDGE_EMAIL] Sent via Gmail SMTP:', info?.messageId || 'ok');
     } catch (smtpError) {
       console.error('[PLEDGE_EMAIL] Gmail SMTP error:', smtpError?.message || smtpError);
       if (usedClaimRpc && deliveryAttemptId) {
