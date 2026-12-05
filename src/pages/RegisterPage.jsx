@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { DonorRegistrationForm } from '../components/auth/DonorRegistrationForm';
 import { RequesterRegistrationForm } from '../components/auth/RequesterRegistrationForm';
+import { OrganizerRegistrationForm } from '../components/auth/OrganizerRegistrationForm';
 import { AuthFlowShell } from '../components/auth/AuthFlowShell';
 
 export const RegisterPage = () => {
@@ -18,6 +19,11 @@ export const RegisterPage = () => {
       title: 'Blood Requester',
       description: 'Explore verified blood banks and request urgent donor assistance for patients.',
     },
+    {
+      value: 'Organizer',
+      title: 'Camp Organizer',
+      description: 'Create and manage blood donation camps and track donor attendance (camps require admin verification before going live).',
+    },
   ];
 
   const renderForm = () => {
@@ -26,6 +32,8 @@ export const RegisterPage = () => {
         return <DonorRegistrationForm onBack={() => setSelectedRole('')} />;
       case 'Requester':
         return <RequesterRegistrationForm onBack={() => setSelectedRole('')} />;
+      case 'Organizer':
+        return <OrganizerRegistrationForm onBack={() => setSelectedRole('')} />;
       default:
         return null;
     }
@@ -33,7 +41,7 @@ export const RegisterPage = () => {
 
   return (
     <AuthFlowShell>
-      <div className="max-w-4xl w-full">
+      <div className="max-w-5xl w-full">
         {!selectedRole ? (
           <div className="bg-[var(--bg-surface)] rounded-2xl border border-[var(--border-subtle)] shadow-[var(--modal-shadow)] p-7 sm:p-10">
             <div className="text-center max-w-lg mx-auto mb-10">
@@ -48,8 +56,8 @@ export const RegisterPage = () => {
               </p>
             </div>
 
-            {/* 2 Clean Role Selection Cards */}
-            <div className="grid md:grid-cols-2 gap-5">
+            {/* Role Selection Cards */}
+            <div className="grid md:grid-cols-3 gap-5">
               {roles.map((role) => (
                 <button
                   key={role.value}
