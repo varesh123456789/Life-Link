@@ -59,13 +59,28 @@ export async function POST(request) {
 
     const supabase = createClient(supabaseUrl, supabaseServiceKey);
 
-    const { data: claimResult, error: claimError } = await supabase.rpc('claim_email_token', {
+    let usedClaimRpc = true;
+    let { data: claimResult, error: claimError } = await supabase.rpc('claim_email_token', {
       p_certificate_number: certificateNumber,
       p_email_token: emailToken,
     });
 
+    if (
+      claimError &&
+      (claimError.code === 'PGRST202' ||
+        String(claimError.message || '').includes('claim_email_token'))
+    ) {
+      usedClaimRpc = false;
+      const legacy = await supabase.rpc('validate_email_token', {
+        p_certificate_number: certificateNumber,
+        p_email_token: emailToken,
+      });
+      claimResult = legacy.data;
+      claimError = legacy.error;
+    }
+
     if (claimError || !claimResult || claimResult.length === 0 || !claimResult[0]?.valid) {
-      console.error('[PLEDGE_EMAIL] Token claim failed or already processed', claimError?.message || '');
+      console.error('[PLEDGE_EMAIL] Token validation failed or already processed', claimError?.message || '');
       return jsonResponse(
         { success: false, error: 'Invalid, expired, or already processed token' },
         401
@@ -76,7 +91,7 @@ export async function POST(request) {
     const recipientEmail = pledgeData.email;
     const recipientName = pledgeData.full_name;
     const resolvedCertNumber = pledgeData.certificate_number;
-    const deliveryAttemptId = pledgeData.delivery_attempt_id;
+    const deliveryAttemptId = pledgeData.delivery_attempt_id || null;
 
     const appUrl = getBaseUrl(request);
     const certificateUrl = `${appUrl}/pledge/certificate/${encodeURIComponent(resolvedCertNumber)}`;
@@ -127,19 +142,23 @@ export async function POST(request) {
       });
     } catch (smtpError) {
       console.error('[PLEDGE_EMAIL] Gmail SMTP error:', smtpError?.message || smtpError);
-      await supabase.rpc('fail_email_delivery', {
+      if (usedClaimRpc && deliveryAttemptId) {
+        await supabase.rpc('fail_email_delivery', {
+          p_certificate_number: resolvedCertNumber,
+          p_email_token: emailToken,
+          p_delivery_attempt_id: deliveryAttemptId,
+        });
+      }
+      return jsonResponse({ success: false, error: 'Failed to send certificate email' }, 502);
+    }
+
+    if (usedClaimRpc && deliveryAttemptId) {
+      await supabase.rpc('complete_email_delivery', {
         p_certificate_number: resolvedCertNumber,
         p_email_token: emailToken,
         p_delivery_attempt_id: deliveryAttemptId,
       });
-      return jsonResponse({ success: false, error: 'Failed to send certificate email' }, 502);
     }
-
-    await supabase.rpc('complete_email_delivery', {
-      p_certificate_number: resolvedCertNumber,
-      p_email_token: emailToken,
-      p_delivery_attempt_id: deliveryAttemptId,
-    });
 
     return jsonResponse({ success: true, message: 'Certificate email sent successfully' }, 200);
   } catch (error) {
