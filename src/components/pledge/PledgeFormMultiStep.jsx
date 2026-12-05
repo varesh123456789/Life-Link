@@ -175,14 +175,17 @@ export const PledgeFormMultiStep = ({ onSuccess }) => {
       console.log('[PLEDGE] Certificate Number:', pledgeResult.certificate_number);
 
       // Success - now send email via Edge Function with token validation
+      let emailStatus = 'sent';
       try {
         const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
+        const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
 
         // Extract email token from server response (one-time use, 5-minute expiry)
         const emailToken = pledgeResult.email_token;
 
-        if (!emailToken) {
+        if (!emailToken || !pledgeResult.certificate_number) {
           // No token means this is a duplicate submission - email already sent
+          emailStatus = 'duplicate';
           console.log('[PLEDGE] No email token (duplicate submission or existing pledge)');
           console.log('[PLEDGE] Skipping email send - certificate may have been emailed previously');
         } else {
@@ -197,6 +200,7 @@ export const PledgeFormMultiStep = ({ onSuccess }) => {
               method: 'POST',
               headers: {
                 'Content-Type': 'application/json',
+                ...(supabaseAnonKey ? { Authorization: `Bearer ${supabaseAnonKey}` } : {}),
               },
               body: JSON.stringify({
                 certificateNumber: pledgeResult.certificate_number,
@@ -208,7 +212,8 @@ export const PledgeFormMultiStep = ({ onSuccess }) => {
           console.log('[PLEDGE] Edge Function response status:', emailResponse.status);
 
           if (!emailResponse.ok) {
-            const errorData = await emailResponse.json();
+            emailStatus = 'failed';
+            const errorData = await emailResponse.json().catch(() => ({}));
             console.error('[PLEDGE] Email function returned error:', emailResponse.status, errorData);
             console.warn('[PLEDGE] Email sending failed, but pledge was created successfully');
           } else {
@@ -217,11 +222,12 @@ export const PledgeFormMultiStep = ({ onSuccess }) => {
           }
         }
       } catch (emailError) {
+        emailStatus = 'failed';
         console.error('[PLEDGE] Error calling email function:', emailError);
         // Don't fail the entire pledge if email fails
       }
 
-      success('Pledge created');
+      success(emailStatus === 'duplicate' ? 'Pledge already recorded for this email' : 'Pledge created');
 
       reset();
       setCurrentStep(4); // Move to success screen
@@ -233,6 +239,7 @@ export const PledgeFormMultiStep = ({ onSuccess }) => {
         pledgedAt: pledgeResult.pledged_at,
         fullName: data.fullName,
         email: data.email,
+        emailStatus,
       });
     } catch (err) {
       const errorMessage = err instanceof Error ? err.message : 'Failed to create pledge';

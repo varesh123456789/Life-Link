@@ -14,6 +14,7 @@ export const PledgePage = () => {
   const navigate = useNavigate();
   const [pledgeSuccess, setPledgeSuccess] = useState(null);
   const [showSuccessAnimation, setShowSuccessAnimation] = useState(false);
+  const [lookupCertNumber, setLookupCertNumber] = useState('');
 
   const handlePledgeSuccess = (pledgeData) => {
     setShowSuccessAnimation(true);
@@ -28,12 +29,55 @@ export const PledgePage = () => {
     }
   };
 
+  const handleCertificateLookup = (e) => {
+    e.preventDefault();
+    const cleaned = lookupCertNumber.trim();
+    if (cleaned) {
+      navigate(`/pledge/certificate/${encodeURIComponent(cleaned)}`);
+    }
+  };
+
   const handleStartNew = () => {
     setPledgeSuccess(null);
     setShowSuccessAnimation(false);
   };
 
+  const renderLookupForm = (inputId, label) => (
+    <form
+      onSubmit={handleCertificateLookup}
+      className="py-5 px-6 bg-[var(--bg-surface)] rounded-xl border border-[var(--border-subtle)] space-y-3 text-left"
+    >
+      <label
+        htmlFor={inputId}
+        className="block text-xs font-medium text-[var(--text-muted)]"
+      >
+        {label}
+      </label>
+      <div className="flex flex-col sm:flex-row gap-2">
+        <input
+          id={inputId}
+          type="text"
+          value={lookupCertNumber}
+          onChange={(e) => setLookupCertNumber(e.target.value)}
+          placeholder="e.g. LL-PLEDGE-000001-45cf14f2"
+          className="flex-1 px-3.5 py-2.5 rounded-lg text-sm font-mono bg-[var(--bg-canvas)] text-[var(--text-primary)] border border-[var(--border-medium)] focus:outline-none focus:border-[var(--color-primary)]"
+        />
+        <button
+          type="submit"
+          disabled={!lookupCertNumber.trim()}
+          className="px-5 py-2.5 rounded-lg text-sm font-medium bg-[var(--color-primary)] text-[var(--text-inverse)] hover:bg-[var(--color-primary-hover)] disabled:opacity-50 transition-colors cursor-pointer"
+        >
+          Open certificate
+        </button>
+      </div>
+    </form>
+  );
+
   if (pledgeSuccess) {
+    const hasCertificateNumber = Boolean(pledgeSuccess.certificateNumber);
+    const isDuplicate = !hasCertificateNumber || pledgeSuccess.emailStatus === 'duplicate';
+    const emailDelivered = pledgeSuccess.emailStatus === 'sent';
+
     return (
       <div className="min-h-screen flex flex-col justify-between bg-[var(--bg-canvas)] text-[var(--text-primary)]">
         <HomeNav />
@@ -63,51 +107,74 @@ export const PledgePage = () => {
             {/* Success Message */}
             <div className="space-y-4">
               <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight text-[var(--text-primary)]">
-                Your pledge is complete
+                {isDuplicate ? 'Pledge already recorded' : 'Your pledge is complete'}
               </h1>
               <p className="text-lg text-[var(--text-secondary)] leading-relaxed">
                 Thank you, <span className="font-semibold text-[var(--text-primary)]">{pledgeSuccess.fullName}</span>.
               </p>
               <p className="text-base text-[var(--text-secondary)] leading-relaxed max-w-lg mx-auto">
-                Your commitment to donate blood has been recorded. Every pledge brings us closer to ensuring no one faces a blood shortage.
+                {isDuplicate
+                  ? 'A pledge with this email is already registered in LifeLink. To protect privacy, existing certificate numbers are not re-issued on duplicate submissions.'
+                  : 'Your commitment to donate blood has been recorded. Every pledge brings us closer to ensuring no one faces a blood shortage.'}
               </p>
             </div>
 
-            {/* Certificate Number Card */}
-            <div className="py-8 px-6 bg-[var(--bg-surface)] rounded-xl border border-[var(--border-subtle)]">
-              <p className="text-xs font-medium text-[var(--text-muted)] mb-2">
-                Certificate number
-              </p>
-              <p className="text-2xl font-mono font-semibold tabular-nums text-[var(--text-primary)]">
-                {pledgeSuccess.certificateNumber}
-              </p>
-              <p className="text-xs text-[var(--text-muted)] mt-3">
-                Save this number for your records
-              </p>
-            </div>
+            {/* Certificate Number Card or Lookup */}
+            {hasCertificateNumber ? (
+              <>
+                <div className="py-8 px-6 bg-[var(--bg-surface)] rounded-xl border border-[var(--border-subtle)]">
+                  <p className="text-xs font-medium text-[var(--text-muted)] mb-2">
+                    Certificate number
+                  </p>
+                  <p className="text-2xl font-mono font-semibold tabular-nums text-[var(--text-primary)]">
+                    {pledgeSuccess.certificateNumber}
+                  </p>
+                  <p className="text-xs text-[var(--text-muted)] mt-3">
+                    Save this number for your records
+                  </p>
+                </div>
 
-            {/* Email Confirmation */}
-            <div className="bg-[var(--bg-surface-secondary)]/50 rounded-xl py-4 px-4 border border-[var(--border-subtle)]">
-              <p className="text-sm text-[var(--text-secondary)]">
-                We've sent your certificate link to
-              </p>
-              <p className="text-sm font-medium text-[var(--text-primary)] mt-1">
-                {pledgeSuccess.email}
-              </p>
-            </div>
+                {/* Honest Email Confirmation */}
+                <div className="bg-[var(--bg-surface-secondary)]/50 rounded-xl py-4 px-4 border border-[var(--border-subtle)]">
+                  {emailDelivered ? (
+                    <>
+                      <p className="text-sm text-[var(--text-secondary)]">
+                        We've sent your certificate link to
+                      </p>
+                      <p className="text-sm font-medium text-[var(--text-primary)] mt-1">
+                        {pledgeSuccess.email}
+                      </p>
+                    </>
+                  ) : (
+                    <p className="text-sm text-[var(--text-secondary)]">
+                      Your certificate is ready right now using{' '}
+                      <span className="font-medium text-[var(--text-primary)]">View my certificate</span>{' '}
+                      below. Email delivery is unavailable for this address right now.
+                    </p>
+                  )}
+                </div>
+              </>
+            ) : (
+              renderLookupForm(
+                'lookup-certificate-duplicate',
+                'Already have your certificate number? Open it directly:'
+              )
+            )}
 
             {/* CTA Buttons */}
             <div className="flex flex-col sm:flex-row gap-3 justify-center pt-4">
-              <button
-                type="button"
-                onClick={handleViewCertificate}
-                className="px-6 py-3 rounded-lg text-sm font-medium bg-[var(--color-primary)] text-[var(--text-inverse)] hover:bg-[var(--color-primary-hover)] transition-colors cursor-pointer flex items-center justify-center gap-2"
-              >
-                <span>View my certificate</span>
-                <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                  <polyline points="9 18 15 12 9 6" />
-                </svg>
-              </button>
+              {hasCertificateNumber && (
+                <button
+                  type="button"
+                  onClick={handleViewCertificate}
+                  className="px-6 py-3 rounded-lg text-sm font-medium bg-[var(--color-primary)] text-[var(--text-inverse)] hover:bg-[var(--color-primary-hover)] transition-colors cursor-pointer flex items-center justify-center gap-2"
+                >
+                  <span>View my certificate</span>
+                  <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <polyline points="9 18 15 12 9 6" />
+                  </svg>
+                </button>
+              )}
               <button
                 type="button"
                 onClick={() => navigate('/')}
@@ -164,6 +231,14 @@ export const PledgePage = () => {
           {/* Form Card */}
           <div className="bg-[var(--bg-surface)] rounded-xl border border-[var(--border-subtle)] p-6 sm:p-10">
             <PledgeFormMultiStep onSuccess={handlePledgeSuccess} />
+          </div>
+
+          {/* Certificate Lookup */}
+          <div className="mt-6">
+            {renderLookupForm(
+              'lookup-certificate-main',
+              'Already pledged? Enter your certificate number to view or save it:'
+            )}
           </div>
 
           {/* Footer Message */}
