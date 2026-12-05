@@ -85,12 +85,12 @@ export const SITE_ROUTES: RouteDefinition[] = [
     userActions: ["manage donation camps", "organize a camp", "organizer dashboard", "track camp registrations"],
   },
   {
-    path: "/dashboard/super-admin",
-    name: "Super-Admin Dashboard",
+    path: "/dashboard/admin",
+    name: "Admin Dashboard",
     access: "protected",
     requiredRole: "super_admin",
     description: "Administrative dashboard for platform management, verifying submitted blood camps, reviewing user metrics, and system auditing.",
-    userActions: ["verify camps", "super admin dashboard", "admin controls", "manage system"],
+    userActions: ["verify camps", "admin dashboard", "admin controls", "manage system"],
   },
   {
     path: "/privacy",

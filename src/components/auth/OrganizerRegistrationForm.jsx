@@ -8,7 +8,7 @@ export const OrganizerRegistrationForm = ({ onBack }) => (
     submitLabel="Register as Camp Organizer"
     namePlaceholder="e.g. Aarav Sharma"
     emailPlaceholder="organizer@example.com"
-    infoNote="Note: You can sign in as soon as you verify your email. Any blood camp you submit stays pending until verified by a Super Admin."
+    infoNote="Note: You can sign in as soon as you verify your email. Any blood camp you submit stays pending until verified by an Admin."
     onBack={onBack}
   />
 );

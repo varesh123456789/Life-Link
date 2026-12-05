@@ -1500,7 +1500,7 @@ export function formatStaticKnowledgeFallbackResponse(
     if (isOrganizeCamp) {
       return [
         `### How to Organize a Blood Donation Camp on LifeLink`,
-        `1. **Organizer Access Provisioning:** Camp Organizer accounts are verified and provisioned by LifeLink Super Admin (the self-service [Registration page](/register) is for Donor and Requester accounts).\n2. **Create Your Camp Listing:** Once signed in as an organizer, open your [Organizer Dashboard](/dashboard/organizer) to submit your camp details, venue, date, and target capacity.\n3. **Publish & Track Registrations:** Your drive appears on [Blood Donation Camps](/blood-camps) where donors and requesters can register directly, and you can track registrations from your [Organizer Dashboard](/dashboard/organizer).`,
+        `1. **Create a Camp Organizer Account:** Register directly as a **Camp Organizer** on the [Registration page](/register) and verify your email.\n2. **Create Your Camp Listing:** Once signed in as an organizer, open your [Organizer Dashboard](/dashboard/organizer) to submit your camp details, venue, date, and target capacity.\n3. **Admin Verification & Publish:** Submitted camps are reviewed and verified by an Admin before appearing publicly on [Blood Donation Camps](/blood-camps), where donors and requesters can register directly while you track registrations from your [Organizer Dashboard](/dashboard/organizer).`,
       ].join("\n\n");
     }
 

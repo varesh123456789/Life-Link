@@ -26,7 +26,7 @@ export const FAQSection = () => {
     },
     {
       q: 'Can I both donate and request blood with one account?',
-      a: 'Currently, you choose between Donor and Requester when registering on LifeLink (organizer accounts are verified and provisioned separately by administrators). A single unified account that supports both giving and requesting blood is on our product roadmap.',
+      a: 'Currently, you choose your role (Blood Donor, Blood Requester, or Camp Organizer) when registering on LifeLink. Any blood camp submitted by an organizer is reviewed and verified by an Admin before appearing publicly. A single unified account supporting both giving and requesting blood is on our product roadmap.',
     },
     {
       q: 'How does LifeLink match blood requests to donors?',

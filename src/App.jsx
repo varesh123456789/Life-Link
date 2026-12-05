@@ -28,7 +28,7 @@ const PrivacyPage = lazy(() => import('./pages/PrivacyPage').then(m => ({ defaul
 const TermsPage = lazy(() => import('./pages/TermsPage').then(m => ({ default: m.TermsPage })));
 const DonorDashboardPage = lazy(() => import('./pages/dashboard/DonorDashboardPage').then(m => ({ default: m.DonorDashboardPage })));
 const RequesterDashboardPage = lazy(() => import('./pages/dashboard/RequesterDashboardPage').then(m => ({ default: m.RequesterDashboardPage })));
-const SuperAdminDashboardPage = lazy(() => import('./pages/dashboard/SuperAdminDashboardPage').then(m => ({ default: m.SuperAdminDashboardPage })));
+const AdminDashboardPage = lazy(() => import('./pages/dashboard/AdminDashboardPage').then(m => ({ default: m.AdminDashboardPage })));
 const OrganizerDashboardPage = lazy(() => import('./pages/dashboard/OrganizerDashboardPage').then(m => ({ default: m.OrganizerDashboardPage })));
 const StyleGuide = lazy(() => import('./pages/StyleGuide').then(m => ({ default: m.StyleGuide })));
 const CertificatePage = lazy(() => import('./components/pledge/CertificatePage').then(m => ({ default: m.CertificatePage })));
@@ -104,20 +104,16 @@ function App() {
 
               {/* Protected Routes - Admin */}
               <Route
-                path="/dashboard/super-admin"
+                path="/dashboard/admin"
                 element={
                   <ProtectedRoute role="super_admin">
-                    <SuperAdminDashboardPage />
+                    <AdminDashboardPage />
                   </ProtectedRoute>
                 }
               />
               <Route
-                path="/dashboard/admin"
-                element={
-                  <ProtectedRoute role="super_admin">
-                    <SuperAdminDashboardPage />
-                  </ProtectedRoute>
-                }
+                path="/dashboard/super-admin"
+                element={<Navigate to="/dashboard/admin" replace />}
               />
 
               {/* Developer route - design system reference (auth-gated) */}

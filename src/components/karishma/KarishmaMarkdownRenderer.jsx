@@ -16,7 +16,8 @@ const ROUTE_DISPLAY_LABELS = {
   "/dashboard/donor": "Donor Dashboard",
   "/dashboard/requester": "Requester Dashboard",
   "/dashboard/organizer": "Organizer Dashboard",
-  "/dashboard/super-admin": "Super Admin Dashboard",
+  "/dashboard/admin": "Admin Dashboard",
+  "/dashboard/super-admin": "Admin Dashboard",
 };
 
 function getFriendlyRouteLabel(routePath, customLabel) {

@@ -1,7 +1,7 @@
 # LifeLink — Project Context
 
 ## About This Project
-LifeLink is a national blood donation coordination platform built with **React 18 + Vite + Tailwind CSS**, backed by **Supabase** (PostgreSQL, Auth, RLS, RPCs, and Deno Edge Functions). It connects voluntary blood donors, emergency requesters, blood-camp organizers, and super-admins, and includes the **Karishma** AI coordination assistant and installable **PWA** support.
+LifeLink is a national blood donation coordination platform built with **React 18 + Vite + Tailwind CSS**, backed by **Supabase** (PostgreSQL, Auth, RLS, RPCs, and Deno Edge Functions). It connects voluntary blood donors, emergency requesters, blood-camp organizers, and admins, and includes the **Karishma** AI coordination assistant and installable **PWA** support.
 
 ## Architecture Overview
 See **README.md** for the full system overview, security boundary details, and pipeline documentation.
@@ -33,7 +33,7 @@ Stack:
 - **`donor`** — manages availability, 90-day cooldown, match responses, and donation history (`/dashboard/donor`)
 - **`requester`** — inspects regional stock, submits blood requisitions, and records donation outcomes (`/dashboard/requester`)
 - **`organizer`** — creates and manages blood donation camps (`/dashboard/organizer`)
-- **`super_admin`** — platform oversight, directory stats, and camp verification (`/dashboard/super-admin`)
+- **`super_admin` (Admin)** — platform oversight, directory stats, and camp verification (`/dashboard/admin`)
 
 ## Frontend Routes (`src/App.jsx`)
 - `/` → `HomePage`
@@ -49,7 +49,7 @@ Stack:
 - `/dashboard/donor` → `DonorDashboardPage` (`role="donor"`)
 - `/dashboard/requester` → `RequesterDashboardPage` (`role="requester"`)
 - `/dashboard/organizer` → `OrganizerDashboardPage` (any authenticated user)
-- `/dashboard/super-admin` → `SuperAdminDashboardPage` (`role="super_admin"`)
+- `/dashboard/admin` → `AdminDashboardPage` (`role="super_admin"`)
 - `*` → Redirect to `/`
 
 *(Karishma AI assistant is mounted globally in `App.jsx` via `KarishmaFloatingButton` -> `KarishmaOrbOverlay`; `src/pages/ChatPage.jsx` is also present as a standalone page.)*

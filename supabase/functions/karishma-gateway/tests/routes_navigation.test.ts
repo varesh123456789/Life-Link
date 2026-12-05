@@ -22,7 +22,7 @@ Deno.test("Navigation Test 1: All App.jsx routes are registered and verified", (
     "/dashboard/donor",
     "/dashboard/requester",
     "/dashboard/organizer",
-    "/dashboard/super-admin",
+    "/dashboard/admin",
     "/privacy",
     "/terms",
   ];
@@ -50,7 +50,7 @@ Deno.test("Navigation Test 2: Public vs Protected classification matches App.jsx
   assertEquals(protectedPaths.includes("/dashboard/donor"), true);
   assertEquals(protectedPaths.includes("/dashboard/requester"), true);
   assertEquals(protectedPaths.includes("/dashboard/organizer"), true);
-  assertEquals(protectedPaths.includes("/dashboard/super-admin"), true);
+  assertEquals(protectedPaths.includes("/dashboard/admin"), true);
 
   // Check roles
   const donorRoute = SITE_ROUTES.find((r) => r.path === "/dashboard/donor");

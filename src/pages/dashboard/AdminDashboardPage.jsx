@@ -57,7 +57,7 @@ const Search = ({ className }) => (
 );
 const Shield = ({ className }) => <LineIcon className={className} d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />;
 
-export const SuperAdminDashboardPage = () => {
+export const AdminDashboardPage = () => {
   const { userProfile } = useAuth();
 
   // Primary Navigation Workspaces: 'overview' | 'blood_banks'
@@ -214,7 +214,7 @@ export const SuperAdminDashboardPage = () => {
     }
   }, []);
 
-  // ── Fetch Blood Camps (super admin moderation) ──────────────────────────
+  // ── Fetch Blood Camps (admin moderation) ──────────────────────────────────
   const fetchBloodCamps = useCallback(async () => {
     setCampsLoading(true);
     try {

@@ -42,7 +42,7 @@ When a patient urgently needs blood, families and hospitals often waste critical
 3. **Organizer Dashboard (`/dashboard/organizer`):**
    - Create and manage blood donation camps.
    - View registered donors and mark attendance (`Registered`, `Attended`, `No-Show`).
-4. **Super Admin Dashboard (`/dashboard/super-admin`):**
+4. **Admin Dashboard (`/dashboard/admin`):**
    - Platform-wide counts (users, donors, requesters, requests, completed donations).
    - Verify, unverify, or cancel blood donation camps.
    - Browse the full national blood bank directory.
@@ -81,7 +81,7 @@ LifeLink uses a **serverless architecture**—there is no separate Express/Node 
 
 ### How Security Works
 - **Database-level security (RLS):** Every table in PostgreSQL uses Row-Level Security (RLS). Even if someone calls the API directly, they can only read or edit data allowed by their role.
-- **No role self-escalation:** Users can register only as `donor` or `requester`. System columns (`role`, `created_at`, `reliability_score`) are protected by database triggers so users cannot promote themselves to `super_admin`.
+- **No role self-escalation:** Users can register as `donor`, `requester`, or `organizer`. System columns (`role`, `created_at`, `reliability_score`) are protected by database triggers so users cannot promote themselves to `super_admin` (Admin).
 - **Safe server functions (`SECURITY DEFINER` RPCs):** Sensitive actions—like accepting a match (`respond_to_match`), marking a donation outcome (`mark_donation_outcome`), creating a pledge (`create_pledge`), and promoting stock data (`promote_staging_buffer`)—run securely inside PostgreSQL functions with locking to prevent race conditions.
 
 ---
@@ -117,7 +117,7 @@ LifeLink uses a **serverless architecture**—there is no separate Express/Node 
 | `/dashboard/donor` | Donor only | Availability toggle, 90-day cooldown, match alerts, history |
 | `/dashboard/requester` | Requester only | Stock check, create emergency requests, confirm donations |
 | `/dashboard/organizer` | Logged-in users | Create camps and track donor attendance |
-| `/dashboard/super-admin` | Super Admin only | Platform stats, camp verification, full directory view |
+| `/dashboard/admin` | Admin only | Platform stats, camp verification, full directory view |
 
 ---
 
@@ -125,7 +125,7 @@ LifeLink uses a **serverless architecture**—there is no separate Express/Node 
 
 | Table | What It Stores |
 |---|---|
-| `users` | User accounts, names, cities, and roles (`donor`, `requester`, `organizer`, `super_admin`) |
+| `users` | User accounts, names, cities, and roles (`donor`, `requester`, `organizer`, `super_admin` for Admin) |
 | `donor_profiles` | Donor blood group, availability status, last donation date, reliability score |
 | `requests` | Emergency blood requests (blood group, units, urgency, destination hospital, status) |
 | `matches` | Links compatible donors to requests (`pending`, `accepted`, `declined`) |

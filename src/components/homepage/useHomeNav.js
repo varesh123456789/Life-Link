@@ -4,7 +4,7 @@ import { useAuth } from '../../context/AuthContext';
 const DASHBOARD_ROUTES = {
   donor: '/dashboard/donor',
   requester: '/dashboard/requester',
-  super_admin: '/dashboard/super-admin',
+  super_admin: '/dashboard/admin',
   organizer: '/dashboard/organizer',
 };
 

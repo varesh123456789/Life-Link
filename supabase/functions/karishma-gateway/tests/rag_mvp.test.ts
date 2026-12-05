@@ -178,20 +178,20 @@ Deno.test("RAG Test 6: Grounded context behavior in system prompt", () => {
       {
         id: "c-1",
         source_id: "s-1",
-        chunk_text: "Only Super Admins can verify blood donation camps.",
+        chunk_text: "Only Admins can verify blood donation camps.",
         chunk_index: 4,
         metadata: { section: "SECTION 4" },
         similarity: 0.9,
       },
     ],
     citations: [{ sourceId: "s-1", title: "Dossier", section: "SECTION 4", chunkIndex: 4 }],
-    groundingPrompt: "APPROVED LIFE-LINK KNOWLEDGE BASE CONTEXT:\nOnly Super Admins can verify blood donation camps.",
+    groundingPrompt: "APPROVED LIFE-LINK KNOWLEDGE BASE CONTEXT:\nOnly Admins can verify blood donation camps.",
     isSufficient: true,
   };
 
   const reqSufficient = orch.buildContext("Who verifies camps?", 3, mockSufficientRAG);
   assertEquals(reqSufficient.systemPrompt.includes("APPROVED LIFE-LINK KNOWLEDGE BASE CONTEXT"), true);
-  assertEquals(reqSufficient.systemPrompt.includes("Only Super Admins can verify"), true);
+  assertEquals(reqSufficient.systemPrompt.includes("Only Admins can verify"), true);
   assertEquals(reqSufficient.citations?.length, 1);
 
   // Case B: Insufficient context (no relevant matches)
