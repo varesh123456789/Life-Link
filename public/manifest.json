@@ -49,7 +49,7 @@
     {
       "name": "Blood Bank Directory",
       "short_name": "Directory",
-      "description": "Search 4,600+ verified blood banks and real-time units across India",
+      "description": "Search 6,500+ verified blood banks and daily blood stock across India",
       "url": "/directory",
       "icons": [
         {
@@ -62,7 +62,7 @@
       "name": "Upcoming Blood Camps",
       "short_name": "Camps",
       "description": "Find or organize voluntary blood donation drives in your city",
-      "url": "/camps",
+      "url": "/blood-camps",
       "icons": [
         {
           "src": "/icons/icon-192.png",
