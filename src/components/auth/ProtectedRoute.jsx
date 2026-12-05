@@ -28,17 +28,20 @@ export const ProtectedRoute = ({ children, role }) => {
     return <Navigate to="/login" replace />;
   }
 
-  if (role && userProfile.role !== role) {
-    // User has wrong role for this route — redirect to their correct dashboard
-    const correctRoute = DASHBOARD_ROUTES[userProfile.role];
+  if (role) {
+    const allowedRoles = Array.isArray(role) ? role : [role];
+    if (!allowedRoles.includes(userProfile.role)) {
+      // User has wrong role for this route — redirect to their correct dashboard
+      const correctRoute = DASHBOARD_ROUTES[userProfile.role];
 
-    if (!correctRoute) {
-      // Invalid role in database — send to login with console error
-      console.error('Invalid role in user profile:', userProfile.role);
-      return <Navigate to="/login" replace />;
+      if (!correctRoute) {
+        // Invalid role in database — send to login with console error
+        console.error('Invalid role in user profile:', userProfile.role);
+        return <Navigate to="/login" replace />;
+      }
+
+      return <Navigate to={correctRoute} replace />;
     }
-
-    return <Navigate to={correctRoute} replace />;
   }
 
   return children;

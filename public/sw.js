@@ -1,5 +1,5 @@
 // LifeLink Service Worker
-const CACHE_NAME = 'lifelink-v2';
+const CACHE_NAME = 'lifelink-v3';
 
 // Core static shell assets to precache on install
 const PRECACHE_ASSETS = [
@@ -18,6 +18,7 @@ const PRECACHE_ASSETS = [
 // URLs/domains that should ALWAYS bypass the cache and go straight to network
 const BYPASS_PATTERNS = [
   /supabase\.co/,
+  /\/api\//,
   /\/auth\/v1\//,
   /\/rest\/v1\//,
   /\/realtime\/v1\//,

@@ -1,4 +1,17 @@
 project_id = "mnyogjtdcmjeslbnvbsg"
 
+[auth]
+site_url = "https://life-link-varesh123456789.vercel.app/"
+additional_redirect_urls = [
+  "https://life-link-varesh123456789.vercel.app/",
+  "https://life-link-varesh123456789.vercel.app/**",
+  "https://life-link-*-varesh123456789.vercel.app",
+  "https://life-link-*-varesh123456789.vercel.app/**",
+  "http://localhost:3000/**"
+]
+
 [functions.karishma-gateway]
 verify_jwt = true
+
+[functions.send-pledge-certificate]
+verify_jwt = false

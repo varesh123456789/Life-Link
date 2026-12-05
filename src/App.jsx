@@ -121,11 +121,11 @@ function App() {
               <Route path="/blood-camps" element={<BloodCampsPage />} />
               <Route path="/style-guide" element={<StyleGuide />} />
 
-              {/* Organizer Dashboard - any authenticated user with camps */}
+              {/* Organizer Dashboard - organizer and admin */}
               <Route
                 path="/dashboard/organizer"
                 element={
-                  <ProtectedRoute>
+                  <ProtectedRoute role={['organizer', 'super_admin']}>
                     <OrganizerDashboardPage />
                   </ProtectedRoute>
                 }
