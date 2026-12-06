@@ -743,10 +743,10 @@ export const BloodBankDirectoryPage = () => {
                                 <span className="text-xs font-medium text-[var(--text-secondary)] bg-[var(--bg-surface-secondary)] border border-[var(--border-subtle)] rounded-md px-2 py-0.5">
                                   {catLabel}
                                 </span>
-                                 {bank.phone && bank.phone !== '-' && (
+                                {bank.phone && bank.phone !== '-' && (
                                   <a
                                     href={`tel:${bank.phone}`}
-                                    className="text-xs font-mono tabular-nums text-[var(--color-primary)] font-medium hover:underline"
+                                    className="inline-flex items-center min-h-[32px] px-2 py-1 rounded-md text-xs font-mono tabular-nums text-[var(--color-primary)] font-medium hover:underline"
                                   >
                                     {bank.phone}
                                   </a>
@@ -801,7 +801,7 @@ export const BloodBankDirectoryPage = () => {
                               <button
                                 type="button"
                                 onClick={() => setActiveModal(bank)}
-                                className="inline-flex items-center gap-1.5 bg-[var(--bg-surface-secondary)] border border-[var(--border-subtle)] hover:border-[var(--color-primary)] rounded-lg text-[var(--text-primary)] px-3 py-1.5 text-xs font-medium cursor-pointer whitespace-nowrap transition-colors duration-150"
+                                className="inline-flex items-center gap-1.5 min-h-[40px] bg-[var(--bg-surface-secondary)] border border-[var(--border-subtle)] hover:border-[var(--color-primary)] rounded-lg text-[var(--text-primary)] px-3.5 py-2 text-xs font-medium cursor-pointer whitespace-nowrap transition-colors duration-150"
                               >
                                 <span>View units</span>
                                 <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">

@@ -244,7 +244,7 @@ export const HeroMetricsCarousel = ({
                 key={i}
                 type="button"
                 onClick={() => { goToSlide(i); pause(); }}
-                className="py-2.5 px-1 flex items-center justify-center cursor-pointer focus:outline-none focus-visible:ring-1 focus-visible:ring-[var(--color-primary)] rounded"
+                className="min-h-[36px] min-w-[36px] px-1.5 flex items-center justify-center cursor-pointer focus:outline-none focus-visible:ring-1 focus-visible:ring-[var(--color-primary)] rounded"
                 aria-label={`Go to slide ${i + 1}`}
                 aria-selected={currentSlide === i}
                 role="tab"
@@ -263,7 +263,7 @@ export const HeroMetricsCarousel = ({
             <button
               type="button"
               onClick={() => { prevSlide(); pause(); }}
-              className="w-8 h-8 flex items-center justify-center rounded-md text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-secondary)] transition-colors cursor-pointer focus:outline-none focus-visible:ring-1 focus-visible:ring-[var(--color-primary)]"
+              className="w-10 h-10 flex items-center justify-center rounded-md text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-secondary)] transition-colors cursor-pointer focus:outline-none focus-visible:ring-1 focus-visible:ring-[var(--color-primary)]"
               aria-label="Previous slide"
             >
               <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -273,7 +273,7 @@ export const HeroMetricsCarousel = ({
             <button
               type="button"
               onClick={() => { nextSlide(); pause(); }}
-              className="w-8 h-8 flex items-center justify-center rounded-md text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-secondary)] transition-colors cursor-pointer focus:outline-none focus-visible:ring-1 focus-visible:ring-[var(--color-primary)]"
+              className="w-10 h-10 flex items-center justify-center rounded-md text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-secondary)] transition-colors cursor-pointer focus:outline-none focus-visible:ring-1 focus-visible:ring-[var(--color-primary)]"
               aria-label="Next slide"
             >
               <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
