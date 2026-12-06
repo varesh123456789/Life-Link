@@ -674,7 +674,7 @@ export const NetworkSection = ({ stats }) => {
 
               {/* SVG Map Canvas */}
               <div
-                className="relative flex-1 min-h-[380px] sm:min-h-[440px] lg:min-h-0 flex items-center justify-center p-2 sm:p-4 touch-none cursor-grab active:cursor-grabbing overflow-hidden"
+                className="relative flex-1 h-[270px] sm:h-[360px] lg:h-auto lg:min-h-0 flex items-center justify-center p-2 sm:p-4 touch-pan-y lg:touch-none cursor-grab active:cursor-grabbing overflow-hidden"
                 style={{ backgroundColor: 'var(--map-canvas-bg)' }}
                 onTouchStart={handleTouchStart}
                 onTouchMove={handleTouchMove}
@@ -697,7 +697,7 @@ export const NetworkSection = ({ stats }) => {
                   <svg
                     ref={svgMapRef}
                     viewBox={targetViewBox}
-                    className="w-full h-full max-h-[640px] will-change-transform"
+                    className="w-full h-full max-h-[250px] sm:max-h-[340px] lg:max-h-[640px] will-change-transform"
                     preserveAspectRatio="xMidYMid meet"
                     style={{ display: 'block' }}
                   >
@@ -958,8 +958,7 @@ export const NetworkSection = ({ stats }) => {
               {/* Scrollable Results List */}
               <div
                 ref={directoryListRef}
-                className="flex-1 overflow-y-auto custom-scrollbar px-4 sm:px-5 py-2"
-                style={{ maxHeight: '520px', minHeight: '360px' }}
+                className="flex-1 overflow-y-auto custom-scrollbar px-4 sm:px-5 py-2 min-h-[280px] max-h-[420px] lg:min-h-[360px] lg:max-h-[520px]"
               >
                 {paginatedBanks.length === 0 ? (
                   <div className="text-center py-16 text-[var(--text-muted)] text-sm">

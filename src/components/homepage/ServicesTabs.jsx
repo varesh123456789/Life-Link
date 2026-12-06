@@ -179,47 +179,58 @@ export const ServicesTabs = () => {
           </div>
         </header>
 
-        <div className="flex flex-col lg:flex-row gap-12 lg:gap-20 items-start">
-          <nav
-            role="tablist"
-            aria-label="Service systems"
-            className="flex lg:flex-col gap-2 w-full lg:w-[320px] shrink-0 overflow-x-auto lg:overflow-visible pb-4 lg:pb-0 scrollbar-hide"
-          >
-            {tabs.map((tab) => {
-              const isActive = activeTab === tab.id;
-              return (
-                <button
-                  key={tab.id}
-                  id={`tab-${tab.id}`}
-                  role="tab"
-                  aria-selected={isActive}
-                  aria-controls={`panel-${tab.id}`}
-                  tabIndex={isActive ? 0 : -1}
-                  onClick={() => handleTabChange(tab.id)}
-                  onKeyDown={handleKeyDown}
-                  className={`group flex items-center justify-between text-left w-full p-4 rounded-xl border transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] focus-visible:ring-offset-2 shrink-0 cursor-pointer ${
-                    isActive
-                      ? 'bg-[var(--bg-surface)] border-[var(--border-subtle)]'
-                      : 'border-transparent bg-transparent hover:bg-[var(--bg-surface-secondary)]/50 text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
-                  }`}
-                >
-                  <div className="flex items-center gap-4">
-                    <span className={`flex items-center justify-center w-10 h-10 rounded-lg transition-colors duration-200 ${isActive ? 'bg-[var(--color-primary)] text-[var(--text-inverse)]' : 'bg-[var(--bg-surface-secondary)] text-[var(--text-muted)] group-hover:text-[var(--text-primary)]'}`}>
-                      {tab.icon}
-                    </span>
-                    <div className="flex flex-col">
-                      <span className={`text-base font-semibold tracking-tight leading-snug ${isActive ? 'text-[var(--text-primary)]' : 'text-[var(--text-secondary)] group-hover:text-[var(--text-primary)]'}`}>
-                        {tab.label}
+        <div className="flex flex-col lg:flex-row gap-8 lg:gap-20 items-start">
+          <div className="w-full lg:w-[320px] shrink-0">
+            <p className="flex lg:hidden items-center justify-between text-xs font-medium text-[var(--text-muted)] mb-2 px-1">
+              <span>All services</span>
+              <span className="inline-flex items-center gap-1 text-[var(--color-primary)]">
+                <span>Swipe right for Request, Donate, Camps &amp; Register</span>
+                <svg className="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M5 12h14m-7-7 7 7-7 7" />
+                </svg>
+              </span>
+            </p>
+            <nav
+              role="tablist"
+              aria-label="Service systems"
+              className="flex lg:flex-col gap-2 w-full overflow-x-auto lg:overflow-visible snap-x snap-mandatory lg:snap-none pb-3 lg:pb-0 scrollbar-hide"
+            >
+              {tabs.map((tab) => {
+                const isActive = activeTab === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    id={`tab-${tab.id}`}
+                    role="tab"
+                    aria-selected={isActive}
+                    aria-controls={`panel-${tab.id}`}
+                    tabIndex={isActive ? 0 : -1}
+                    onClick={() => handleTabChange(tab.id)}
+                    onKeyDown={handleKeyDown}
+                    className={`group flex items-center justify-between text-left w-auto min-w-[205px] lg:w-full p-4 rounded-xl border transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] focus-visible:ring-offset-2 shrink-0 snap-start cursor-pointer ${
+                      isActive
+                        ? 'bg-[var(--bg-surface)] border-[var(--border-subtle)]'
+                        : 'border-transparent bg-transparent hover:bg-[var(--bg-surface-secondary)]/50 text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                    }`}
+                  >
+                    <div className="flex items-center gap-4">
+                      <span className={`flex items-center justify-center w-10 h-10 rounded-lg transition-colors duration-200 ${isActive ? 'bg-[var(--color-primary)] text-[var(--text-inverse)]' : 'bg-[var(--bg-surface-secondary)] text-[var(--text-muted)] group-hover:text-[var(--text-primary)]'}`}>
+                        {tab.icon}
                       </span>
-                      <span className="text-sm font-light text-[var(--text-muted)] leading-tight">
-                        {tab.sub}
-                      </span>
+                      <div className="flex flex-col">
+                        <span className={`text-base font-semibold tracking-tight leading-snug ${isActive ? 'text-[var(--text-primary)]' : 'text-[var(--text-secondary)] group-hover:text-[var(--text-primary)]'}`}>
+                          {tab.label}
+                        </span>
+                        <span className="text-sm font-light text-[var(--text-muted)] leading-tight">
+                          {tab.sub}
+                        </span>
+                      </div>
                     </div>
-                  </div>
-                </button>
-              );
-            })}
-          </nav>
+                  </button>
+                );
+              })}
+            </nav>
+          </div>
 
           <div
             role="tabpanel"

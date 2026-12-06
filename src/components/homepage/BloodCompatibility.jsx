@@ -109,6 +109,7 @@ export const BloodCompatibility = () => {
   const svgRef = useRef(null);
   const donorPortRefs = useRef({});
   const recipientPortRefs = useRef({});
+  const touchSlideRef = useRef({ active: false, moved: false, startX: 0, startY: 0, role: null, type: null });
 
   // Dynamic SVG stage coordinates state
   const [portCoords, setPortCoords] = useState({ donors: {}, recipients: {}, width: 0, height: 0 });
@@ -209,6 +210,68 @@ export const BloodCompatibility = () => {
     setHoverRecipient(null);
   };
 
+  const applyTouchHover = useCallback((role, type) => {
+    if (role === 'donor') {
+      setHoverDonor(type);
+      setHoverRecipient(null);
+    } else if (role === 'recipient') {
+      setHoverRecipient(type);
+      setHoverDonor(null);
+    }
+  }, []);
+
+  const handleRailTouchStart = useCallback((role, type, e) => {
+    const touch = e.touches?.[0];
+    if (!touch) return;
+    touchSlideRef.current = {
+      active: true,
+      moved: false,
+      startX: touch.clientX,
+      startY: touch.clientY,
+      role,
+      type,
+    };
+    applyTouchHover(role, type);
+  }, [applyTouchHover]);
+
+  const handleRailTouchMove = useCallback((e) => {
+    const state = touchSlideRef.current;
+    if (!state.active) return;
+    const touch = e.touches?.[0];
+    if (!touch) return;
+
+    const dx = Math.abs(touch.clientX - state.startX);
+    const dy = Math.abs(touch.clientY - state.startY);
+    if (dx > 8 || dy > 8) {
+      state.moved = true;
+    }
+
+    const hit = document.elementFromPoint(touch.clientX, touch.clientY)?.closest('[data-compat-role]');
+    if (hit) {
+      const hitRole = hit.getAttribute('data-compat-role');
+      const hitType = hit.getAttribute('data-compat-type');
+      if (hitRole && hitType) {
+        if (hitType !== state.type || hitRole !== state.role) {
+          state.moved = true;
+        }
+        applyTouchHover(hitRole, hitType);
+        return;
+      }
+    }
+    setHoverDonor(null);
+    setHoverRecipient(null);
+  }, [applyTouchHover]);
+
+  const handleRailTouchEnd = useCallback(() => {
+    setHoverDonor(null);
+    setHoverRecipient(null);
+    // Reset moved flag after the current tick so tap's synthetic click still executes unless user slid across nodes
+    setTimeout(() => {
+      touchSlideRef.current.active = false;
+      touchSlideRef.current.moved = false;
+    }, 0);
+  }, []);
+
   useEffect(() => {
     const handleKeyDown = (e) => {
       if (e.key === 'Escape' && (pinnedDonor || pinnedRecipient)) {
@@ -292,41 +355,57 @@ export const BloodCompatibility = () => {
           {/* Main Stage: Columns + SVG Ribbon Canvas */}
           <div className="px-3 sm:px-7 pt-5 sm:pt-6 pb-6 sm:pb-7">
             {/* Column Telemetry Headers */}
-            <div className="flex items-center justify-between mb-3 px-1">
-              <div className="w-[100px] sm:w-[190px] md:w-[220px] flex items-center justify-between">
-                <span className="inline-flex items-center gap-1.5 font-mono text-[10.5px] font-bold uppercase tracking-[0.14em] text-rose-600 dark:text-rose-400">
-                  <span className="w-1.5 h-1.5 rounded-full bg-rose-600 dark:bg-rose-400" />
-                  <span className="hidden sm:inline">DONOR · GIVES</span>
-                  <span className="sm:hidden">DONOR</span>
-                </span>
-                <span className="hidden sm:inline font-mono text-[10px] tracking-[0.06em] text-[var(--text-muted)]">
-                  MATCHES
-                </span>
-              </div>
-
-              <div className="flex-1 text-center px-2">
-                <span className="font-mono text-[9.5px] sm:text-[10px] uppercase tracking-[0.14em] text-[var(--text-muted)] truncate block">
+            <div className="mb-3 px-1">
+              <div className="sm:hidden text-center mb-2">
+                <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-[var(--text-muted)] block">
                   {view.kind === 'pair'
                     ? view.isLockedPair
-                      ? 'DIRECT CROSS-MATCH LOCKED · CLICK NODE OR ESC TO RESET'
-                      : 'LIVE CROSS-MATCH PREVIEW · CLICK TO LOCK PAIR'
+                      ? 'CROSS-MATCH LOCKED · TAP TO RESET'
+                      : 'LIVE CROSS-MATCH · RELEASE OR TAP TO LOCK'
                     : pinnedDonor
-                    ? `DONOR ${DISPLAY_LABEL[pinnedDonor]} PINNED · CLICK ANY RECIPIENT TO TEST`
+                    ? `DONOR ${DISPLAY_LABEL[pinnedDonor]} PINNED · SLIDE OR TAP RECIPIENT`
                     : pinnedRecipient
-                    ? `RECIPIENT ${DISPLAY_LABEL[pinnedRecipient]} PINNED · CLICK ANY DONOR TO TEST`
-                    : 'HOVER TO TRACE · CLICK BOTH SIDES TO CROSS-MATCH'}
+                    ? `RECIPIENT ${DISPLAY_LABEL[pinnedRecipient]} PINNED · SLIDE OR TAP DONOR`
+                    : 'SLIDE FINGER OR TAP NODE TO TRACE'}
                 </span>
               </div>
 
-              <div className="w-[100px] sm:w-[190px] md:w-[220px] flex items-center justify-between">
-                <span className="hidden sm:inline font-mono text-[10px] tracking-[0.06em] text-[var(--text-muted)]">
-                  MATCHES
-                </span>
-                <span className="inline-flex items-center gap-1.5 font-mono text-[10.5px] font-bold uppercase tracking-[0.14em] text-blue-600 dark:text-sky-400 ml-auto sm:ml-0">
-                  <span className="hidden sm:inline">RECIPIENT · RECEIVES</span>
-                  <span className="sm:hidden">RECIPIENT</span>
-                  <span className="w-1.5 h-1.5 rounded-full bg-blue-600 dark:bg-sky-400" />
-                </span>
+              <div className="flex items-center justify-between">
+                <div className="w-[100px] sm:w-[190px] md:w-[220px] flex items-center justify-between">
+                  <span className="inline-flex items-center gap-1.5 font-mono text-[10.5px] font-bold uppercase tracking-[0.14em] text-rose-600 dark:text-rose-400">
+                    <span className="w-1.5 h-1.5 rounded-full bg-rose-600 dark:bg-rose-400" />
+                    <span className="hidden sm:inline">DONOR · GIVES</span>
+                    <span className="sm:hidden">DONOR</span>
+                  </span>
+                  <span className="hidden sm:inline font-mono text-[10px] tracking-[0.06em] text-[var(--text-muted)]">
+                    MATCHES
+                  </span>
+                </div>
+
+                <div className="hidden sm:block flex-1 text-center px-2">
+                  <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--text-muted)] truncate block">
+                    {view.kind === 'pair'
+                      ? view.isLockedPair
+                        ? 'DIRECT CROSS-MATCH LOCKED · CLICK NODE OR ESC TO RESET'
+                        : 'LIVE CROSS-MATCH PREVIEW · CLICK TO LOCK PAIR'
+                      : pinnedDonor
+                      ? `DONOR ${DISPLAY_LABEL[pinnedDonor]} PINNED · CLICK ANY RECIPIENT TO TEST`
+                      : pinnedRecipient
+                      ? `RECIPIENT ${DISPLAY_LABEL[pinnedRecipient]} PINNED · CLICK ANY DONOR TO TEST`
+                      : 'HOVER TO TRACE · CLICK BOTH SIDES TO CROSS-MATCH'}
+                  </span>
+                </div>
+
+                <div className="w-[100px] sm:w-[190px] md:w-[220px] flex items-center justify-between">
+                  <span className="hidden sm:inline font-mono text-[10px] tracking-[0.06em] text-[var(--text-muted)]">
+                    MATCHES
+                  </span>
+                  <span className="inline-flex items-center gap-1.5 font-mono text-[10.5px] font-bold uppercase tracking-[0.14em] text-blue-600 dark:text-sky-400 ml-auto sm:ml-0">
+                    <span className="hidden sm:inline">RECIPIENT · RECEIVES</span>
+                    <span className="sm:hidden">RECIPIENT</span>
+                    <span className="w-1.5 h-1.5 rounded-full bg-blue-600 dark:bg-sky-400" />
+                  </span>
+                </div>
               </div>
             </div>
 
@@ -343,7 +422,10 @@ export const BloodCompatibility = () => {
               <div
                 role="group"
                 aria-label="Donor Blood Groups"
-                className="relative z-10 w-[100px] sm:w-[190px] md:w-[220px] flex flex-col gap-2"
+                onTouchMove={handleRailTouchMove}
+                onTouchEnd={handleRailTouchEnd}
+                onTouchCancel={handleRailTouchEnd}
+                className="relative z-10 w-[100px] sm:w-[190px] md:w-[220px] flex flex-col gap-2 [@media(hover:none)]:touch-none"
               >
                 {BLOOD_ORDER.map((type) => {
                   const outList = RBC_DONATES_TO[type];
@@ -375,12 +457,20 @@ export const BloodCompatibility = () => {
                     <button
                       key={type}
                       type="button"
-                      onClick={() => setPinnedDonor((prev) => (prev === type ? null : type))}
-                      onMouseEnter={() => {
+                      data-compat-role="donor"
+                      data-compat-type={type}
+                      onClick={() => {
+                        if (touchSlideRef.current.moved) return;
+                        setPinnedDonor((prev) => (prev === type ? null : type));
+                      }}
+                      onTouchStart={(e) => handleRailTouchStart('donor', type, e)}
+                      onPointerEnter={(e) => {
+                        if (e.pointerType !== 'mouse') return;
                         setHoverDonor(type);
                         setHoverRecipient(null);
                       }}
-                      onMouseLeave={() => {
+                      onPointerLeave={(e) => {
+                        if (e.pointerType !== 'mouse') return;
                         if (hoverDonor === type) setHoverDonor(null);
                       }}
                       className={`group relative w-full min-h-[44px] h-[44px] sm:h-[46px] px-2 sm:px-3 rounded-xl flex items-center justify-between gap-1 cursor-pointer text-left border transition-all duration-200 ${
@@ -575,7 +665,10 @@ export const BloodCompatibility = () => {
               <div
                 role="group"
                 aria-label="Recipient Blood Groups"
-                className="relative z-10 w-[100px] sm:w-[190px] md:w-[220px] flex flex-col gap-2"
+                onTouchMove={handleRailTouchMove}
+                onTouchEnd={handleRailTouchEnd}
+                onTouchCancel={handleRailTouchEnd}
+                className="relative z-10 w-[100px] sm:w-[190px] md:w-[220px] flex flex-col gap-2 [@media(hover:none)]:touch-none"
               >
                 {BLOOD_ORDER.map((type) => {
                   const inList = RBC_RECEIVES_FROM[type];
@@ -607,12 +700,20 @@ export const BloodCompatibility = () => {
                     <button
                       key={type}
                       type="button"
-                      onClick={() => setPinnedRecipient((prev) => (prev === type ? null : type))}
-                      onMouseEnter={() => {
+                      data-compat-role="recipient"
+                      data-compat-type={type}
+                      onClick={() => {
+                        if (touchSlideRef.current.moved) return;
+                        setPinnedRecipient((prev) => (prev === type ? null : type));
+                      }}
+                      onTouchStart={(e) => handleRailTouchStart('recipient', type, e)}
+                      onPointerEnter={(e) => {
+                        if (e.pointerType !== 'mouse') return;
                         setHoverRecipient(type);
                         setHoverDonor(null);
                       }}
-                      onMouseLeave={() => {
+                      onPointerLeave={(e) => {
+                        if (e.pointerType !== 'mouse') return;
                         if (hoverRecipient === type) setHoverRecipient(null);
                       }}
                       className={`group relative w-full min-h-[44px] h-[44px] sm:h-[46px] px-2 sm:px-3 rounded-xl flex items-center justify-between gap-1 cursor-pointer text-right border transition-all duration-200 ${
