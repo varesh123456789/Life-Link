@@ -2,7 +2,7 @@
 
 > **LifeLink** is a web and mobile-ready (PWA) platform that helps patients, hospitals, blood donors, and camp organizers coordinate blood availability across India. It combines a verified directory of **6,552 blood banks**, **360,273+ daily-synced blood stock records**, real-time donor matching, blood donation camps, public pledge certificates, and **Karishma** (an AI coordination assistant).
 
-**Live App:** [life-link-varesh123456789.vercel.app](https://life-link-varesh123456789.vercel.app)  
+**Live App:** [life-link-blood.vercel.app](https://life-link-blood.vercel.app)  
 **Tech Stack:** React 18 · Vite · Tailwind CSS · Supabase (PostgreSQL + Auth + RLS + Edge Functions) · Python ETL · GitHub Actions
 
 ---
