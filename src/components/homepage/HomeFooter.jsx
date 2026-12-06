@@ -34,6 +34,7 @@ const DEVELOPER_LINKS = [
     name: 'Gmail',
     label: 'Email via Gmail',
     href: 'https://mail.google.com/mail/?view=cm&fs=1&to=vareshdongre45@gmail.com',
+    mobileHref: 'mailto:vareshdongre45@gmail.com?subject=LifeLink%20Support',
     isExternal: true,
     icon: (
       <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true">
@@ -46,6 +47,9 @@ const DEVELOPER_LINKS = [
 export const HomeFooter = () => {
   const { isLoggedIn, handleDashboard, handleSignOut } = useHomeNav();
   const { isInstallable, installApp } = usePwaInstall();
+  const isMobileDevice =
+    typeof navigator !== 'undefined' &&
+    /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
 
   const scrollToAnchor = (e, id) => {
     e.preventDefault();
@@ -217,7 +221,7 @@ export const HomeFooter = () => {
                 <button
                   type="button"
                   onClick={installApp}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-white bg-[var(--color-primary)] hover:bg-[#B91C1C] transition-colors cursor-pointer focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]/40"
+                  className="inline-flex items-center gap-1.5 min-h-[38px] px-3.5 py-2 rounded-lg text-xs font-medium text-white bg-[var(--color-primary)] hover:bg-[#B91C1C] transition-colors cursor-pointer focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]/40"
                 >
                   <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
                     <path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2" strokeLinecap="round" strokeLinejoin="round" />
@@ -225,32 +229,37 @@ export const HomeFooter = () => {
                   <span>Install LifeLink</span>
                 </button>
               )}
-              {SHOW_DEVELOPER_SECTION && DEVELOPER_LINKS.map((link) => (
-                <a
-                  key={link.name}
-                  href={link.href}
-                  {...(link.isExternal ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-                  aria-label={link.label}
-                  className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium text-[var(--text-secondary)] bg-[var(--bg-surface)] hover:text-[var(--text-primary)] border border-[var(--border-subtle)] hover:border-[var(--color-primary)] transition-colors duration-200 group focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]/40"
-                >
-                  <span className="w-4 h-4 flex items-center justify-center text-[var(--text-muted)] group-hover:text-[var(--color-primary)] transition-colors">
-                    {link.icon}
-                  </span>
-                  <span>{link.name}</span>
-                  {link.isExternal && (
-                    <svg
-                      className="w-3 h-3 text-[var(--text-muted)] opacity-60 group-hover:opacity-100 group-hover:text-[var(--color-primary)] transition-colors"
-                      viewBox="0 0 12 12"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="1.5"
-                      aria-hidden="true"
-                    >
-                      <path d="M3.5 8.5L8.5 3.5M8.5 3.5H4.5M8.5 3.5V7.5" strokeLinecap="round" strokeLinejoin="round" />
-                    </svg>
-                  )}
-                </a>
-              ))}
+              {SHOW_DEVELOPER_SECTION && DEVELOPER_LINKS.map((link) => {
+                const useMobileHref = isMobileDevice && Boolean(link.mobileHref);
+                const resolvedHref = useMobileHref ? link.mobileHref : link.href;
+                const openInNewTab = link.isExternal && !useMobileHref;
+                return (
+                  <a
+                    key={link.name}
+                    href={resolvedHref}
+                    {...(openInNewTab ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+                    aria-label={link.label}
+                    className="inline-flex items-center gap-2 min-h-[38px] px-3.5 py-2 rounded-lg text-xs font-medium text-[var(--text-secondary)] bg-[var(--bg-surface)] hover:text-[var(--text-primary)] border border-[var(--border-subtle)] hover:border-[var(--color-primary)] transition-colors duration-200 group focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]/40"
+                  >
+                    <span className="w-4 h-4 flex items-center justify-center text-[var(--text-muted)] group-hover:text-[var(--color-primary)] transition-colors">
+                      {link.icon}
+                    </span>
+                    <span>{link.name}</span>
+                    {openInNewTab && (
+                      <svg
+                        className="w-3 h-3 text-[var(--text-muted)] opacity-60 group-hover:opacity-100 group-hover:text-[var(--color-primary)] transition-colors"
+                        viewBox="0 0 12 12"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="1.5"
+                        aria-hidden="true"
+                      >
+                        <path d="M3.5 8.5L8.5 3.5M8.5 3.5H4.5M8.5 3.5V7.5" strokeLinecap="round" strokeLinejoin="round" />
+                      </svg>
+                    )}
+                  </a>
+                );
+              })}
             </div>
           </div>
         )}
