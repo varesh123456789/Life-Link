@@ -1,10 +1,12 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { LiquidGlassLifeLinkReveal } from "./liquid-glass-logo-reveal";
 import { useTheme } from "../../context/ThemeContext";
 
 export function LifeLinkLoadingScreen({ onFinished, minDisplayTimeMs = 3300 }) {
   const [fadingOut, setFadingOut] = useState(false);
   const [revealed, setRevealed] = useState(false);
+  const onFinishedRef = useRef(onFinished);
+  onFinishedRef.current = onFinished;
   const { theme } = useTheme();
   const isLight = theme === "light";
 
@@ -21,11 +23,11 @@ export function LifeLinkLoadingScreen({ onFinished, minDisplayTimeMs = 3300 }) {
     if (!revealed) return;
     setFadingOut(true);
     const fadeTimer = setTimeout(() => {
-      onFinished?.();
+      onFinishedRef.current?.();
     }, 600); // 600ms smooth CSS transition
 
     return () => clearTimeout(fadeTimer);
-  }, [revealed, onFinished]);
+  }, [revealed]);
 
   return (
     <div
@@ -35,7 +37,7 @@ export function LifeLinkLoadingScreen({ onFinished, minDisplayTimeMs = 3300 }) {
         fadingOut ? "opacity-0 pointer-events-none" : "opacity-100"
       }`}
     >
-      <div className="relative w-full max-w-[400px] h-[400px] flex items-center justify-center">
+      <div className="relative w-full max-w-[400px] h-[400px] flex items-center justify-center pointer-events-none">
         <LiquidGlassLifeLinkReveal
           className="w-full h-full"
           look={isLight ? "light" : "dark"}

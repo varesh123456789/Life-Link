@@ -768,6 +768,7 @@ export function GlassIconReveal({
   label = "Logo",
   className,
   style,
+  replayOnClick = false,
   onClick,
   onComplete,
   ...props
@@ -828,10 +829,12 @@ export function GlassIconReveal({
       ref={wrapRef}
       role="img"
       aria-label={label}
-      className={cn("relative isolate cursor-pointer overflow-hidden select-none", className)}
+      className={cn("relative isolate overflow-hidden select-none", replayOnClick && "cursor-pointer", className)}
       style={{ backgroundColor: settings.background, ...style }}
       onClick={(e) => {
-        engineRef.current?.replay();
+        if (replayOnClick) {
+          engineRef.current?.replay();
+        }
         onClick?.(e);
       }}
       {...props}
