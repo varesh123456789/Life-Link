@@ -27,7 +27,7 @@ export const Hero = ({ stats, bloodBankTotal = 6500, loading = false }) => {
   return (
     <section
       id="hero"
-      className="relative min-h-[88vh] pt-28 pb-16 lg:pt-32 lg:pb-20 flex flex-col justify-center overflow-hidden"
+      className="relative min-h-[82vh] pt-20 pb-12 sm:pt-28 sm:pb-16 lg:pt-32 lg:pb-20 flex flex-col justify-center overflow-hidden"
     >
       <div className="max-w-content-fluid mx-auto w-full">
         <div className="grid lg:grid-cols-12 gap-12 lg:gap-8 items-center">

@@ -74,13 +74,13 @@ export const PrivacyNotice = () => {
             <div className="flex items-center gap-2 w-full sm:w-auto">
               <button
                 onClick={handleDecline}
-                className="flex-1 sm:flex-none px-4 py-2 text-sm font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors focus:outline-none focus:ring-2 focus:ring-[var(--border-medium)] rounded-lg"
+                className="flex-1 sm:flex-none min-h-[44px] px-4 py-2 text-sm font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors focus:outline-none focus:ring-2 focus:ring-[var(--border-medium)] rounded-lg"
               >
                 Decline
               </button>
               <button
                 onClick={handleAccept}
-                className="flex-1 sm:flex-none px-4 py-2 text-sm font-semibold bg-[var(--color-primary)] text-[var(--text-inverse)] rounded-md hover:bg-[var(--color-primary-hover)] transition-colors focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)] focus:ring-offset-2"
+                className="flex-1 sm:flex-none min-h-[44px] px-4 py-2 text-sm font-semibold bg-[var(--color-primary)] text-[var(--text-inverse)] rounded-md hover:bg-[var(--color-primary-hover)] transition-colors focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)] focus:ring-offset-2"
               >
                 Accept
               </button>

@@ -206,7 +206,7 @@ export const PledgePage = () => {
     <div className="min-h-screen flex flex-col justify-between bg-[var(--bg-canvas)] text-[var(--text-primary)]">
       <HomeNav />
 
-      <main className="flex-1 w-full max-w-content-fluid mx-auto px-[var(--layout-gutter)] py-12 sm:py-20">
+      <main className="flex-1 w-full max-w-content-fluid mx-auto px-[var(--layout-gutter)] pt-24 pb-12 sm:pt-28 sm:pb-20">
         <div className="max-w-3xl mx-auto">
           {/* Header */}
           <div className="mb-10 space-y-3">
@@ -224,7 +224,7 @@ export const PledgePage = () => {
             </h1>
 
             <p className="text-base sm:text-lg text-[var(--text-secondary)] leading-relaxed max-w-2xl">
-              Your decision today could become someone else's second chance. Take the pledge in 3 steps.
+              Your decision today could become someone else's second chance. Take the pledge in 4 quick steps.
             </p>
           </div>
 

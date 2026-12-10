@@ -62,7 +62,7 @@ export const HomeFooter = () => {
   };
 
   return (
-    <footer className="relative bg-[var(--bg-surface-sunken)] text-[var(--text-secondary)] border-t border-[var(--border-subtle)] pt-16 pb-12">
+    <footer className="relative bg-[var(--bg-surface-sunken)] text-[var(--text-secondary)] border-t border-[var(--border-subtle)] pt-16 pb-36 sm:pb-16">
       <div className="max-w-content-fluid mx-auto">
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-10 pb-12 border-b border-[var(--border-subtle)]">
@@ -166,14 +166,14 @@ export const HomeFooter = () => {
                   <button
                     type="button"
                     onClick={handleDashboard}
-                    className="w-full py-2 px-3 text-center text-xs font-semibold rounded-md bg-[var(--color-primary)] text-[var(--text-inverse)] hover:bg-[var(--color-primary-hover)] transition-colors cursor-pointer"
+                    className="w-full min-h-[44px] py-2 px-3 inline-flex items-center justify-center text-xs font-semibold rounded-md bg-[var(--color-primary)] text-[var(--text-inverse)] hover:bg-[var(--color-primary-hover)] transition-colors cursor-pointer"
                   >
                     My Dashboard
                   </button>
                   <button
                     type="button"
                     onClick={handleSignOut}
-                    className="w-full py-2 px-3 text-center text-xs font-semibold rounded-md bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] border border-[var(--border-subtle)] transition-colors cursor-pointer"
+                    className="w-full min-h-[44px] py-2 px-3 inline-flex items-center justify-center text-xs font-semibold rounded-md bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] border border-[var(--border-subtle)] transition-colors cursor-pointer"
                   >
                     Logout
                   </button>
@@ -182,13 +182,13 @@ export const HomeFooter = () => {
                 <>
                   <Link
                     to="/register"
-                    className="w-full py-2 px-3 text-center text-xs font-semibold rounded-md bg-[var(--color-primary)] text-[var(--text-inverse)] hover:bg-[var(--color-primary-hover)] transition-colors"
+                    className="w-full min-h-[44px] py-2 px-3 inline-flex items-center justify-center text-xs font-semibold rounded-md bg-[var(--color-primary)] text-[var(--text-inverse)] hover:bg-[var(--color-primary-hover)] transition-colors"
                   >
                     Register Now
                   </Link>
                   <Link
                     to="/login"
-                    className="w-full py-2 px-3 text-center text-xs font-semibold rounded-md bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] border border-[var(--border-subtle)] transition-colors"
+                    className="w-full min-h-[44px] py-2 px-3 inline-flex items-center justify-center text-xs font-semibold rounded-md bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] border border-[var(--border-subtle)] transition-colors"
                   >
                     Member Login
                   </Link>
@@ -221,7 +221,7 @@ export const HomeFooter = () => {
                 <button
                   type="button"
                   onClick={installApp}
-                  className="inline-flex items-center gap-1.5 min-h-[38px] px-3.5 py-2 rounded-lg text-xs font-medium text-white bg-[var(--color-primary)] hover:bg-[#B91C1C] transition-colors cursor-pointer focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]/40"
+                  className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-lg text-xs font-medium text-white bg-[var(--color-primary)] hover:bg-[#B91C1C] transition-colors cursor-pointer focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]/40"
                 >
                   <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
                     <path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2" strokeLinecap="round" strokeLinejoin="round" />
@@ -239,7 +239,7 @@ export const HomeFooter = () => {
                     href={resolvedHref}
                     {...(openInNewTab ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
                     aria-label={link.label}
-                    className="inline-flex items-center gap-2 min-h-[38px] px-3.5 py-2 rounded-lg text-xs font-medium text-[var(--text-secondary)] bg-[var(--bg-surface)] hover:text-[var(--text-primary)] border border-[var(--border-subtle)] hover:border-[var(--color-primary)] transition-colors duration-200 group focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]/40"
+                    className="inline-flex items-center gap-2 min-h-[44px] px-3.5 py-2 rounded-lg text-xs font-medium text-[var(--text-secondary)] bg-[var(--bg-surface)] hover:text-[var(--text-primary)] border border-[var(--border-subtle)] hover:border-[var(--color-primary)] transition-colors duration-200 group focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]/40"
                   >
                     <span className="w-4 h-4 flex items-center justify-center text-[var(--text-muted)] group-hover:text-[var(--color-primary)] transition-colors">
                       {link.icon}
@@ -270,11 +270,11 @@ export const HomeFooter = () => {
           <div className="flex flex-wrap items-center justify-center sm:justify-end gap-x-4 gap-y-1 text-[11px] text-[var(--text-muted)]">
             <span>Strictly voluntary &amp; non-commercial public health initiative.</span>
             <span className="hidden sm:inline text-[var(--border-subtle)]">·</span>
-            <Link to="/privacy" className="hover:text-[var(--text-primary)] transition-colors whitespace-nowrap">
+            <Link to="/privacy" className="inline-flex items-center min-h-[32px] px-1 hover:text-[var(--text-primary)] transition-colors whitespace-nowrap">
               Privacy Policy
             </Link>
             <span className="text-[var(--border-subtle)]">·</span>
-            <Link to="/terms" className="hover:text-[var(--text-primary)] transition-colors whitespace-nowrap">
+            <Link to="/terms" className="inline-flex items-center min-h-[32px] px-1 hover:text-[var(--text-primary)] transition-colors whitespace-nowrap">
               Terms &amp; Conditions
             </Link>
           </div>

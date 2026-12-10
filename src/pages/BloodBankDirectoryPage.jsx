@@ -586,16 +586,17 @@ export const BloodBankDirectoryPage = () => {
                 </svg>
                 <input
                   type="text"
+                  aria-label="Search blood bank by facility name, city, or PIN"
                   placeholder="Search facility, city, or PIN"
                   value={searchQuery}
                   onChange={e => { setSearchQuery(e.target.value); setCurrentPage(1); }}
-                  className="w-full h-10 pl-10 pr-9 bg-[var(--bg-surface-secondary)] border border-[var(--border-subtle)] rounded-lg text-sm text-[var(--text-primary)] placeholder-[var(--text-muted)] focus:ring-2 focus:ring-[var(--color-primary)]/20 focus:border-[var(--color-primary)] outline-none transition-colors duration-150"
+                  className="w-full h-11 min-h-[44px] pl-10 pr-10 bg-[var(--bg-surface-secondary)] border border-[var(--border-subtle)] rounded-lg text-sm text-[var(--text-primary)] placeholder-[var(--text-muted)] focus:ring-2 focus:ring-[var(--color-primary)]/20 focus:border-[var(--color-primary)] outline-none transition-colors duration-150"
                 />
                 {searchQuery && (
                   <button
                     type="button"
                     onClick={() => { setSearchQuery(''); setCurrentPage(1); }}
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 w-6 h-6 rounded-md flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"
+                    className="absolute right-1.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-md flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"
                     aria-label="Clear search"
                   >
                     <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -606,9 +607,10 @@ export const BloodBankDirectoryPage = () => {
               </div>
 
               <select
+                aria-label="Filter by state or union territory"
                 value={selectedState}
                 onChange={e => handleStateChange(e.target.value)}
-                className="w-full sm:w-56 h-10 px-3 bg-[var(--bg-surface-secondary)] border border-[var(--border-subtle)] rounded-lg text-xs font-medium text-[var(--text-primary)] focus:border-[var(--color-primary)] outline-none cursor-pointer"
+                className="w-full sm:w-56 h-11 min-h-[44px] px-3 bg-[var(--bg-surface-secondary)] border border-[var(--border-subtle)] rounded-lg text-xs font-medium text-[var(--text-primary)] focus:border-[var(--color-primary)] outline-none cursor-pointer shrink-0"
               >
                 <option value="">All states &amp; UTs</option>
                 {availableStates.map(s => <option key={s} value={s}>{s}</option>)}
@@ -618,10 +620,11 @@ export const BloodBankDirectoryPage = () => {
             {/* Row 2: City + Category + Reset */}
             <div className="flex flex-col sm:flex-row gap-2.5 items-stretch sm:items-center">
               <select
+                aria-label="Filter by city"
                 value={selectedCity}
                 disabled={!selectedState}
                 onChange={e => { setSelectedCity(e.target.value); setCurrentPage(1); }}
-                className="flex-1 h-10 px-3 bg-[var(--bg-surface-secondary)] border border-[var(--border-subtle)] rounded-lg text-xs font-medium text-[var(--text-primary)] focus:border-[var(--color-primary)] outline-none cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
+                className="w-full sm:w-auto sm:flex-1 h-11 min-h-[44px] px-3 bg-[var(--bg-surface-secondary)] border border-[var(--border-subtle)] rounded-lg text-xs font-medium text-[var(--text-primary)] focus:border-[var(--color-primary)] outline-none cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed shrink-0"
               >
                 <option value="">
                   {selectedState ? `All cities in ${selectedState}` : 'Select a state first'}
@@ -630,9 +633,10 @@ export const BloodBankDirectoryPage = () => {
               </select>
 
               <select
+                aria-label="Filter by facility type"
                 value={selectedCategory}
                 onChange={e => { setSelectedCategory(e.target.value); setCurrentPage(1); }}
-                className="w-full sm:w-56 h-10 px-3 bg-[var(--bg-surface-secondary)] border border-[var(--border-subtle)] rounded-lg text-xs font-medium text-[var(--text-primary)] focus:border-[var(--color-primary)] outline-none cursor-pointer"
+                className="w-full sm:w-56 h-11 min-h-[44px] px-3 bg-[var(--bg-surface-secondary)] border border-[var(--border-subtle)] rounded-lg text-xs font-medium text-[var(--text-primary)] focus:border-[var(--color-primary)] outline-none cursor-pointer shrink-0"
               >
                 <option value="All">All types</option>
                 <option value="Government">Government</option>
@@ -645,7 +649,7 @@ export const BloodBankDirectoryPage = () => {
                 <button
                   type="button"
                   onClick={reset}
-                  className="h-10 px-4 rounded-lg text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] border border-[var(--border-subtle)] hover:bg-[var(--bg-surface-secondary)] inline-flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer transition-colors duration-150 shrink-0"
+                  className="h-11 min-h-[44px] px-4 rounded-lg text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] border border-[var(--border-subtle)] hover:bg-[var(--bg-surface-secondary)] inline-flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer transition-colors duration-150 shrink-0"
                 >
                   <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                     <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />

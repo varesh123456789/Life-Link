@@ -117,29 +117,15 @@ export const HeroMetricsCarousel = ({
   );
 
   return (
-    /* Restrained single-border shell - clean surface and subtle hairline */
+    /* Restrained single-border shell - dual-theme surface and hairline */
     <div
-      className="relative w-full max-w-[420px] text-left overflow-hidden transition-all duration-300"
-      style={{
-        borderRadius: '20px',
-        background: 'rgba(255, 255, 255, 0.035)',
-        backdropFilter: 'blur(20px)',
-        WebkitBackdropFilter: 'blur(20px)',
-        border: '1px solid rgba(255, 255, 255, 0.10)',
-        boxShadow:
-          '0 20px 48px -12px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.14)',
-      }}
+      className="relative w-full max-w-[420px] text-left overflow-hidden rounded-[20px] bg-[var(--bg-surface)] border border-[var(--border-subtle)] shadow-[var(--card-shadow)] transition-colors duration-200"
     >
       <div>
         {/* Header bar - calm hierarchy */}
-        <div
-          className="flex items-center justify-between px-5 py-3.5"
-          style={{
-            borderBottom: '1px solid rgba(255, 255, 255, 0.08)',
-          }}
-        >
+        <div className="flex items-center justify-between px-5 py-3.5 border-b border-[var(--border-subtle)]">
           <span
-            className="text-sm font-semibold text-white/90 tracking-tight"
+            className="text-sm font-semibold text-[var(--text-primary)] tracking-tight"
             style={{ fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif" }}
           >
             Live network
@@ -230,13 +216,7 @@ export const HeroMetricsCarousel = ({
         </div>
 
         {/* Footer bar - integrated controls, subtle */}
-        <div
-          className="flex items-center justify-between px-5 py-2.5"
-          style={{
-            borderTop: '1px solid rgba(255, 255, 255, 0.08)',
-            background: 'linear-gradient(0deg, rgba(255, 255, 255, 0.03) 0%, transparent 100%)',
-          }}
-        >
+        <div className="flex items-center justify-between px-5 py-2.5 border-t border-[var(--border-subtle)] bg-[var(--bg-surface-secondary)]/50">
           {/* Indicators */}
           <div className="flex items-center gap-1.5" role="tablist" aria-label="Carousel slides">
             {[0, 1].map((i) => (
@@ -244,7 +224,7 @@ export const HeroMetricsCarousel = ({
                 key={i}
                 type="button"
                 onClick={() => { goToSlide(i); pause(); }}
-                className="min-h-[36px] min-w-[36px] px-1.5 flex items-center justify-center cursor-pointer focus:outline-none focus-visible:ring-1 focus-visible:ring-[var(--color-primary)] rounded"
+                className="min-h-[44px] min-w-[44px] px-1.5 flex items-center justify-center cursor-pointer focus:outline-none focus-visible:ring-1 focus-visible:ring-[var(--color-primary)] rounded"
                 aria-label={`Go to slide ${i + 1}`}
                 aria-selected={currentSlide === i}
                 role="tab"

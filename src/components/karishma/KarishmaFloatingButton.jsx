@@ -95,9 +95,9 @@ export const KarishmaFloatingButton = () => {
         aria-label="Open Karishma AI Assistant"
         title="Ask Karishma"
         style={hasCookieBanner && bannerOffsetPx ? { bottom: `${bannerOffsetPx}px` } : undefined}
-        className={`fixed right-6 md:right-8 flex items-center justify-center w-12 h-12 md:w-14 md:h-14 rounded-full bg-black text-[#F59E0B] border-2 border-[#D97706]/70 shadow-[0_4px_20px_rgba(217,119,6,0.25)] hover:border-[#F59E0B] hover:shadow-[0_6px_25px_rgba(245,158,11,0.4)] hover:bg-[#0A0A0A] transition-all duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F59E0B] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-canvas)] cursor-pointer group ${hasCookieBanner
-            ? 'z-[65] bottom-[225px] sm:bottom-[96px] md:bottom-[88px]'
-            : 'z-50 bottom-6 md:bottom-8'
+        className={`fixed right-5 md:right-8 items-center justify-center w-12 h-12 md:w-14 md:h-14 rounded-full bg-black text-[#F59E0B] border-2 border-[#D97706]/70 shadow-[0_4px_20px_rgba(217,119,6,0.25)] hover:border-[#F59E0B] hover:shadow-[0_6px_25px_rgba(245,158,11,0.4)] hover:bg-[#0A0A0A] transition-all duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F59E0B] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-canvas)] cursor-pointer group ${hasCookieBanner
+            ? 'hidden sm:flex z-[65] sm:bottom-[96px] md:bottom-[88px]'
+            : 'flex z-50 bottom-6 md:bottom-8'
           }`}
       >
         <BotMessageSquareIcon

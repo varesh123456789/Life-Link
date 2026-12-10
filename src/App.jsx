@@ -51,6 +51,8 @@ const KarishmaGlobalGate = () => {
 function App() {
   const [showLoadingScreen, setShowLoadingScreen] = useState(() => {
     if (typeof window === 'undefined') return false;
+    // Skip blocking splash completely for users who prefer reduced motion
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches) return false;
     // Show splash on every initial tab/page visit per session
     return !sessionStorage.getItem('lifelink_has_loaded');
   });

@@ -392,9 +392,9 @@ export const PledgeFormMultiStep = ({ onSuccess }) => {
           <label className="block text-xs font-semibold text-[var(--text-secondary)] mb-2">
             लिंग / Gender <span className="text-[var(--color-danger)]">*</span>
           </label>
-          <div className="flex gap-3">
+          <div className="flex flex-wrap gap-3">
             {['male', 'female', 'other'].map((option) => (
-              <label key={option} className="flex items-center gap-2 cursor-pointer">
+              <label key={option} className="inline-flex items-center gap-2 min-h-[40px] py-1.5 pr-2 cursor-pointer">
                 <input
                   type="radio"
                   value={option}
