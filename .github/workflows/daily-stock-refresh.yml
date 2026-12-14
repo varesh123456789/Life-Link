@@ -44,22 +44,19 @@ jobs:
 
     steps:
       - name: Checkout Repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set up Python 3.11
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: '3.11'
           cache: 'pip'
+          cache-dependency-path: 'requirements.txt'
 
       - name: Install Python Dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install playwright requests
-
-      - name: Install Playwright Chromium Browser
-        run: |
-          playwright install --with-deps chromium
+          pip install -r requirements.txt
 
       - name: Verify Required Secrets Are Present
         # Fail fast with a clear message before spending ~12 minutes scraping
@@ -117,10 +114,11 @@ jobs:
 
       - name: Upload Stock Refresh Artifacts & Reports
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: national-stock-refresh-artifacts-${{ github.run_id }}-${{ github.run_attempt }}
           path: |
             blood_stock_scraped.csv
             reports/
+          if-no-files-found: ignore
           retention-days: 30

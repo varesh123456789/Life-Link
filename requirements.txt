@@ -1,0 +1,2 @@
+# Runtime dependencies for LifeLink Python stock connector & CI scripts
+requests>=2.32.3,<3.0

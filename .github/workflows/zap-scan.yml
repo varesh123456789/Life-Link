@@ -32,11 +32,11 @@ jobs:
 
     steps:
       - name: Checkout Repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set up Node.js
         if: ${{ github.event.inputs.target_url == '' }}
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: '20'
           cache: 'npm'
@@ -75,11 +75,12 @@ jobs:
 
       - name: Upload ZAP Security Reports
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: zap-security-reports
           path: |
             report_html.html
             report_md.md
             report_json.json
+          if-no-files-found: ignore
           retention-days: 30
