@@ -69,26 +69,34 @@ export const ResetPasswordPage = () => {
 
   return (
     <AuthFlowShell>
-      <div className="max-w-[400px] w-full bg-[var(--bg-surface)] rounded-2xl border border-[var(--border-subtle)] shadow-[var(--modal-shadow)] p-8 sm:p-10">
-        <div className="text-center mb-8">
-          <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-[var(--text-primary)] mb-2">
+      <div className="max-w-[400px] w-full bg-[var(--bg-surface)] rounded-2xl border border-[var(--border-subtle)] shadow-[var(--modal-shadow)] p-6 sm:p-8">
+        <div className="text-center mb-6">
+          <h1 className="text-2xl font-semibold tracking-tight text-[var(--text-primary)] mb-1.5">
             Reset password
           </h1>
           <p className="text-xs sm:text-sm text-[var(--text-secondary)] font-normal">
-            Choose a strong new password for your LifeLink account
+            Choose a strong password for your LifeLink account
           </p>
         </div>
 
         {error && (
-          <div className="px-4 py-3 rounded-lg mb-6 text-xs sm:text-sm font-medium bg-red-500/10 text-red-500 border border-red-500/20" role="alert">
-            {error}
+          <div
+            className="px-3.5 py-2.5 rounded-lg mb-5 text-xs font-medium bg-red-500/10 text-red-500 border border-red-500/20 flex items-start gap-2.5"
+            role="alert"
+          >
+            <svg className="w-4 h-4 text-red-500 shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="10" />
+              <line x1="12" y1="8" x2="12" y2="12" />
+              <line x1="12" y1="16" x2="12.01" y2="16" />
+            </svg>
+            <span>{error}</span>
           </div>
         )}
 
         {done ? (
           <div className="space-y-4 text-center">
-            <div className="px-4 py-3 rounded-lg text-xs sm:text-sm font-medium bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20">
-              Password updated successfully. Redirecting to sign in…
+            <div className="px-3.5 py-2.5 rounded-lg text-xs font-medium bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/25">
+              Password updated. Redirecting to sign in…
             </div>
             <Link to="/login" className="inline-block text-xs font-semibold text-[var(--color-primary)] hover:underline">
               Continue to sign in
@@ -104,9 +112,11 @@ export const ResetPasswordPage = () => {
             </Link>
           </div>
         ) : (
-          <form onSubmit={handleSubmit(onSubmit)} noValidate>
-            <div className="mb-5">
-              <label htmlFor="new-password" className="block text-xs font-medium text-[var(--text-secondary)] mb-1.5">New password</label>
+          <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-4">
+            <div>
+              <label htmlFor="new-password" className="block text-xs font-medium text-[var(--text-secondary)] mb-1.5">
+                New password
+              </label>
               <Input
                 id="new-password"
                 label=""
@@ -115,14 +125,14 @@ export const ResetPasswordPage = () => {
                 error={errors.password}
                 placeholder="At least 8 characters"
                 autoComplete="new-password"
-                size="lg"
-                className="w-full bg-transparent border-0 border-b-2 border-[var(--border-medium)] rounded-none px-0 py-3 text-base text-[var(--text-primary)] focus:border-[var(--color-primary)] focus:ring-0 focus:outline-none"
+                containerClassName="mb-0"
               />
-              {errors.password && <span className="text-xs text-red-500 mt-1 block">{errors.password.message}</span>}
             </div>
 
-            <div className="mb-6">
-              <label htmlFor="confirm-password" className="block text-xs font-medium text-[var(--text-secondary)] mb-1.5">Confirm password</label>
+            <div>
+              <label htmlFor="confirm-password" className="block text-xs font-medium text-[var(--text-secondary)] mb-1.5">
+                Confirm password
+              </label>
               <Input
                 id="confirm-password"
                 label=""
@@ -131,17 +141,15 @@ export const ResetPasswordPage = () => {
                 error={errors.confirmPassword}
                 placeholder="Re-enter new password"
                 autoComplete="new-password"
-                size="lg"
-                className="w-full bg-transparent border-0 border-b-2 border-[var(--border-medium)] rounded-none px-0 py-3 text-base text-[var(--text-primary)] focus:border-[var(--color-primary)] focus:ring-0 focus:outline-none"
+                containerClassName="mb-0"
               />
-              {errors.confirmPassword && <span className="text-xs text-red-500 mt-1 block">{errors.confirmPassword.message}</span>}
             </div>
 
             <Button
               type="submit"
               variant="primary"
               disabled={loading}
-              className="w-full py-3 text-sm font-semibold rounded-lg bg-[var(--color-primary)] text-white hover:bg-[var(--color-primary-hover)] cursor-pointer"
+              className="w-full py-2.5 text-sm font-semibold rounded-lg bg-[var(--color-primary)] text-white hover:bg-[var(--color-primary-hover)] cursor-pointer"
             >
               <span>{loading ? 'Updating…' : 'Update password'}</span>
             </Button>

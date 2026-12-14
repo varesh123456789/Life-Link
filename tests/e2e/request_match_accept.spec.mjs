@@ -212,7 +212,7 @@ test.describe('Critical Auth & Request -> Match -> Accept Workflow', () => {
     await page.goto(`${BASE_URL}/dashboard/requester`);
     await expect(page.getByRole('heading', { name: 'Dr. Mehta' })).toBeVisible();
 
-    await page.getByRole('button', { name: 'Create blood request' }).click();
+    await page.getByRole('button', { name: 'Create blood request' }).first().click();
     await page.locator('select').first().selectOption('A+');
     await page.getByRole('button', { name: 'Escalate to voluntary donors' }).click();
 
