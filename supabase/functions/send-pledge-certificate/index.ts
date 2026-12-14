@@ -1,4 +1,5 @@
 import { createClient } from 'jsr:@supabase/supabase-js@2';
+import { buildPledgeEmailContent } from './emailTemplate.ts';
 
 interface PledgeEmailRequest {
   certificateNumber: string;
@@ -6,7 +7,9 @@ interface PledgeEmailRequest {
 }
 
 const requestTracker = new Map<string, number>();
-const RATE_LIMIT_WINDOW = 60 * 1000; // 1 minute
+const ipWindowTracker = new Map<string, { count: number; resetAt: number }>();
+const RATE_LIMIT_WINDOW = 60 * 1000; // 1 minute per certificate
+const IP_RATE_LIMIT_MAX = 8; // max 8 email dispatches per minute per IP
 
 Deno.serve(async (req: Request): Promise<Response> => {
   if (req.method === "OPTIONS") {
@@ -53,6 +56,30 @@ Deno.serve(async (req: Request): Promise<Response> => {
     }
 
     const now = Date.now();
+    const clientIp =
+      req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
+      req.headers.get("cf-connecting-ip") ||
+      req.headers.get("x-real-ip") ||
+      "unknown";
+    const ipEntry = ipWindowTracker.get(clientIp);
+    if (ipEntry && now < ipEntry.resetAt) {
+      if (ipEntry.count >= IP_RATE_LIMIT_MAX) {
+        return new Response(
+          JSON.stringify({ success: false, error: "Too many email requests from this network. Please wait a minute." }),
+          {
+            status: 429,
+            headers: {
+              "Content-Type": "application/json",
+              "Access-Control-Allow-Origin": "*",
+            },
+          }
+        );
+      }
+      ipEntry.count += 1;
+    } else {
+      ipWindowTracker.set(clientIp, { count: 1, resetAt: now + RATE_LIMIT_WINDOW });
+    }
+
     const lastRequest = requestTracker.get(body.certificateNumber) || 0;
     if (now - lastRequest < RATE_LIMIT_WINDOW) {
       return new Response(
@@ -72,7 +99,11 @@ Deno.serve(async (req: Request): Promise<Response> => {
     const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
     const resendApiKey = Deno.env.get("LifeLink");
     const appUrl = Deno.env.get("PUBLIC_APP_URL");
-    const emailFrom = Deno.env.get("EMAIL_FROM") || "onboarding@resend.dev";
+    const emailFrom = (Deno.env.get("EMAIL_FROM") || "").trim() || "onboarding@resend.dev";
+
+    if (emailFrom === "onboarding@resend.dev") {
+      console.warn("[PLEDGE_EMAIL] EMAIL_FROM is not configured with a verified domain; Resend sandbox sender only delivers to your own account.");
+    }
 
     if (!supabaseUrl || !supabaseServiceKey || !resendApiKey || !appUrl) {
       console.error("Server configuration error");
@@ -124,22 +155,11 @@ Deno.serve(async (req: Request): Promise<Response> => {
     const recipientName = pledgeData.full_name;
     const certificateNumber = pledgeData.certificate_number;
     const deliveryAttemptId = pledgeData.delivery_attempt_id;
-    const normalizedAppUrl = appUrl.replace(/\/+$/, "");
-    const certificateUrl = `${normalizedAppUrl}/pledge/certificate/${certificateNumber}`;
-
-    const emailHtml = `
-<!DOCTYPE html>
-<html>
-  <body>
-    <h1>❤️ LifeLink</h1>
-    <p>Hi ${recipientName},</p>
-    <p>Your certificate number is ${certificateNumber}.</p>
-    <a href="${certificateUrl}">View My Certificate</a>
-  </body>
-</html>
-    `.trim();
-
-    const emailText = `Hi ${recipientName}, your certificate number is ${certificateNumber}. View: ${certificateUrl}`;
+    const { html: emailHtml, text: emailText } = buildPledgeEmailContent({
+      recipientName,
+      certificateNumber,
+      appUrl,
+    });
 
     // Step 2: Send email via Resend with Idempotency Key
     const idempotencyKey = `lifelink-${certificateNumber}-${body.emailToken}`;

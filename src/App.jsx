@@ -22,6 +22,7 @@ import { HomePage } from './pages/HomePage';
 const BloodBankDirectoryPage = lazy(() => import('./pages/BloodBankDirectoryPage').then(m => ({ default: m.BloodBankDirectoryPage })));
 const BloodCampsPage = lazy(() => import('./pages/BloodCampsPage').then(m => ({ default: m.BloodCampsPage })));
 const LoginPage = lazy(() => import('./pages/LoginPage').then(m => ({ default: m.LoginPage })));
+const ResetPasswordPage = lazy(() => import('./pages/ResetPasswordPage').then(m => ({ default: m.ResetPasswordPage })));
 const RegisterPage = lazy(() => import('./pages/RegisterPage').then(m => ({ default: m.RegisterPage })));
 const PledgePage = lazy(() => import('./pages/PledgePage').then(m => ({ default: m.PledgePage })));
 const PrivacyPage = lazy(() => import('./pages/PrivacyPage').then(m => ({ default: m.PrivacyPage })));
@@ -42,7 +43,7 @@ const RouteFallback = () => (
 const KarishmaGlobalGate = () => {
   const { pathname } = useLocation();
   const normalizedPath = pathname.replace(/\/+$/, '') || '/';
-  if (normalizedPath === '/login' || normalizedPath === '/register') {
+  if (normalizedPath === '/login' || normalizedPath === '/register' || normalizedPath === '/reset-password') {
     return null;
   }
   return <KarishmaFloatingButton />;
@@ -78,6 +79,7 @@ function App() {
               {/* Public Routes */}
               <Route path="/" element={<HomePage />} />
               <Route path="/login" element={<LoginPage />} />
+              <Route path="/reset-password" element={<ResetPasswordPage />} />
               <Route path="/register" element={<RegisterPage />} />
               <Route path="/pledge" element={<PledgePage />} />
               <Route path="/pledge/certificate/:certificateNumber" element={<CertificatePage />} />

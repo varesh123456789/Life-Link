@@ -25,13 +25,13 @@ const pledgeSchema = z.object({
     .max(255, 'Full name is too long')
     .trim(),
   gender: z.enum(['male', 'female', 'other'], {
-    errorMap: () => ({ message: 'Please select your gender' })
+    message: 'Please select your gender',
   }),
   dateOfBirth: z.string().superRefine((val, ctx) => {
     const check = validateDateOfBirth(val);
     if (!check.valid) {
       ctx.addIssue({
-        code: z.ZodIssueCode.custom,
+        code: 'custom',
         message: check.error,
       });
     }
@@ -71,14 +71,14 @@ const pledgeSchema = z.object({
 }).superRefine((data, ctx) => {
   if (data.state && data.district && !isValidDistrictForState(data.state, data.district)) {
     ctx.addIssue({
-      code: z.ZodIssueCode.custom,
+      code: 'custom',
       path: ['district'],
       message: 'Please select a valid district for the chosen state',
     });
   }
   if (data.state && data.district && data.city && !isValidCityForDistrict(data.state, data.district, data.city)) {
     ctx.addIssue({
-      code: z.ZodIssueCode.custom,
+      code: 'custom',
       path: ['city'],
       message: 'Please select a city belonging to the chosen district',
     });

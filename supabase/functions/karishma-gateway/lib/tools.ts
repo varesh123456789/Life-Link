@@ -4,8 +4,8 @@
 // 2. Live Blood Stock (blood_stock_import_staging via stock_bank_mapping)
 // 3. Upcoming Blood Donation Camps (blood_camps)
 
-import { INDIA_LOCATION_SET } from "./india_locations.ts";
-export { INDIA_CITY_DISTRICT_GAZETTEER, INDIA_LOCATION_SET } from "./india_locations.ts";
+import { INDIA_CITY_DISTRICT_GAZETTEER, INDIA_LOCATION_SET } from "./india_locations.ts";
+export { INDIA_CITY_DISTRICT_GAZETTEER, INDIA_LOCATION_SET };
 
 export interface ToolArgumentSchema {
   type: string;
@@ -43,6 +43,7 @@ export interface BloodStockFilter {
   state?: string;
   pincode?: string;
   blood_group?: string;
+  blood_groups?: string[];
   component?: string;
   limit?: number;
 }
@@ -126,7 +127,7 @@ export function cleanPhone(raw?: string | null): string | null {
 }
 
 export const COMMON_INDIAN_CITIES = [
-  "pimpri-chinchwad", "pimpri chinchwad", "greater noida", "navi mumbai", "port blair",
+  "pimpri-chinchwad", "pimpri chinchwad", "pimpri", "chinchwad", "hinjewadi", "greater noida", "navi mumbai", "port blair",
   "sri ganganagar", "new delhi", "tiruchirappalli", "thiruvananthapuram",
   "pune", "mumbai", "delhi", "bangalore", "bengaluru", "chennai", "hyderabad",
   "kolkata", "calcutta", "ahmedabad", "jaipur", "surat", "lucknow", "kanpur", "nagpur",
@@ -249,50 +250,256 @@ export function levenshteinDistance(a: string, b: string): number {
   const m = a.length, n = b.length;
   if (m === 0) return n;
   if (n === 0) return m;
+  let prevPrev = Array.from({ length: n + 1 }, (_, i) => i);
   let prev = Array.from({ length: n + 1 }, (_, i) => i);
   let curr = new Array(n + 1);
   for (let i = 1; i <= m; i++) {
     curr[0] = i;
     for (let j = 1; j <= n; j++) {
       const cost = a[i - 1] === b[j - 1] ? 0 : 1;
-      curr[j] = Math.min(curr[j - 1] + 1, prev[j] + 1, prev[j - 1] + cost);
+      let val = Math.min(curr[j - 1] + 1, prev[j] + 1, prev[j - 1] + cost);
+      // Optimal string alignment: treat adjacent character transpositions (e.g. pimrpi -> pimpri) as 1 edit
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) {
+        val = Math.min(val, prevPrev[j - 2] + 1);
+      }
+      curr[j] = val;
     }
-    const temp = prev;
+    const temp = prevPrev;
+    prevPrev = prev;
     prev = curr;
     curr = temp;
   }
   return prev[n];
 }
 
+const GENERIC_LOCATION_TOKENS = new Set([
+  "city", "nagar", "hills", "hill", "east", "west", "north", "south",
+  "new", "old", "road", "town", "mandal", "pradesh", "island", "camp",
+  "post", "steel", "metro", "rural", "urban", "cantt", "bazar", "bazaar",
+  "bari", "nari", "garh", "pur", "ganj", "chouki", "shekhawati",
+]);
+
+// Common everyday English / Hinglish / medical words that must never fuzzy-rewrite to obscure towns
+const NON_CITY_WORDS_FOR_FUZZY = new Set([
+  "word", "work", "want", "need", "near", "here", "there", "where", "when", "what",
+  "with", "from", "this", "that", "have", "will", "your", "more", "some", "than",
+  "then", "them", "good", "best", "very", "just", "know", "take", "make", "find",
+  "give", "help", "tell", "call", "show", "list", "city", "area", "town", "road",
+  "lane", "east", "west", "north", "south", "main", "mall", "park", "hill", "lake",
+  "fort", "port", "bank", "banks", "unit", "units", "care", "plus", "type", "none",
+  "available", "location", "address", "details", "number", "phone", "donor", "donors",
+  "patient", "patients", "female", "male", "group", "groups", "plasma", "platelet",
+  "platelets", "whole", "blood", "stock", "check", "fever", "water", "daily", "today",
+  "tomorrow", "great", "thanks", "thank", "hello", "sorry", "issue", "wrong", "right",
+  "first", "second", "third", "state", "india", "indian", "nearby", "nearest", "closest",
+  "urgent", "emergency", "donate", "donating", "register", "center", "centre", "centers",
+  "centres", "hospital", "hospitals", "medical", "doctor", "clinic", "health", "service",
+  "office", "police", "school", "college", "station", "market", "bazar", "bazaar", "drug",
+  "drugs", "please", "could", "would", "should", "having", "about", "after", "before",
+  "between", "around", "which", "whose", "these", "those", "every", "other", "share",
+  "light", "night", "morning", "evening", "world", "month", "hours", "minute", "minutes",
+  "positive", "negative", "packed", "cells", "frozen", "fresh", "testing", "report",
+  // Hinglish blood-request words that must never fuzzy-rewrite to obscure towns
+  "chahiye", "chaiye", "chahie", "milega", "milenge", "kahan", "kahaan", "kidhar",
+  "batao", "bataiye", "dikhao", "dijiye", "zaroorat", "jarurat", "khun", "khoon",
+  "paas", "nazdeek", "najdik", "shahar", "gaon", "jagah", "madad", "jaldi", "abhi",
+  "turant", "kripya",
+]);
+
+function normalizeLocationKey(raw: string): string {
+  return raw
+    .toLowerCase()
+    .trim()
+    .replace(/\s*-\s*/g, "-")
+    .replace(/\s+/g, " ");
+}
+
+interface GazetteerIndex {
+  exactMap: Map<string, string>;
+  commonSet: Set<string>;
+  singleEntries: string[];
+  multiEntries: Array<{ spaced: string; canonical: string; isCommon: boolean; wordCount: number }>;
+  hyphenTwins: Set<string>;
+}
+
+const GAZETTEER_INDEX: GazetteerIndex = (() => {
+  const exactMap = new Map<string, string>();
+  const commonSet = new Set<string>();
+  const singleSet = new Set<string>();
+  const multiMap = new Map<string, { spaced: string; canonical: string; isCommon: boolean; wordCount: number }>();
+  const hyphenTwins = new Set<string>();
+
+  const registerEntry = (rawEntry: string, isCommon: boolean) => {
+    const canonical = normalizeLocationKey(rawEntry);
+    if (!canonical || canonical.length < 3) return;
+    const spaced = canonical.replace(/-/g, " ");
+
+    if (isCommon) {
+      commonSet.add(canonical);
+      commonSet.add(spaced);
+    }
+
+    if (!exactMap.has(canonical) || isCommon) exactMap.set(canonical, canonical);
+    if (
+      !exactMap.has(spaced) ||
+      isCommon ||
+      (!exactMap.get(spaced)!.includes("-") && canonical.includes("-"))
+    ) {
+      exactMap.set(spaced, canonical);
+    }
+
+    if (canonical.includes("-")) {
+      hyphenTwins.add(canonical);
+      for (const part of canonical.split(/[-\s]+/)) {
+        if (part.length >= 5 && !GENERIC_LOCATION_TOKENS.has(part)) {
+          if (!exactMap.has(part)) exactMap.set(part, part);
+          singleSet.add(part);
+        }
+      }
+    }
+
+    if (spaced.includes(" ")) {
+      const existing = multiMap.get(spaced);
+      if (
+        !existing ||
+        (isCommon && !existing.isCommon) ||
+        (isCommon === existing.isCommon && !existing.canonical.includes("-") && canonical.includes("-"))
+      ) {
+        multiMap.set(spaced, {
+          spaced,
+          canonical,
+          isCommon,
+          wordCount: spaced.split(" ").length,
+        });
+      }
+    } else {
+      singleSet.add(spaced);
+    }
+  };
+
+  for (const c of COMMON_INDIAN_CITIES) registerEntry(c, true);
+  // Skip 1-char corrupted spellings of COMMON_INDIAN_CITIES as fuzzy targets (keep exact DB alias support via CITY_SYNONYM_GROUPS)
+  const commonWordSet = new Set(COMMON_INDIAN_CITIES.map((c) => normalizeLocationKey(c).replace(/-/g, " ")));
+  for (const g of INDIA_CITY_DISTRICT_GAZETTEER) {
+    const gNorm = normalizeLocationKey(g);
+    const gSpaced = gNorm.replace(/-/g, " ");
+    const isSpellingDefectOfCommon =
+      gSpaced.length >= 10 &&
+      !commonWordSet.has(gSpaced) &&
+      Array.from(commonWordSet).some(
+        (c) => c.length >= 10 && Math.abs(c.length - gSpaced.length) <= 2 && levenshteinDistance(c, gSpaced) <= 2
+      );
+    if (!isSpellingDefectOfCommon) {
+      registerEntry(g, false);
+    }
+  }
+
+  // Ensure major renamed Indian cities resolve cleanly in exact/alias lookups
+  for (const alias of ["sambhajinagar", "dharashiv", "ayodhya", "narmadapuram", "prayagraj"]) {
+    registerEntry(alias, true);
+  }
+
+  return {
+    exactMap,
+    commonSet,
+    singleEntries: Array.from(singleSet),
+    multiEntries: Array.from(multiMap.values()),
+    hyphenTwins,
+  };
+})();
+
+export function lookupExactIndianLocation(raw?: string | null): string | null {
+  if (!raw) return null;
+  const norm = normalizeLocationKey(raw);
+  if (!norm) return null;
+  return GAZETTEER_INDEX.exactMap.get(norm) || GAZETTEER_INDEX.exactMap.get(norm.replace(/-/g, " ")) || null;
+}
+
 export function findFuzzyCityMatch(word?: string | null): string | null {
   if (!word || word.length < 3) return null;
-  const w = word.toLowerCase().trim();
+  const w = normalizeLocationKey(word);
+  const wSpaced = w.replace(/-/g, " ");
 
-  // Exact match in major cities or national city/district gazetteer:
-  // prevents valid towns/districts (e.g. "satna", "nagaur") from fuzzy-rewriting to larger cities.
-  if (COMMON_INDIAN_CITIES.includes(w) || INDIA_LOCATION_SET.has(w)) {
-    return w;
+  // Exact match across COMMON_INDIAN_CITIES + all 2,650+ gazetteer entries + safe hyphen constituents:
+  // prevents valid towns/districts (e.g. "satna", "nagaur", "pimpri") from fuzzy-rewriting.
+  const exact = GAZETTEER_INDEX.exactMap.get(w) || GAZETTEER_INDEX.exactMap.get(wSpaced);
+  if (exact) {
+    return exact;
+  }
+
+  if (wSpaced.length < 4 || NON_CITY_WORDS_FOR_FUZZY.has(wSpaced)) {
+    return null;
+  }
+  if (findFuzzyStateMatch(wSpaced)) {
+    return null;
   }
 
   let bestMatch: string | null = null;
   let minDistance = Infinity;
+  let bestIsCommon = false;
+  let bestSameFirst = false;
 
-  for (const city of COMMON_INDIAN_CITIES) {
-    if (city.length >= 5 && w.startsWith(city) && w.length - city.length <= 2) {
-      return city;
-    }
-    if (w.length >= 5 && city.startsWith(w) && city.length - w.length <= 2) {
-      return city;
-    }
+  const isBetterCandidate = (dist: number, isCommon: boolean, sameFirst: boolean) => {
+    if (dist !== minDistance) return dist < minDistance;
+    if (sameFirst !== bestSameFirst) return sameFirst;
+    if (isCommon !== bestIsCommon) return isCommon;
+    return false;
+  };
 
-    const dist = levenshteinDistance(w, city);
-    const maxAllowed = city.length <= 4 ? 1 : (city.length <= 6 ? 1 : 2);
+  // Multi-word / twin-city fuzzy matching across all 330+ multi-word Indian cities & districts
+  if (wSpaced.includes(" ")) {
+    const wWords = wSpaced.split(" ").filter(Boolean);
+    for (const entry of GAZETTEER_INDEX.multiEntries) {
+      if (Math.abs(wWords.length - entry.wordCount) > 1) continue;
+      if (Math.abs(wSpaced.length - entry.spaced.length) > 2) continue;
 
-    if (dist <= maxAllowed && dist < minDistance) {
-      if (dist === 1 || w[0] === city[0]) {
-        minDistance = dist;
-        bestMatch = city;
+      const dist = levenshteinDistance(wSpaced, entry.spaced);
+      const maxAllowed = entry.spaced.length <= 10 ? 1 : 2;
+      const sameFirst = wSpaced[0] === entry.spaced[0];
+
+      if (dist <= maxAllowed && (dist === 1 || sameFirst)) {
+        if (isBetterCandidate(dist, entry.isCommon, sameFirst)) {
+          minDistance = dist;
+          bestMatch = entry.canonical;
+          bestIsCommon = entry.isCommon;
+          bestSameFirst = sameFirst;
+        }
       }
+    }
+    return bestMatch;
+  }
+
+  // Single-word prefix / typo matching across COMMON_INDIAN_CITIES + full national gazetteer
+  for (const city of GAZETTEER_INDEX.singleEntries) {
+    const isCommon = GAZETTEER_INDEX.commonSet.has(city);
+
+    // Restrict <= 4-char town fuzzy matching strictly to major COMMON_INDIAN_CITIES with same first letter
+    if (city.length <= 4) {
+      if (!isCommon || wSpaced.length < 4 || wSpaced[0] !== city[0]) continue;
+    } else if (!isCommon && wSpaced.length < 5) {
+      continue;
+    }
+
+    if (Math.abs(wSpaced.length - city.length) > 2) continue;
+
+    if (isCommon && city.length >= 5 && wSpaced.startsWith(city) && wSpaced.length - city.length <= 2) {
+      return city;
+    }
+    if (isCommon && wSpaced.length >= 5 && city.startsWith(wSpaced) && city.length - wSpaced.length <= 2) {
+      return city;
+    }
+
+    const dist = levenshteinDistance(wSpaced, city);
+    const maxAllowed = !isCommon ? 1 : (city.length <= 4 ? 1 : (city.length <= 6 ? 1 : 2));
+    const sameFirst = wSpaced[0] === city[0];
+
+    // Obscure gazetteer towns allow at most 1 edit with matching first letter (or length >= 6 swap)
+    const passesAnchor = isCommon ? (dist === 1 || sameFirst) : (sameFirst || (city.length >= 6 && dist === 1));
+    if (dist <= maxAllowed && passesAnchor && isBetterCandidate(dist, isCommon, sameFirst)) {
+      minDistance = dist;
+      bestMatch = city;
+      bestIsCommon = isCommon;
+      bestSameFirst = sameFirst;
     }
   }
 
@@ -300,27 +507,31 @@ export function findFuzzyCityMatch(word?: string | null): string | null {
 }
 
 const CITY_SYNONYM_GROUPS: Array<{ keys: string[]; clauses: string[] }> = [
-  { keys: ["bangalore", "bengaluru"], clauses: ["city.ilike.%bangalore%", "city.ilike.%bengaluru%"] },
-  { keys: ["gurgaon", "gurugram"], clauses: ["city.ilike.%gurgaon%", "city.ilike.%gurugram%"] },
-  { keys: ["allahabad", "prayagraj"], clauses: ["city.ilike.%allahabad%", "city.ilike.%prayagraj%"] },
+  { keys: ["bangalore", "bengaluru"], clauses: ["city.ilike.%bangalore%", "city.ilike.%bengaluru%", "district.ilike.%bengaluru%"] },
+  { keys: ["gurgaon", "gurugram"], clauses: ["city.ilike.%gurgaon%", "city.ilike.%gurugram%", "district.ilike.%gurugram%"] },
+  { keys: ["allahabad", "prayagraj"], clauses: ["city.ilike.%allahabad%", "city.ilike.%prayagraj%", "district.ilike.%prayagraj%"] },
+  { keys: ["aurangabad", "sambhajinagar", "chhatrapati sambhajinagar"], clauses: ["city.ilike.%aurangabad%", "city.ilike.%sambhajinagar%", "district.ilike.%aurangabad%", "district.ilike.%sambhajinagar%"] },
+  { keys: ["osmanabad", "dharashiv"], clauses: ["city.ilike.%osmanabad%", "city.ilike.%dharashiv%", "district.ilike.%osmanabad%", "district.ilike.%dharashiv%"] },
+  { keys: ["faizabad", "ayodhya"], clauses: ["city.ilike.%faizabad%", "city.ilike.%ayodhya%", "district.ilike.%faizabad%", "district.ilike.%ayodhya%"] },
+  { keys: ["hoshangabad", "narmadapuram"], clauses: ["city.ilike.%hoshangabad%", "city.ilike.%narmadapuram%", "district.ilike.%hoshangabad%", "district.ilike.%narmadapuram%"] },
   { keys: ["kolkata", "calcutta"], clauses: ["city.ilike.%kolkata%", "city.ilike.%calcutta%"] },
   { keys: ["chennai", "madras"], clauses: ["city.ilike.%chennai%", "city.ilike.%madras%"] },
   { keys: ["vadodara", "baroda"], clauses: ["city.ilike.%vadodara%", "city.ilike.%baroda%"] },
-  { keys: ["kochi", "cochin", "ernakulam"], clauses: ["city.ilike.%kochi%", "city.ilike.%cochin%", "city.ilike.%ernakulam%"] },
-  { keys: ["thiruvananthapuram", "trivandrum"], clauses: ["city.ilike.%thiruvananthapuram%", "city.ilike.%trivandrum%"] },
+  { keys: ["kochi", "cochin", "ernakulam"], clauses: ["city.ilike.%kochi%", "city.ilike.%cochin%", "city.ilike.%ernakulam%", "district.ilike.%ernakulam%"] },
+  { keys: ["thiruvananthapuram", "thiruvananthpuram", "thiruvanathapuram", "trivandrum"], clauses: ["city.ilike.%thiruvananthapuram%", "city.ilike.%thiruvananthpuram%", "city.ilike.%trivandrum%", "district.ilike.%thiruvananthapuram%"] },
   { keys: ["hubli", "hubballi"], clauses: ["city.ilike.%hubli%", "city.ilike.%hubballi%"] },
-  { keys: ["belgaum", "belagavi"], clauses: ["city.ilike.%belgaum%", "city.ilike.%belagavi%"] },
-  { keys: ["mysore", "mysuru"], clauses: ["city.ilike.%mysore%", "city.ilike.%mysuru%"] },
+  { keys: ["belgaum", "belagavi"], clauses: ["city.ilike.%belgaum%", "city.ilike.%belagavi%", "district.ilike.%belagavi%"] },
+  { keys: ["mysore", "mysuru"], clauses: ["city.ilike.%mysore%", "city.ilike.%mysuru%", "district.ilike.%mysuru%"] },
   { keys: ["mangalore", "mangaluru"], clauses: ["city.ilike.%mangalore%", "city.ilike.%mangaluru%"] },
-  { keys: ["gulbarga", "kalaburagi"], clauses: ["city.ilike.%gulbarga%", "city.ilike.%kalaburagi%"] },
-  { keys: ["bijapur", "vijayapura"], clauses: ["city.ilike.%bijapur%", "city.ilike.%vijayapura%"] },
-  { keys: ["bellary", "ballari"], clauses: ["city.ilike.%bellary%", "city.ilike.%ballari%"] },
-  { keys: ["shimoga", "shivamogga"], clauses: ["city.ilike.%shimoga%", "city.ilike.%shivamogga%"] },
-  { keys: ["tumkur", "tumakuru"], clauses: ["city.ilike.%tumkur%", "city.ilike.%tumakuru%"] },
+  { keys: ["gulbarga", "kalaburagi"], clauses: ["city.ilike.%gulbarga%", "city.ilike.%kalaburagi%", "district.ilike.%kalaburagi%"] },
+  { keys: ["bijapur", "vijayapura"], clauses: ["city.ilike.%bijapur%", "city.ilike.%vijayapura%", "district.ilike.%vijayapura%"] },
+  { keys: ["bellary", "ballari"], clauses: ["city.ilike.%bellary%", "city.ilike.%ballari%", "district.ilike.%ballari%"] },
+  { keys: ["shimoga", "shivamogga"], clauses: ["city.ilike.%shimoga%", "city.ilike.%shivamogga%", "district.ilike.%shivamogga%"] },
+  { keys: ["tumkur", "tumakuru"], clauses: ["city.ilike.%tumkur%", "city.ilike.%tumakuru%", "district.ilike.%tumakuru%"] },
   { keys: ["hospet", "hosapete", "hospete"], clauses: ["city.ilike.%hospet%", "city.ilike.%hosapete%", "city.ilike.%hospete%"] },
   { keys: ["pondicherry", "puducherry"], clauses: ["city.ilike.%pondicherry%", "city.ilike.%puducherry%"] },
-  { keys: ["visakhapatnam", "vizag"], clauses: ["city.ilike.%visakhapatnam%", "city.ilike.%vizag%"] },
-  { keys: ["trichy", "tiruchirappalli"], clauses: ["city.ilike.%trichy%", "city.ilike.%tiruchirappalli%"] },
+  { keys: ["visakhapatnam", "vizag"], clauses: ["city.ilike.%visakhapatnam%", "city.ilike.%vizag%", "district.ilike.%visakhapatnam%"] },
+  { keys: ["trichy", "tiruchirappalli"], clauses: ["city.ilike.%trichy%", "city.ilike.%tiruchirappalli%", "district.ilike.%tiruchirappalli%"] },
   { keys: ["tuticorin", "thoothukudi"], clauses: ["city.ilike.%tuticorin%", "city.ilike.%thoothukudi%", "district.ilike.%thoothukudi%"] },
   { keys: ["beed", "bid"], clauses: ["city.ilike.%beed%", "district.ilike.%beed%", "district.ilike.%bid%"] },
   { keys: ["mohali", "sahibzada ajit singh nagar"], clauses: ["city.ilike.%mohali%", "district.ilike.%mohali%", "district.ilike.%sahibzada ajit singh nagar%"] },
@@ -349,25 +560,39 @@ function sanitizeIndiaCoordPair(latRaw: any, lngRaw: any): { latitude: number | 
 
 function applyCityFilter(q: any, city: string, includeAddressFallback = false): any {
   let cTerm = city.trim();
-  let cLower = cTerm.toLowerCase().replace(/[-_]/g, " ");
-  if (cLower.includes("pimpri") || cLower.includes("chinchwad")) {
-    return q.or(
-      "city.ilike.%pimpri%,city.ilike.%chinchwad%,address.ilike.%pimpri%,address.ilike.%chinchwad%,name.ilike.%pimpri%,name.ilike.%chinchwad%"
-    );
-  }
-  const synGroup = CITY_SYNONYM_GROUPS.find((g) => g.keys.includes(cLower));
+  const cNorm = normalizeLocationKey(cTerm);
+  const cSpaced = cNorm.replace(/-/g, " ");
+
+  const synGroup = CITY_SYNONYM_GROUPS.find((g) => g.keys.includes(cSpaced) || g.keys.includes(cNorm));
   if (synGroup) {
-    return q.or(synGroup.clauses.join(","));
+    return q.or(
+      includeAddressFallback
+        ? [...synGroup.clauses, ...synGroup.keys.map((k) => `address.ilike.%${k}%`)].join(",")
+        : synGroup.clauses.join(",")
+    );
   }
 
   // Layer 2: Typo-tolerant fuzzy city auto-correction
-  const fuzzy = findFuzzyCityMatch(cLower);
-  if (fuzzy && fuzzy !== cLower) {
-    const fuzzySyn = CITY_SYNONYM_GROUPS.find((g) => g.keys.includes(fuzzy));
+  const fuzzy = findFuzzyCityMatch(cNorm);
+  if (fuzzy && fuzzy !== cNorm && fuzzy !== cSpaced) {
+    const fuzzySpaced = fuzzy.replace(/-/g, " ");
+    const fuzzySyn = CITY_SYNONYM_GROUPS.find((g) => g.keys.includes(fuzzy) || g.keys.includes(fuzzySpaced));
     if (fuzzySyn) {
-      return q.or(fuzzySyn.clauses.join(","));
+      return q.or(
+        includeAddressFallback
+          ? [...fuzzySyn.clauses, ...fuzzySyn.keys.map((k) => `address.ilike.%${k}%`)].join(",")
+          : fuzzySyn.clauses.join(",")
+      );
     }
-    cTerm = fuzzy.split(" ").map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(" ");
+    cTerm = fuzzy
+      .split(/([\s-])/)
+      .map((part) => (part === " " || part === "-" || !part ? part : part.charAt(0).toUpperCase() + part.slice(1)))
+      .join("");
+  } else if (fuzzy && (GAZETTEER_INDEX.hyphenTwins.has(fuzzy) || GAZETTEER_INDEX.hyphenTwins.has(fuzzy.replace(/\s+/g, "-")))) {
+    cTerm = fuzzy
+      .split(/([\s-])/)
+      .map((part) => (part === " " || part === "-" || !part ? part : part.charAt(0).toUpperCase() + part.slice(1)))
+      .join("");
   }
 
   if (cTerm.length <= 4) {
@@ -378,75 +603,138 @@ function applyCityFilter(q: any, city: string, includeAddressFallback = false): 
       `city.ilike.${cTerm} %`,
       `city.ilike.% ${cTerm}`,
       `city.ilike.% ${cTerm} %`,
+      `district.ilike.${cTerm}`,
+      `district.ilike.${cTerm} %`,
+      `district.ilike.% ${cTerm}`,
     ];
     if (includeAddressFallback) {
       shortClauses.push(
-        `district.ilike.${cTerm}`,
-        `district.ilike.${cTerm} %`,
-        `district.ilike.% ${cTerm}`,
-        `address.ilike.% ${cTerm},%`,
         `address.ilike.% ${cTerm} %`,
+        `address.ilike.% ${cTerm}`,
+        `name.ilike.% ${cTerm} %`,
       );
     }
     return q.or(shortClauses.join(","));
   }
 
-  if (includeAddressFallback) {
-    return q.or(`city.ilike.%${cTerm}%,district.ilike.%${cTerm}%,address.ilike.%${cTerm}%`);
+  // Build normalized phrase variants (supports "Pimpri-Chinchwad", "Pimpri Chinchwad", "Janjgir - Champa")
+  const normTerm = normalizeLocationKey(cTerm);
+  const spaceTerm = normTerm.replace(/-/g, " ");
+  const phraseVariants = Array.from(
+    new Set([
+      cTerm,
+      normTerm,
+      spaceTerm,
+      ...(normTerm.includes("-") ? [normTerm.replace(/-/g, " - ")] : []),
+    ].filter(Boolean))
+  );
+
+  const clauses: string[] = [];
+  for (const variant of phraseVariants) {
+    clauses.push(`city.ilike.%${variant}%`, `district.ilike.%${variant}%`);
+    if (includeAddressFallback) {
+      clauses.push(`address.ilike.%${variant}%`, `name.ilike.%${variant}%`);
+    }
   }
-  return q.ilike("city", `%${cTerm}%`);
+
+  // Hyphenated twin-cities (e.g. "Pimpri-Chinchwad", "Saraikela-Kharsawan", "Janjgir-Champa", "Didwana-Kuchaman"):
+  // match individual constituent town names safely (word-boundary safe on <= 6-char tokens like "Champa")
+  const isTwinCity =
+    GAZETTEER_INDEX.hyphenTwins.has(normTerm) ||
+    GAZETTEER_INDEX.hyphenTwins.has(normTerm.replace(/\s+/g, "-")) ||
+    normTerm.includes("-");
+  if (isTwinCity) {
+    const constituents = normTerm
+      .split(/[-\s]+/)
+      .filter((part) => part.length >= 5 && !GENERIC_LOCATION_TOKENS.has(part));
+    for (const part of constituents) {
+      if (part.length <= 6) {
+        clauses.push(
+          `city.ilike.${part}`,
+          `city.ilike.${part} %`,
+          `city.ilike.% ${part}`,
+          `city.ilike.%-${part}%`,
+          `city.ilike.${part}-%`,
+          `district.ilike.${part}`,
+          `district.ilike.${part} %`,
+          `district.ilike.% ${part}`,
+          `district.ilike.%-${part}%`,
+          `district.ilike.${part}-%`,
+        );
+        if (includeAddressFallback) {
+          clauses.push(`address.ilike.% ${part}%`, `name.ilike.% ${part}%`);
+        }
+      } else {
+        clauses.push(`city.ilike.%${part}%`, `district.ilike.%${part}%`);
+        if (includeAddressFallback) {
+          clauses.push(`address.ilike.%${part}%`, `name.ilike.%${part}%`);
+        }
+      }
+    }
+  }
+
+  return q.or(Array.from(new Set(clauses)).join(","));
 }
 
-export function normalizeBloodGroup(raw?: string): string | null {
-  if (!raw) return null;
-  // Normalize hyphenated words like "O-positive", "AB-negative", "A -ve"
-  const s = raw
+export function extractBloodGroups(raw?: string): string[] {
+  if (!raw) return [];
+  let s = raw
     .trim()
     .toUpperCase()
     .replace(/[-−]\s*(POS(?:ITIVE)?|NEG(?:ATIVE)?)\b/gi, " $1");
 
-  const matchOne = (tokenPattern: string, strictSpaceMinus: boolean): "+" | "-" | null => {
+  const found: Array<{ index: number; group: string }> = [];
+
+  const extractForToken = (
+    label: string,
+    tokenPattern: string,
+    strictSpaceMinus: boolean,
+  ) => {
     const plusRx = new RegExp(
-      `(?:^|[^A-Z0-9])${tokenPattern}(?:\\s*\\+(?:\\s*VE\\b)?|\\s+POS(?:ITIVE)?\\b)(?=$|[^A-Z0-9+])`,
-      "i"
+      `(^|[^A-Z0-9])(${tokenPattern}(?:\\s*\\+(?:\\s*VE\\b)?|\\s+POS(?:ITIVE)?\\b))(?=$|[^A-Z0-9+])`,
+      "gi"
     );
     const minusRx = strictSpaceMinus
       ? new RegExp(
-          `(?:^|[^A-Z0-9])${tokenPattern}(?:-(?:\\s*VE\\b)?|\\s+[-−](?=$|[.,;:!?)]|\\s*(?:VE|BLOOD|GROUP|TYPE|UNIT|UNITS|STOCK|NEEDED|REQUIRED|AVAILABLE|DONOR|PLASMA|PRBC|PLATELETS|IN|FOR|AT|NEAR|ONLY)\\b)|\\s+NEG(?:ATIVE)?\\b)(?=$|[^A-Z0-9-])`,
-          "i"
+          `(^|[^A-Z0-9])(${tokenPattern}(?:-(?:\\s*VE\\b)?|\\s+[-−](?=$|\\s*[.,;:!?)]|\\s*(?:VE|BLOOD|GROUP|TYPE|UNIT|UNITS|STOCK|NEEDED|REQUIRED|AVAILABLE|DONOR|PLASMA|PRBC|PLATELETS|IN|FOR|AT|NEAR|ONLY)\\b)|\\s+NEG(?:ATIVE)?\\b))(?=$|[^A-Z0-9-])`,
+          "gi"
         )
       : new RegExp(
-          `(?:^|[^A-Z0-9])${tokenPattern}(?:\\s*[-−](?:\\s*VE\\b)?|\\s+NEG(?:ATIVE)?\\b)(?=$|[^A-Z0-9-])`,
-          "i"
+          `(^|[^A-Z0-9])(${tokenPattern}(?:\\s*[-−](?:\\s*VE\\b)?|\\s+NEG(?:ATIVE)?\\b))(?=$|[^A-Z0-9-])`,
+          "gi"
         );
 
-    if (plusRx.test(s)) return "+";
-    if (minusRx.test(s)) return "-";
-    return null;
+    for (const [sign, rx] of [["+", plusRx], ["-", minusRx]] as const) {
+      s = s.replace(rx, (full, prefix, tokenPart, offset) => {
+        found.push({ index: offset + prefix.length, group: `${label}${sign}` });
+        return prefix + " ".repeat(tokenPart.length);
+      });
+    }
   };
 
-  // Check Bombay / Oh phenotypes first, then compound AB before A and B
-  const ohSign = matchOne("(?:OH|O\\(H\\)|BOMBAY)", true);
-  if (ohSign) return `Oh${ohSign}`;
+  // Extract compound tokens (Oh, AB) first and mask them so A/B/O never double-match them
+  extractForToken("Oh", "(?:OH|O\\(H\\)|BOMBAY)", true);
+  extractForToken("AB", "AB", false);
+  extractForToken("A", "A", true);
+  extractForToken("B", "B", true);
+  extractForToken("O", "O", true);
 
-  const abSign = matchOne("AB", false);
-  if (abSign) return `AB${abSign}`;
-
-  const aSign = matchOne("A", true);
-  if (aSign) return `A${aSign}`;
-
-  const bSign = matchOne("B", true);
-  if (bSign) return `B${bSign}`;
-
-  const oSign = matchOne("O", true);
-  if (oSign) return `O${oSign}`;
+  if (found.length > 0) {
+    found.sort((a, b) => a.index - b.index);
+    return Array.from(new Set(found.map((f) => f.group)));
+  }
 
   const standard = ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-", "OH+", "OH-"];
   const stripped = s.replace(/\s+/g, "");
   if (standard.includes(stripped)) {
-    return stripped.startsWith("OH") ? `Oh${stripped.slice(2)}` : stripped;
+    return [stripped.startsWith("OH") ? `Oh${stripped.slice(2)}` : stripped];
   }
-  return null;
+  return [];
+}
+
+export function normalizeBloodGroup(raw?: string): string | null {
+  const groups = extractBloodGroups(raw);
+  return groups.length > 0 ? groups[0] : null;
 }
 
 /**
@@ -470,6 +758,61 @@ async function getSupabaseClient(customClient?: any) {
     console.error("[TOOLS] Failed to create Supabase client:", err);
     return null;
   }
+}
+
+/**
+ * Resolves address/name fallback rows when city/district lookup yields 0 rows or <= 3
+ * sparse rows (satellite towns and sub-cities often have 1-3 direct city rows plus extra
+ * rows filed under a parent metro with the locality in address/name).
+ */
+async function resolveCityFallbackRows(
+  primaryRows: any[] | null,
+  primaryCount: number | null,
+  primaryError: any,
+  hasCityFilter: boolean,
+  runFallback: () => Promise<{ data: any[] | null; count: number | null; error: any }>
+): Promise<{ data: any[] | null; count: number | null; error: any }> {
+  if (primaryError || !hasCityFilter) {
+    return { data: primaryRows, count: primaryCount, error: primaryError };
+  }
+  if (!primaryRows || primaryRows.length === 0) {
+    return await runFallback();
+  }
+  if (primaryRows.length <= 3) {
+    const fb = await runFallback();
+    if (!fb.error && fb.data && fb.data.length > primaryRows.length) {
+      const primaryStates = new Set(
+        primaryRows.map((b: any) => (b.state || "").trim().toLowerCase()).filter(Boolean)
+      );
+      const seenIds = new Set(primaryRows.map((b: any) => b.id));
+      const merged = [...primaryRows];
+      for (const candidate of fb.data) {
+        if (seenIds.has(candidate.id)) continue;
+        const cState = (candidate.state || "").trim().toLowerCase();
+        if (primaryStates.size === 0 || primaryStates.has(cState)) {
+          seenIds.add(candidate.id);
+          merged.push(candidate);
+        }
+      }
+      return {
+        data: merged,
+        count: Math.max(primaryCount || 0, merged.length),
+        error: null,
+      };
+    }
+  }
+  return { data: primaryRows, count: primaryCount, error: primaryError };
+}
+
+function canonicalizeDisplayCity(raw?: string | null): string | undefined {
+  if (!raw || !raw.trim()) return undefined;
+  const trimmed = raw.trim();
+  const fuzzy = findFuzzyCityMatch(trimmed);
+  const chosen = fuzzy || trimmed;
+  return chosen
+    .split(/([\s-])/)
+    .map((part) => (part === " " || part === "-" || !part ? part : part.charAt(0).toUpperCase() + part.slice(1)))
+    .join("");
 }
 
 /**
@@ -529,27 +872,28 @@ export async function queryBloodBanks(
 
     let { data, count, error } = await q;
 
-    // Fallback to address match when sub-area city search yields zero rows
-    if (!error && (!data || data.length === 0) && filter.city && !filter.pincode) {
-      let fq = supabase
-        .from("blood_banks")
-        .select(
-          "id, source_id, name, address, city, district, state, pincode, phone, component_enabled, verified, facility_type, category, latitude, longitude",
-          { count: "exact" }
-        )
-        .not("name", "ilike", "-%")
-        .not("name", "is", null);
-      fq = applyCityFilter(fq, filter.city, true);
-      if (filter.state) {
-        const canonState = findFuzzyStateMatch(filter.state) || filter.state;
-        fq = fq.ilike("state", `%${canonState.trim()}%`);
+    ({ data, count, error } = await resolveCityFallbackRows(
+      data,
+      count,
+      error,
+      Boolean(filter.city && !filter.pincode),
+      async () => {
+        let fq = supabase
+          .from("blood_banks")
+          .select(
+            "id, source_id, name, address, city, district, state, pincode, phone, component_enabled, verified, facility_type, category, latitude, longitude",
+            { count: "exact" }
+          )
+          .not("name", "ilike", "-%")
+          .not("name", "is", null);
+        fq = applyCityFilter(fq, filter.city!, true);
+        if (filter.state) {
+          const canonState = findFuzzyStateMatch(filter.state) || filter.state;
+          fq = fq.ilike("state", `%${canonState.trim()}%`);
+        }
+        return await fq.order("name", { ascending: true }).limit(limit);
       }
-      fq = fq.order("name", { ascending: true }).limit(limit);
-      const fallbackRes = await fq;
-      data = fallbackRes.data;
-      count = fallbackRes.count;
-      error = fallbackRes.error;
-    }
+    ));
 
     if (error) {
       console.error("[TOOLS:queryBloodBanks] Database error:", error.message);
@@ -598,6 +942,8 @@ export async function queryBloodStock(
   totalUnitsAvailable: number;
   displayedUnitsAvailable?: number;
   componentTotals?: Record<string, number>;
+  bloodGroups?: string[];
+  bloodGroupTotals?: Record<string, number>;
   bloodGroup: string | null;
   component: string | null;
   location: string;
@@ -609,6 +955,7 @@ export async function queryBloodStock(
     status: "stock_reported" | "zero_stock" | "unmapped_or_unreported";
     stockUnits: number;
     byComponent?: Record<string, number>;
+    byBloodGroup?: Record<string, { total: number; byComponent: Record<string, number> }>;
     component: string | null;
     lastUpdated?: string;
   }>;
@@ -639,12 +986,19 @@ export async function queryBloodStock(
     filter.state = canonState;
   }
 
-  const canonicalGroup = normalizeBloodGroup(filter.blood_group);
+  const canonicalGroups = Array.from(
+    new Set([
+      ...(Array.isArray(filter.blood_groups) ? filter.blood_groups.map((g) => normalizeBloodGroup(g)).filter(Boolean) as string[] : []),
+      ...(filter.blood_group ? extractBloodGroups(filter.blood_group) : []),
+    ])
+  );
+  const canonicalGroup = canonicalGroups.length > 0 ? canonicalGroups.join(", ") : null;
+  const resolvedCity = canonicalizeDisplayCity(filter.city);
   const locationLabel = filter.pincode
     ? `Pincode ${filter.pincode.trim()}`
-    : filter.city || filter.state || "All facilities";
+    : resolvedCity || filter.state || "All facilities";
   const limit = Math.min(Math.max(filter.limit || 10, 1), 20);
-  const isStateScan = Boolean(filter.state && !filter.city && !filter.pincode);
+  const isStateScan = Boolean(filter.state && !resolvedCity && !filter.pincode);
   const scanLimit = isStateScan ? 1000 : 250;
 
   try {
@@ -658,8 +1012,8 @@ export async function queryBloodStock(
 
       if (filter.pincode) {
         bq = bq.eq("pincode", filter.pincode.trim());
-      } else if (filter.city) {
-        bq = applyCityFilter(bq, filter.city, withAddressFallback);
+      } else if (resolvedCity) {
+        bq = applyCityFilter(bq, resolvedCity, withAddressFallback);
       } else if (filter.state) {
         bq = bq.ilike("state", `%${filter.state.trim()}%`);
       }
@@ -667,13 +1021,17 @@ export async function queryBloodStock(
       return bq.order("name", { ascending: true }).range(0, scanLimit - 1);
     };
 
-    let { data: banks, count: totalMatchingFacilities, error: bError } = await buildBankQuery(false);
-    if (!bError && (!banks || banks.length === 0) && filter.city && !filter.pincode) {
-      const fb = await buildBankQuery(true);
-      banks = fb.data;
-      totalMatchingFacilities = fb.count;
-      bError = fb.error;
-    }
+    const initialRes = await buildBankQuery(false);
+    const resolved = await resolveCityFallbackRows(
+      initialRes.data,
+      initialRes.count,
+      initialRes.error,
+      Boolean(resolvedCity && !filter.pincode),
+      () => buildBankQuery(true)
+    );
+    const banks = resolved.data;
+    const totalMatchingFacilities = resolved.count;
+    const bError = resolved.error;
 
     const totalInLoc =
       totalMatchingFacilities !== null && totalMatchingFacilities !== undefined
@@ -742,8 +1100,10 @@ export async function queryBloodStock(
           .in("bank_id", chunk)
           .gt("stock_count", 0);
 
-        if (canonicalGroup) {
-          sq = sq.eq("blood_group_canonical", canonicalGroup);
+        if (canonicalGroups.length === 1) {
+          sq = sq.eq("blood_group_canonical", canonicalGroups[0]);
+        } else if (canonicalGroups.length > 1) {
+          sq = sq.in("blood_group_canonical", canonicalGroups);
         }
         if (filter.component) {
           const cTrim = filter.component.trim().toLowerCase();
@@ -766,7 +1126,7 @@ export async function queryBloodStock(
       }
     }
 
-    // Step 4: Aggregate results per facility with component tracking
+    // Step 4: Aggregate results per facility with component & per-blood-group tracking
     const facilityStockMap = new Map<
       string,
       {
@@ -780,6 +1140,7 @@ export async function queryBloodStock(
         status: "stock_reported" | "zero_stock" | "unmapped_or_unreported";
         stockUnits: number;
         byComponent: Record<string, number>;
+        byBloodGroup: Record<string, { total: number; byComponent: Record<string, number> }>;
         component: string | null;
         lastUpdated?: string;
       }
@@ -800,12 +1161,17 @@ export async function queryBloodStock(
         status: sourceId ? "zero_stock" : "unmapped_or_unreported",
         stockUnits: 0,
         byComponent: {},
+        byBloodGroup: {},
         component: filter.component || null,
       });
     }
 
     let totalUnitsAvailable = 0;
     const componentTotals: Record<string, number> = {};
+    const bloodGroupTotals: Record<string, number> = {};
+    for (const grp of canonicalGroups) {
+      bloodGroupTotals[grp] = 0;
+    }
     let mappedCount = 0;
     let unmappedCount = 0;
 
@@ -817,17 +1183,27 @@ export async function queryBloodStock(
       }
     }
 
-    // Populate actual stock counts without double-counting components
+    // Populate actual stock counts without double-counting components or merging blood groups
     for (const row of stockRows) {
       const bankId = sourceIdToBankId.get(row.bank_id);
       if (bankId && facilityStockMap.has(bankId)) {
         const item = facilityStockMap.get(bankId)!;
         const count = typeof row.stock_count === "number" ? row.stock_count : parseInt(row.stock_count, 10) || 0;
         const compName = (row.component || "Whole Blood").trim();
+        const rowGroup = (row.blood_group_canonical || "").trim();
 
         if (count > 0) {
           item.byComponent[compName] = (item.byComponent[compName] || 0) + count;
           item.stockUnits += count;
+          if (rowGroup) {
+            if (!item.byBloodGroup[rowGroup]) {
+              item.byBloodGroup[rowGroup] = { total: 0, byComponent: {} };
+            }
+            item.byBloodGroup[rowGroup].total += count;
+            item.byBloodGroup[rowGroup].byComponent[compName] =
+              (item.byBloodGroup[rowGroup].byComponent[compName] || 0) + count;
+            bloodGroupTotals[rowGroup] = (bloodGroupTotals[rowGroup] || 0) + count;
+          }
           item.status = "stock_reported";
           if (row.component) item.component = row.component;
           if (row.last_updated) {
@@ -864,6 +1240,8 @@ export async function queryBloodStock(
       totalUnitsAvailable,
       displayedUnitsAvailable,
       componentTotals,
+      bloodGroups: canonicalGroups,
+      bloodGroupTotals,
       bloodGroup: canonicalGroup,
       component: filter.component || null,
       location: locationLabel,
@@ -1119,6 +1497,7 @@ export async function dispatchTool(
           state: typeof args.state === "string" ? args.state : undefined,
           pincode: typeof args.pincode === "string" ? args.pincode : undefined,
           blood_group: typeof args.blood_group === "string" ? args.blood_group : undefined,
+          blood_groups: Array.isArray(args.blood_groups) ? (args.blood_groups.filter((g): g is string => typeof g === "string")) : undefined,
           component: typeof args.component === "string" ? args.component : undefined,
           limit: typeof args.limit === "number" ? args.limit : 10,
         },

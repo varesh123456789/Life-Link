@@ -154,6 +154,31 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
+  const requestPasswordReset = async (email) => {
+    try {
+      const redirectTo = typeof window !== 'undefined'
+        ? `${window.location.origin}/reset-password`
+        : undefined;
+      const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo });
+      if (error) throw error;
+      return { success: true };
+    } catch (error) {
+      console.error('Password reset request error:', error);
+      return { success: false, error: error.message };
+    }
+  };
+
+  const updatePassword = async (newPassword) => {
+    try {
+      const { error } = await supabase.auth.updateUser({ password: newPassword });
+      if (error) throw error;
+      return { success: true };
+    } catch (error) {
+      console.error('Password update error:', error);
+      return { success: false, error: error.message };
+    }
+  };
+
   const value = {
     user,
     userProfile,
@@ -161,6 +186,8 @@ export const AuthProvider = ({ children }) => {
     signUp,
     signIn,
     signOut,
+    requestPasswordReset,
+    updatePassword,
     refreshProfile: () => user && fetchUserProfile(user.id)
   };
 

@@ -35,6 +35,9 @@ __pycache__/
 .claude/
 
 # AI tooling artifacts
+.github/skills/
+.github/agents/
+.github/hooks/
 .kiro/
 .serena/graphify-out/ 
 .graphify-cache/ 

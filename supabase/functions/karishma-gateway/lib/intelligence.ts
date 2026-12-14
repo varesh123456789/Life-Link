@@ -5,10 +5,12 @@
 import {
   dispatchTool,
   normalizeBloodGroup,
+  extractBloodGroups,
   ToolDispatchResult,
   ProvenancePayload,
   findFuzzyCityMatch,
   findFuzzyStateMatch,
+  lookupExactIndianLocation,
   COMMON_INDIAN_CITIES,
   COMMON_STATES,
   INDIAN_STATES_AND_UTS,
@@ -88,25 +90,7 @@ export function extractCityDetailed(text: string): CityExtractionResult | null {
   }
 
   const lower = scanText.toLowerCase();
-
-  if (lower.includes("pimpri-chinchwad") || (lower.includes("pimpri") && lower.includes("chinchwad"))) {
-    return { city: "Pimpri-Chinchwad", wasCorrected: false };
-  }
-  if (lower.includes("navi mumbai")) {
-    return { city: "Navi Mumbai", wasCorrected: false };
-  }
-  if (lower.includes("greater noida")) {
-    return { city: "Greater Noida", wasCorrected: false };
-  }
-  if (lower.includes("pimpri")) {
-    return { city: "Pimpri", wasCorrected: false };
-  }
-  if (lower.includes("chinchwad")) {
-    return { city: "Chinchwad", wasCorrected: false };
-  }
-  if (lower.includes("hinjewadi")) {
-    return { city: "Hinjewadi", wasCorrected: false };
-  }
+  const PREPOSITION_ONLY_TOWNS = new Set(["agar", "begun", "indi", "pen", "bid"]);
 
   const stopWords = new Set([
     "the", "my", "our", "a", "an", "all", "any", "this", "that", "hospital",
@@ -122,11 +106,16 @@ export function extractCityDetailed(text: string): CityExtractionResult | null {
     "fresh", "frozen", "packed", "cells", "red", "component", "components",
     "positive", "negative", "group", "type", "ab", "your", "their", "future",
     "advance", "hindi", "english", "marathi", "detail", "brief", "state", "territory",
-    "how", "to", "register", "for", "camp", "camps", "safe", "donate",
+    "how", "to", "register", "for", "camp", "camps", "safe", "donate", "with", "having",
     "nearby", "nearest", "closest", "centers", "centres", "difference", "differences",
     "between", "compare", "explain", "eligibility", "requirement", "requirements",
     "mandal", "center", "centre", "rural", "urban", "north", "south", "east", "west",
     "district", "dist", "taluk", "taluka", "tehsil", "town",
+    // Hinglish conversational/request words that must never parse as city names
+    "chahiye", "chaiye", "chahie", "milega", "milenge", "kahan", "kahaan", "kidhar",
+    "batao", "bataiye", "dikhao", "dijiye", "zaroorat", "jarurat", "khun", "khoon",
+    "paas", "nazdeek", "najdik", "shahar", "gaon", "jagah", "madad", "jaldi", "abhi",
+    "turant", "kripya", "with", "about", "what", "from",
     // Multi-word Indian state/UT tokens that must never parse as city names
     "tamil", "nadu", "madhya", "uttar", "pradesh", "himachal", "arunachal", "andhra",
     "west", "bengal", "dadra", "nagar", "haveli", "andaman", "nicobar", "jammu", "kashmir",
@@ -142,7 +131,7 @@ export function extractCityDetailed(text: string): CityExtractionResult | null {
       .join("");
 
   // Exact O(n-grams) lookup against major cities and the full national city/district gazetteer,
-  // checking longer phrases first (e.g. "sri ganganagar", "navi mumbai") before single tokens.
+  // checking longer phrases first (e.g. "pimpri-chinchwad", "sri ganganagar", "navi mumbai") before single tokens.
   const rawTokens = lower
     .replace(/[^a-z0-9\s-]/g, " ")
     .trim()
@@ -153,18 +142,48 @@ export function extractCityDetailed(text: string): CityExtractionResult | null {
     for (let i = 0; i <= rawTokens.length - n; i++) {
       const candidate = rawTokens.slice(i, i + n).join(" ");
       const candidateNoHyphen = candidate.replace(/-/g, " ");
-      if (n === 1 && stopWords.has(candidate) && !SUB_UT_CITY_COLLISIONS.has(candidate)) continue;
+      if (n === 1) {
+        if ((stopWords.has(candidate) || PREPOSITION_ONLY_TOWNS.has(candidate)) && !SUB_UT_CITY_COLLISIONS.has(candidate)) {
+          continue;
+        }
+      }
 
       const matched =
-        INDIA_LOCATION_SET.has(candidate) || COMMON_INDIAN_CITIES.includes(candidate)
+        lookupExactIndianLocation(candidate) ||
+        lookupExactIndianLocation(candidateNoHyphen) ||
+        (INDIA_LOCATION_SET.has(candidate) || COMMON_INDIAN_CITIES.includes(candidate)
           ? candidate
           : INDIA_LOCATION_SET.has(candidateNoHyphen) || COMMON_INDIAN_CITIES.includes(candidateNoHyphen)
             ? candidateNoHyphen
-            : null;
+            : null);
 
       if (matched) {
         if (n === 1 && findFuzzyStateMatch(matched) && !SUB_UT_CITY_COLLISIONS.has(matched)) {
           continue;
+        }
+        // Before accepting a single-word exact city (e.g. "chinchwad", "mumbai", "noida", "champa"),
+        // check whether an adjacent non-stopword token forms a fuzzy multi-word city (e.g. "pimrpi chinchwad", "navii mumbai", "gretar noida").
+        if (n === 1) {
+          const isAdjCandidate = (tok?: string) =>
+            Boolean(tok && tok.length >= 3 && !stopWords.has(tok) && !PREPOSITION_ONLY_TOWNS.has(tok) && !/^\d+$/.test(tok) && !["with", "for", "near", "in", "at", "from", "about", "of"].includes(tok));
+          const adjPhrases: string[] = [];
+          if (i + 1 < rawTokens.length && isAdjCandidate(rawTokens[i + 1])) {
+            adjPhrases.push(`${rawTokens[i]} ${rawTokens[i + 1]}`);
+          }
+          if (i - 1 >= 0 && isAdjCandidate(rawTokens[i - 1])) {
+            adjPhrases.push(`${rawTokens[i - 1]} ${rawTokens[i]}`);
+          }
+          for (const adj of adjPhrases) {
+            if (findFuzzyStateMatch(adj)) continue;
+            const adjFuzzy = findFuzzyCityMatch(adj);
+            if (adjFuzzy && adjFuzzy.replace(/-/g, " ").includes(" ")) {
+              return {
+                city: formatLocationTitleCase(adjFuzzy),
+                original: adj,
+                wasCorrected: adjFuzzy !== adj && adjFuzzy.replace(/-/g, " ") !== adj.replace(/-/g, " "),
+              };
+            }
+          }
         }
         return {
           city: formatLocationTitleCase(matched),
@@ -174,61 +193,92 @@ export function extractCityDetailed(text: string): CityExtractionResult | null {
     }
   }
 
-  // Fallback 1: Spatial prepositions ("in/near/around/at <token>") or explicit district/tehsil suffix/prefix
-  const prepMatch = scanText.match(/\b(?:in|near|around|at)\s+([a-zA-Z-]{3,25})\b/i);
+  // Fallback 1: Spatial prepositions ("in/near/around/at <1..3 tokens>") or explicit district/tehsil suffix/prefix
+  const prepMatch = scanText.match(/\b(?:in|near|around|at)\s+([a-zA-Z][a-zA-Z-]*(?:\s+[a-zA-Z][a-zA-Z-]*){0,2})/i);
   const adminMatch =
-    scanText.match(/\b([a-zA-Z-]{3,25})\s+(?:district|dist|taluk|taluka|tehsil)\b/i) ||
-    scanText.match(/\b(?:district|dist)\s+([a-zA-Z-]{3,25})\b/i);
+    scanText.match(/\b([a-zA-Z][a-zA-Z-]*(?:\s+[a-zA-Z][a-zA-Z-]*){0,2})\s+(?:district|dist|taluk|taluka|tehsil)\b/i) ||
+    scanText.match(/\b(?:district|dist)\s+([a-zA-Z][a-zA-Z-]*(?:\s+[a-zA-Z][a-zA-Z-]*){0,2})/i);
   const locMatch = prepMatch || adminMatch;
 
   if (locMatch) {
-    const candidate = locMatch[1].toLowerCase();
-    // Guard: If candidate matches a state name or state alias, it is a state, NOT a city!
-    if (findFuzzyStateMatch(candidate)) {
-      return null;
+    const trailingConnectors = new Set(["with", "for", "of", "from", "having", "and", "or", "want", "need", "needed"]);
+    const phraseWords = locMatch[1].toLowerCase().trim().split(/\s+/).filter(Boolean);
+    while (
+      phraseWords.length > 0 &&
+      (phraseWords[phraseWords.length - 1].length <= 2 ||
+        trailingConnectors.has(phraseWords[phraseWords.length - 1]) ||
+        stopWords.has(phraseWords[phraseWords.length - 1]))
+    ) {
+      phraseWords.pop();
     }
-    if (!stopWords.has(candidate)) {
-      // Valid Indian towns that overlap common Hinglish/English words require an explicit
-      // spatial preposition ("in agar", "in pen") and must never be fuzzy-rewritten (e.g. agar -> agra).
-      const PREPOSITION_ONLY_TOWNS = new Set(["agar", "begun", "indi", "pen", "bid"]);
-      if (PREPOSITION_ONLY_TOWNS.has(candidate)) {
+
+    if (phraseWords.length > 0) {
+      const fullPhrase = phraseWords.join(" ");
+      // Guard: If candidate matches a state name or state alias, it is a state, NOT a city!
+      if (findFuzzyStateMatch(fullPhrase)) {
+        return null;
+      }
+
+      // Check longest phrase down to first token so multi-word typos (e.g. "pimrpi chinchwad", "navii mumbai") win over single words
+      for (let len = phraseWords.length; len >= 1; len--) {
+        const sub = phraseWords.slice(0, len).join(" ");
+        if (len === 1 && (stopWords.has(sub) || sub.length < 3)) continue;
+        if (findFuzzyStateMatch(sub)) continue;
+        if (len === 1 && PREPOSITION_ONLY_TOWNS.has(sub)) {
+          return {
+            city: formatLocationTitleCase(sub),
+            wasCorrected: false,
+          };
+        }
+        const fuzzy = findFuzzyCityMatch(sub);
+        if (fuzzy) {
+          return {
+            city: formatLocationTitleCase(fuzzy),
+            original: sub,
+            wasCorrected: fuzzy !== sub && fuzzy.replace(/-/g, " ") !== sub.replace(/-/g, " "),
+          };
+        }
+      }
+
+      const fallbackToken = phraseWords[0];
+      if (fallbackToken.length >= 3 && !stopWords.has(fallbackToken) && !findFuzzyStateMatch(fallbackToken)) {
         return {
-          city: formatLocationTitleCase(candidate),
+          city: formatLocationTitleCase(fallbackToken),
           wasCorrected: false,
         };
       }
-      const fuzzy = findFuzzyCityMatch(candidate);
-      if (fuzzy) {
-        return {
-          city: formatLocationTitleCase(fuzzy),
-          original: candidate,
-          wasCorrected: fuzzy !== candidate,
-        };
-      }
-      return {
-        city: candidate.charAt(0).toUpperCase() + candidate.slice(1),
-        wasCorrected: false,
-      };
     }
   }
 
-  // Fallback 2: Token scan for slight typos of known cities (e.g. "mumbaio blood banks", "punee blood")
+  // Fallback 2: N-gram / token scan for slight typos without prepositions (e.g. "pimrpi chinchwad o+", "navii mumbai blood")
   const tokens = lower
     .replace(/[^a-z\s-]/g, " ")
     .split(/\s+/)
-    .filter((w) => w.length >= 4 && !stopWords.has(w));
+    .filter((w) => w.length >= 4 && !stopWords.has(w) && !PREPOSITION_ONLY_TOWNS.has(w));
+
+  for (let n = Math.min(3, tokens.length); n >= 2; n--) {
+    for (let i = 0; i <= tokens.length - n; i++) {
+      const phrase = tokens.slice(i, i + n).join(" ");
+      if (findFuzzyStateMatch(phrase)) continue;
+      const fuzzy = findFuzzyCityMatch(phrase);
+      if (fuzzy) {
+        return {
+          city: formatLocationTitleCase(fuzzy),
+          original: phrase,
+          wasCorrected: fuzzy !== phrase && fuzzy.replace(/-/g, " ") !== phrase.replace(/-/g, " "),
+        };
+      }
+    }
+  }
 
   for (const token of tokens) {
     if (findFuzzyStateMatch(token)) continue;
     const fuzzy = findFuzzyCityMatch(token);
     if (fuzzy) {
       return {
-        city: fuzzy
-          .split(" ")
-          .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
-          .join(" "),
+        city: formatLocationTitleCase(fuzzy),
         original: token,
-        wasCorrected: fuzzy !== token,
+        wasCorrected: fuzzy !== token && fuzzy.replace(/-/g, " ") !== token.replace(/-/g, " "),
       };
     }
   }
@@ -502,6 +552,13 @@ function formatBloodGroupName(bg: string): string {
     "Oh+": "Bombay Oh-positive (Oh+)",
     "Oh-": "Bombay Oh-negative (Oh-)",
   };
+  if (bg && bg.includes(",")) {
+    const parts = bg.split(",").map((p) => p.trim()).filter(Boolean).map((p) => map[p] || p);
+    if (parts.length > 1) {
+      return `${parts.slice(0, -1).join(", ")} and ${parts[parts.length - 1]}`;
+    }
+    return parts[0] || bg;
+  }
   return map[bg] || bg;
 }
 
@@ -678,13 +735,15 @@ export function resolveIntent(
     }
   }
 
-  const currentBloodGroup = normalizeBloodGroup(query);
+  const currentBloodGroups = extractBloodGroups(query);
+  const currentBloodGroup = currentBloodGroups[0] || null;
   const currentComponent = extractComponent(query);
 
   // 2. Reverse-chronological scan of prior USER turns only (never assistant disclaimers/examples):
   let historyCity: string | null = null;
   let historyState: string | null = null;
   let historyPincode: string | null = null;
+  let historyBloodGroups: string[] = [];
   let historyBloodGroup: string | null = null;
   let historyComponent: string | null = null;
 
@@ -709,9 +768,12 @@ export function resolveIntent(
         const p = extractPincode(content);
         if (p) historyPincode = p;
       }
-      if (!historyBloodGroup) {
-        const bg = normalizeBloodGroup(content);
-        if (bg) historyBloodGroup = bg;
+      if (historyBloodGroups.length === 0) {
+        const bgs = extractBloodGroups(content);
+        if (bgs.length > 0) {
+          historyBloodGroups = bgs;
+          historyBloodGroup = bgs[0];
+        }
       }
       if (!historyComponent) {
         const comp = extractComponent(content);
@@ -732,7 +794,8 @@ export function resolveIntent(
   ) {
     city = null;
   }
-  const bloodGroup = currentBloodGroup || historyBloodGroup;
+  const bloodGroups = currentBloodGroups.length > 0 ? currentBloodGroups : historyBloodGroups;
+  const bloodGroup = bloodGroups.length > 1 ? bloodGroups.join(", ") : (currentBloodGroup || historyBloodGroup);
   const component = currentComponent || historyComponent;
 
   const historyUserText = userHistoryTurns.join(" ");
@@ -914,6 +977,7 @@ export function resolveIntent(
         state: state || undefined,
         pincode: pincode || undefined,
         blood_group: bloodGroup || undefined,
+        blood_groups: bloodGroups.length > 1 ? bloodGroups : undefined,
         component: component || undefined,
         limit: 10,
         _typo_corrected_from: cityTypoFrom,
@@ -1040,6 +1104,54 @@ export function isTopicSwitchFromPatientBloodContext(query: string): boolean {
 /**
  * Formats live database query results into a structured prompt context for Gemini.
  */
+function getRequestedBloodGroups(res: any): string[] {
+  if (Array.isArray(res.bloodGroups) && res.bloodGroups.length > 0) {
+    return res.bloodGroups;
+  }
+  const fromTotals = res.bloodGroupTotals ? Object.keys(res.bloodGroupTotals) : [];
+  if (fromTotals.length > 0) return fromTotals;
+  if (typeof res.bloodGroup === "string" && res.bloodGroup.trim()) {
+    return res.bloodGroup.split(",").map((g: string) => g.trim()).filter(Boolean);
+  }
+  return [];
+}
+
+function formatFacilityStockUnits(f: any, requestedGroups: string[], boldGroupLabels: boolean): string {
+  if (f.status === "zero_stock") {
+    return boldGroupLabels ? "0 units" : "0 units reported in daily sync";
+  }
+  if (f.status !== "stock_reported") {
+    return boldGroupLabels ? "Unreported" : "Stock data unmapped or unreported for this facility";
+  }
+
+  if (requestedGroups.length > 1 && f.byBloodGroup && Object.keys(f.byBloodGroup).length > 0) {
+    const groupParts = requestedGroups.map((grp) => {
+      const grpData = f.byBloodGroup[grp];
+      const lbl = boldGroupLabels ? `**${grp}:**` : `${grp}:`;
+      if (!grpData || grpData.total <= 0) {
+        return `${lbl} 0 units`;
+      }
+      const compEntries = Object.entries(grpData.byComponent || {});
+      const compText = compEntries.length > 0
+        ? compEntries.map(([c, n]) => `${c}: ${n}`).join(", ")
+        : `${grpData.total} units`;
+      return `${lbl} ${compText}`;
+    });
+    return `${groupParts.join(" | ")} ${boldGroupLabels ? `*(Total: ${f.stockUnits})*` : `(Total: ${f.stockUnits})`}`;
+  }
+
+  const compEntries = f.byComponent ? Object.entries(f.byComponent) : [];
+  if (compEntries.length > 0) {
+    if (boldGroupLabels) {
+      return `${compEntries.map(([k, v]) => `${k}: ${v}`).join(" | ")} *(Total: ${f.stockUnits})*`;
+    }
+    return `${f.stockUnits} units total (${compEntries.map(([c, n]) => `${c}: ${n}`).join(", ")})`;
+  }
+  return boldGroupLabels
+    ? `${f.stockUnits} units *(Total: ${f.stockUnits})*`
+    : `${f.stockUnits} units total${f.component ? ` (${f.component})` : ""}`;
+}
+
 export function formatLiveDataContext(toolResult: ToolDispatchResult): string {
   if (!toolResult.executed || !toolResult.data) {
     return `VERIFIED LIVE LIFELINK DATABASE CONTEXT:
@@ -1164,19 +1276,12 @@ STRICT INSTRUCTION:
     const cryoUnits = sumComp(["Cryoprecipitate"]);
     const wholeBloodUnits = sumComp(["Whole Blood"]);
 
+    const requestedGroups = getRequestedBloodGroups(res);
+    const isMultiGroup = requestedGroups.length > 1;
+    const bgt = (res.bloodGroupTotals || {}) as Record<string, number>;
+
     const facilityDetails = (res.facilityStock || []).slice(0, 10).map((f: any, i: number) => {
-      let statusDesc = "";
-      if (f.status === "stock_reported") {
-        const compEntries = f.byComponent ? Object.entries(f.byComponent) : [];
-        const compBreakdown = compEntries.length > 0
-          ? ` (${compEntries.map(([c, n]) => `${c}: ${n}`).join(", ")})`
-          : f.component ? ` (${f.component})` : "";
-        statusDesc = `${f.stockUnits} units total${compBreakdown}`;
-      } else if (f.status === "zero_stock") {
-        statusDesc = `0 units reported in daily sync`;
-      } else {
-        statusDesc = `Stock data unmapped or unreported for this facility`;
-      }
+      const statusDesc = formatFacilityStockUnits(f, requestedGroups, false);
 
       return `${i + 1}. **${f.bankName}** (${f.city})
    - Available Units: ${statusDesc}
@@ -1187,9 +1292,18 @@ STRICT INSTRUCTION:
     const checkedCount = res.checkedFacilitiesCount || (res.facilityStock || []).length;
     const displayedCount = res.displayedFacilitiesCount || (res.facilityStock || []).length;
 
+    const multiGroupHeader = isMultiGroup
+      ? `\nBlood Group Totals Across ${checkedCount} Checked Facilities:\n${requestedGroups
+          .map((g) => `- ${formatBloodGroupName(g) || g}: ${bgt[g] || 0} units`)
+          .join("\n")}`
+      : "";
+    const multiGroupInstruction = isMultiGroup
+      ? `\n- MULTI-BLOOD-GROUP SEPARATION: The user requested multiple distinct blood groups (${requestedGroups.join(", ")}). ALWAYS present each blood group's stock separately per facility (never merge counts across different blood groups), and explicitly show "0 units" if one requested group has 0 units at a facility.`
+      : "";
+
     const componentHeader = res.component
-      ? `Requested Component: ${res.component} (Units strictly reflect this component)`
-      : `Requested Component: Unspecified / General Blood
+      ? `Requested Component: ${res.component} (Units strictly reflect this component)${multiGroupHeader}`
+      : `Requested Component: Unspecified / General Blood${multiGroupHeader}
 Component-Wise Available Inventory Across ${checkedCount} Checked Facilities:
 - Packed Red Blood Cells (PRBC): ${prbcUnits} units
 - Fresh Frozen Plasma / Plasma (FFP): ${ffpUnits} units
@@ -1215,7 +1329,7 @@ Facilities Unmapped or Unreported: ${res.unmappedFacilitiesCount}
 Facility Breakdown:
 ${facilityDetails}
 
-MANDATORY CLINICAL SAFETY, FORMATTING & HONESTY INSTRUCTIONS:${typoInstruction}
+MANDATORY CLINICAL SAFETY, FORMATTING & HONESTY INSTRUCTIONS:${typoInstruction}${multiGroupInstruction}
 - Blood components (Packed Red Blood Cells, Fresh Frozen Plasma, Platelets, Whole Blood, Cryoprecipitate) have distinct clinical indications and are NEVER medically interchangeable.
 - Under NO circumstances present the gross sum across distinct components as interchangeable transfusion units.
 - Do NOT assume or state that Packed Red Blood Cells (PRBC) is the primary or required component when the user asks generically for "blood" without naming a component.
@@ -1314,12 +1428,22 @@ export function formatDirectVerifiedToolResponse(toolResult: ToolDispatchResult)
 
     const clinicalBanner = `### ⚠️ Important Clinical Safety Note\nBlood components (Packed Red Blood Cells, Fresh Frozen Plasma, Platelets, Whole Blood, Cryoprecipitate) have distinct clinical uses and are **never medically interchangeable**. Please confirm with your hospital's attending physician and official requisition form which specific component is ordered based on laboratory crossmatching.`;
 
+    const requestedGroups = getRequestedBloodGroups(res);
+    const bgt = (res.bloodGroupTotals || {}) as Record<string, number>;
+
     const overviewLines = [
-      `### Overview of ${res.bloodGroup || "Blood"} Stock across Displayed Facilities (${locLabel})`,
+      `### Overview of ${bgLabel} Stock across Displayed Facilities (${locLabel})`,
+    ];
+    if (requestedGroups.length > 1) {
+      for (const grp of requestedGroups) {
+        overviewLines.push(`- **${formatBloodGroupName(grp) || grp} Total:** ${bgt[grp] || 0} units across checked facilities`);
+      }
+    }
+    overviewLines.push(
       `- **Packed Red Blood Cells (PRBC):** ${prbcUnits} units`,
       `- **Fresh Frozen Plasma (FFP):** ${ffpUnits} units`,
       `- **Platelets (RDP / SDP / Concentrate):** ${plateletUnits} units`,
-    ];
+    );
     if (wholeBloodUnits > 0) {
       overviewLines.push(`- **Whole Blood:** ${wholeBloodUnits} units`);
     }
@@ -1329,17 +1453,7 @@ export function formatDirectVerifiedToolResponse(toolResult: ToolDispatchResult)
     );
 
     const facilityEntries = (res.facilityStock || []).slice(0, 10).map((f: any, idx: number) => {
-      let availLine = "Unreported";
-      if (f.status === "stock_reported") {
-        const entries = f.byComponent ? Object.entries(f.byComponent) : [];
-        if (entries.length > 0) {
-          availLine = `${entries.map(([k, v]) => `${k}: ${v}`).join(" | ")} *(Total: ${f.stockUnits})*`;
-        } else {
-          availLine = `${f.stockUnits} units *(Total: ${f.stockUnits})*`;
-        }
-      } else if (f.status === "zero_stock") {
-        availLine = "0 units";
-      }
+      const availLine = formatFacilityStockUnits(f, requestedGroups, true);
 
       const cityTag = f.city ? ` (${f.city})` : "";
       const phoneStr = f.phone || "Not listed";
@@ -1353,8 +1467,10 @@ export function formatDirectVerifiedToolResponse(toolResult: ToolDispatchResult)
 
     const footer = `---\n*Important: Inventory is synchronized daily at 03:30 AM IST from National Blood Registry records and fluctuates continuously. Always call the blood bank directly before traveling to verify physical refrigerator availability. You can also post an emergency donor alert in the [Requester Dashboard](/dashboard/requester).*`;
 
+    const typoFrom = (toolResult.args as any)?._typo_corrected_from;
+    const typoSuffix = typoFrom ? ` *(auto-corrected from "${typoFrom}")*` : "";
     return [
-      `Here are the latest daily-synchronized stock records for **${bgLabel}** in **${locLabel}** (synced daily at 03:30 AM IST from National Blood Registry records):`,
+      `Here are the latest daily-synchronized stock records for **${bgLabel}** in **${locLabel}**${typoSuffix} (synced daily at 03:30 AM IST from National Blood Registry records):`,
       clinicalBanner,
       overviewLines.join("\n") + zeroUnitsBanner,
       `### Top Reporting Blood Banks in ${locLabel}`,

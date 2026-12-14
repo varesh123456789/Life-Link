@@ -23,13 +23,13 @@ const donorSchema = z.object({
   phone: z.string().regex(/^[0-9]{10}$/, 'Phone must be 10 digits'),
   city: z.string().min(1, 'City is required'),
   bloodGroup: z.enum(['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'], {
-    errorMap: () => ({ message: 'Please select a blood group' }),
+    message: 'Please select a blood group',
   }),
   dateOfBirth: z.string().superRefine((val, ctx) => {
     const check = validateDateOfBirth(val);
     if (!check.valid) {
       ctx.addIssue({
-        code: z.ZodIssueCode.custom,
+        code: 'custom',
         message: check.error,
       });
     }

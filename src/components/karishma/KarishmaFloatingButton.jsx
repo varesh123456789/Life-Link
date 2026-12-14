@@ -1,6 +1,7 @@
-import { useState, useEffect } from 'react';
-import KarishmaOrbOverlay from './KarishmaOrbOverlay';
+import { useState, useEffect, lazy, Suspense } from 'react';
 import { BotMessageSquareIcon } from '@/components/ui/bot-message-square';
+
+const KarishmaOrbOverlay = lazy(() => import('./KarishmaOrbOverlay'));
 
 /**
  * KarishmaFloatingButton - The original floating chatbot launcher.
@@ -15,6 +16,7 @@ import { BotMessageSquareIcon } from '@/components/ui/bot-message-square';
  */
 export const KarishmaFloatingButton = () => {
   const [orbOpen, setOrbOpen] = useState(false);
+  const [hasLoadedOverlay, setHasLoadedOverlay] = useState(false);
   const [hasCookieBanner, setHasCookieBanner] = useState(false);
   const [bannerOffsetPx, setBannerOffsetPx] = useState(null);
   const [bannerMeasureTick, setBannerMeasureTick] = useState(0);
@@ -91,7 +93,10 @@ export const KarishmaFloatingButton = () => {
     <>
       <button
         type="button"
-        onClick={() => setOrbOpen(true)}
+        onClick={() => {
+          setHasLoadedOverlay(true);
+          setOrbOpen(true);
+        }}
         aria-label="Open Karishma AI Assistant"
         title="Ask Karishma"
         style={hasCookieBanner && bannerOffsetPx ? { bottom: `${bannerOffsetPx}px` } : undefined}
@@ -106,8 +111,12 @@ export const KarishmaFloatingButton = () => {
         />
       </button>
 
-      {/* Karishma Fullscreen MorphOrb Overlay */}
-      <KarishmaOrbOverlay open={orbOpen} onClose={() => setOrbOpen(false)} />
+      {/* Karishma Fullscreen MorphOrb Overlay (lazy-loaded on first interaction) */}
+      {(hasLoadedOverlay || orbOpen) && (
+        <Suspense fallback={null}>
+          <KarishmaOrbOverlay open={orbOpen} onClose={() => setOrbOpen(false)} />
+        </Suspense>
+      )}
     </>
   );
 };

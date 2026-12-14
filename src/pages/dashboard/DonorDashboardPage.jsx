@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
+import { useToast } from '../../context/ToastContext';
 import { Navbar } from '../../components/common/Navbar';
 import { Button } from '../../components/common/Button';
 import { Badge } from '../../components/common/Badge';
@@ -8,6 +9,7 @@ import { Modal } from '../../components/common/Modal';
 import { ProfileEditModal } from '../../components/common/ProfileEditModal';
 import { ErrorBoundary } from '../../components/common/ErrorBoundary';
 import { getReliabilityBadge } from '../../utils/reliability';
+import { COMPONENT_LABELS, REQUEST_COMPONENTS } from '../../utils/bloodCompatibility';
 import { supabase } from '../../lib/supabaseClient';
 
 // Helper to extract destination blood bank + clinical note from a request's note field
@@ -53,7 +55,11 @@ const CAMP_ATTENDANCE_CONFIG = {
 
 export const DonorDashboardPage = () => {
   const { userProfile, user, refreshProfile } = useAuth();
+  const toast = useToast();
   const [donorProfile, setDonorProfile] = useState(null);
+  const [notifPermission, setNotifPermission] = useState(() =>
+    typeof Notification !== 'undefined' ? Notification.permission : 'unsupported'
+  );
   const [pendingMatches, setPendingMatches] = useState([]);
   const [activeCommitments, setActiveCommitments] = useState([]);
   const [donationHistory, setDonationHistory] = useState([]);
@@ -99,23 +105,36 @@ export const DonorDashboardPage = () => {
     if (!user) return;
     setMatchesLoading(true);
     try {
-      const { data, error } = await supabase
-        .from('matches')
-        .select(`
-          id,
-          match_score,
-          response_status,
-          responded_at,
-          requests (
-            id, blood_group, units_required, urgency_level, note, created_at, status
-          )
-        `)
-        .eq('donor_id', user.id)
-        .in('response_status', ['pending', 'accepted']);
+      const buildMatchQuery = (withComponent) =>
+        supabase
+          .from('matches')
+          .select(`
+            id,
+            match_score,
+            response_status,
+            responded_at,
+            requests (
+              id, blood_group, ${withComponent ? 'component, ' : ''}units_required, urgency_level, note, created_at, status
+            )
+          `)
+          .eq('donor_id', user.id)
+          .in('response_status', ['pending', 'accepted']);
+
+      let { data, error } = await buildMatchQuery(true);
+      if (error && (error.code === '42703' || String(error.message || '').includes('component'))) {
+        const fallback = await buildMatchQuery(false);
+        data = fallback.data;
+        error = fallback.error;
+      }
 
       if (error) throw error;
 
-      const allMatches = data || [];
+      const allMatches = (data || []).map((m) => ({
+        ...m,
+        requests: m.requests
+          ? { ...m.requests, component: m.requests.component || REQUEST_COMPONENTS.WHOLE_BLOOD }
+          : m.requests,
+      }));
       // Requisitions that are open and pending response from this donor:
       const actionable = allMatches.filter(
         (m) => m.response_status === 'pending' && m.requests && m.requests.status === 'open'
@@ -225,6 +244,53 @@ export const DonorDashboardPage = () => {
       fetchCampData();
     }
   }, [user, fetchDonorProfile, fetchPendingMatches, fetchDonationsData, fetchCampData]);
+
+  // Real-time match alerts via Supabase Postgres Changes + optional browser notification
+  useEffect(() => {
+    if (!user?.id) return undefined;
+    const channel = supabase
+      .channel(`donor-matches-${user.id}`)
+      .on(
+        'postgres_changes',
+        {
+          event: 'INSERT',
+          schema: 'public',
+          table: 'matches',
+          filter: `donor_id=eq.${user.id}`,
+        },
+        () => {
+          toast.success('New emergency blood match alert received. Check your pending requisitions.');
+          if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
+            try {
+              new Notification('LifeLink Emergency Match Alert', {
+                body: 'A nearby hospital has an urgent compatible blood request awaiting your response.',
+              });
+            } catch {
+              // Ignore browser notification constraints
+            }
+          }
+          fetchPendingMatches();
+        }
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [user?.id, toast, fetchPendingMatches]);
+
+  const requestDesktopAlerts = async () => {
+    if (typeof Notification === 'undefined') return;
+    try {
+      const perm = await Notification.requestPermission();
+      setNotifPermission(perm);
+      if (perm === 'granted') {
+        toast.success('Desktop emergency match alerts enabled.');
+      }
+    } catch {
+      // Ignore permission rejection
+    }
+  };
 
   // ── Toggle Availability ───────────────────────────────────────────────────
   const toggleAvailability = async () => {
@@ -375,7 +441,7 @@ export const DonorDashboardPage = () => {
                 <div className="flex items-start sm:items-center gap-4">
                   <div className="relative shrink-0">
                     <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-xl bg-red-600/10 border border-red-600/20 text-red-600 dark:text-red-400 flex items-center justify-center font-mono font-semibold text-2xl">
-                      {donorProfile?.blood_group || 'O+'}
+                      {donorProfile?.blood_group || '—'}
                     </div>
                     <span
                       className={`absolute -bottom-1 -right-1 w-4 h-4 rounded-full border-2 border-[var(--bg-surface)] ${
@@ -404,7 +470,7 @@ export const DonorDashboardPage = () => {
                     </h1>
 
                     <p className="text-xs text-[var(--text-secondary)]">
-                      {compatibility?.givesTo ? `Can donate to: ${compatibility.givesTo}` : 'Standby for regional patient requisitions'}
+                      {compatibility?.givesTo ? `Red cells (PRBC) can donate to: ${compatibility.givesTo} · Hospital performs final cross-match` : 'Standby for regional patient requisitions'}
                     </p>
                   </div>
                 </div>
@@ -708,7 +774,7 @@ export const DonorDashboardPage = () => {
                               {req?.blood_group}
                             </span>
                             <span className="text-xs font-medium tabular-nums text-[var(--text-primary)]">
-                              · {req?.units_required} Unit{req?.units_required !== 1 ? 's' : ''} Needed
+                              · {req?.units_required} Unit{req?.units_required !== 1 ? 's' : ''} Needed ({COMPONENT_LABELS[req?.component] || COMPONENT_LABELS[REQUEST_COMPONENTS.WHOLE_BLOOD]})
                             </span>
 
                             <Badge variant="success" size="xs" dot>
@@ -789,12 +855,23 @@ export const DonorDashboardPage = () => {
                     )}
                   </h2>
                   <p className="text-xs text-[var(--text-secondary)]">
-                    Real-time match alerts for patients in hospital matching your blood group ({donorProfile?.blood_group || 'Registered'}).
+                    Real-time match alerts for compatible requisitions in your region ({donorProfile?.blood_group || 'Registered'}). Hospital performs final cross-matching.
                   </p>
                 </div>
-                <span className="font-mono tabular-nums text-xs text-[var(--text-muted)]">
-                  {pendingMatches.length} active alert{pendingMatches.length === 1 ? '' : 's'}
-                </span>
+                <div className="flex items-center gap-3">
+                  {notifPermission === 'default' && (
+                    <button
+                      type="button"
+                      onClick={requestDesktopAlerts}
+                      className="text-xs font-medium text-[var(--color-primary)] hover:underline cursor-pointer"
+                    >
+                      Enable desktop alerts
+                    </button>
+                  )}
+                  <span className="font-mono tabular-nums text-xs text-[var(--text-muted)]">
+                    {pendingMatches.length} active alert{pendingMatches.length === 1 ? '' : 's'}
+                  </span>
+                </div>
               </div>
 
               {matchesLoading ? (
@@ -838,7 +915,7 @@ export const DonorDashboardPage = () => {
                               {req?.blood_group}
                             </span>
                             <span className="text-xs font-medium tabular-nums text-[var(--text-primary)]">
-                              · {req?.units_required} Unit{req?.units_required !== 1 ? 's' : ''} Needed
+                              · {req?.units_required} Unit{req?.units_required !== 1 ? 's' : ''} Needed ({COMPONENT_LABELS[req?.component] || COMPONENT_LABELS[REQUEST_COMPONENTS.WHOLE_BLOOD]})
                             </span>
                             
                             <span className={`text-xs font-medium px-2 py-0.5 rounded-md capitalize ${
@@ -996,7 +1073,7 @@ export const DonorDashboardPage = () => {
                           <div key={don.id} className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-[var(--bg-surface-secondary)]/50 transition-colors">
                             <div className="flex items-center gap-3.5">
                               <div className="w-10 h-10 rounded-lg bg-red-600/10 text-red-600 dark:text-red-400 font-mono font-semibold flex items-center justify-center shrink-0">
-                                {req?.blood_group || donorProfile?.blood_group || 'O+'}
+                                {req?.blood_group || donorProfile?.blood_group || '—'}
                               </div>
                               <div>
                                 <div className="text-sm font-semibold text-[var(--text-primary)]">

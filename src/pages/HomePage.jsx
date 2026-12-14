@@ -1,17 +1,20 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, lazy, Suspense } from 'react';
 import { supabase } from '../lib/supabaseClient';
 
 // Homepage Components
 import { HomeNav } from '../components/homepage/HomeNav';
 import { Hero } from '../components/homepage/Hero';
 import { ServicesSection } from '../components/homepage/ServicesSection';
-import { NetworkSection } from '../components/homepage/NetworkSection';
 import { BloodCompatibility } from '../components/homepage/BloodCompatibility';
 import { TrustSection } from '../components/homepage/TrustSection';
 import { FAQSection } from '../components/homepage/FAQSection';
 import { FinalCTA } from '../components/homepage/FinalCTA';
 import { HomeFooter } from '../components/homepage/HomeFooter';
 import { FloatingPathsBackdrop } from '../components/common/FloatingPaths';
+
+const NetworkSection = lazy(() =>
+  import('../components/homepage/NetworkSection').then((m) => ({ default: m.NetworkSection }))
+);
 
 export const HomePage = () => {
   const [stats, setStats] = useState({
@@ -70,8 +73,10 @@ export const HomePage = () => {
         {/* 2. Phase 1 Core Services (6 Services Cards) */}
         <ServicesSection />
 
-        {/* 3. Blood Bank Directory & India Network Map Section */}
-        <NetworkSection stats={stats} />
+        {/* 3. Blood Bank Directory & India Network Map Section (code-split below fold) */}
+        <Suspense fallback={<div className="max-w-content-fluid mx-auto px-6 py-16 text-center text-xs text-[var(--text-muted)]">Loading blood bank network map…</div>}>
+          <NetworkSection stats={stats} />
+        </Suspense>
 
         {/* 4. Blood Group Compatibility Selector */}
         <BloodCompatibility />
