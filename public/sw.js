@@ -1,5 +1,5 @@
 // LifeLink Service Worker
-const CACHE_NAME = 'lifelink-v13';
+const CACHE_NAME = 'lifelink-v14';
 
 // Core static shell assets to precache on install
 const PRECACHE_ASSETS = [
